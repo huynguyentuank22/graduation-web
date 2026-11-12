@@ -60,3 +60,7 @@ Preview cuối: https://quick-zinc-7raeeyj-925v3cj33-huynguyentuan.vercel.app (d
 ## Dọn dẹp và phát hành
 
 Theo yêu cầu Huy, đã xóa 6 ảnh screenshot browser và 3 ảnh preview workbook tạm. File Excel vẫn giữ local trong outputs (Git ignored). Script UI chỉ lưu screenshot khi SAVE_UI_SCREENSHOTS=1. Đã được giao push main để kích hoạt production V2. Jev trên Vercel vẫn cần key server-side và quota chia sẻ; không tự tải .env lên repo.
+
+## Đơn giản hóa cấu hình Jev
+
+Đã bỏ điều kiện bắt buộc Redis trên production/preview. Chỉ TYPESAFE_API_KEY là đủ; thiếu Redis dùng quota từng instance, còn Redis đã cấu hình nhưng lỗi vẫn fallback. Các ghi chú trước đây yêu cầu đủ quota store là lịch sử và được thay thế bởi cấu hình này.

@@ -736,3 +736,7 @@ public/assets/portraits/
 > Điều chỉnh mới: mỗi choice hiển thị 2 option soạn sẵn + ô tự nhập. Giữ friendly/coffee, congrats/deadline, yes/maybe; các ý khác vẫn có trong curated bank. Bỏ ba reply cố định không còn dùng để graph không có node mồ côi. Hiện có 8 tổ hợp cố định. Portrait desktop scale theo vùng cao của khung; mobile hẹp xếp portrait phía trên nội dung để không tạo cột trống dài.
 
 > Cập nhật nhịp thoại: graph hiện có 41 node. Đã bỏ greet_bridge, invite_bridge_2, invite_intro_1, envelope_intro_2. responseNextOverrides của bank graduation_news chỉ định grad_custom_question → invite_intro_2; các phản hồi khác → invite_bridge_1 → invite_intro_2.
+
+## Cấu hình Jev hiện hành
+
+Production/preview chỉ cần TYPESAFE_API_KEY server-side. Redis là tùy chọn; thiếu Redis dùng giới hạn best-effort 10 request/phút/IP trên từng instance, không chặn toàn bộ Jev. Giới hạn RAM không đồng bộ giữa instance và reset khi cold start, được chấp nhận cho prototype hiện tại. Khi cấu hình Redis thì dùng quota chia sẻ; Redis lỗi hoặc hết quota trả fallback. Redeploy để nhận thay đổi env.

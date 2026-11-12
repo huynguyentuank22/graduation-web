@@ -12,8 +12,7 @@ async function permitted(req) {
     if (!r.ok) return false;
     const data = await r.json(); return Number.isInteger(data.result) && data.result <= 10;
   }
-  // Production fails closed to curated fallback without a shared quota store.
-  if (process.env.VERCEL_ENV === 'production' || process.env.VERCEL_ENV === 'preview') return false;
+  // Best-effort per-instance quota when optional shared Redis is not configured.
   const now = Date.now();
   for (const [k,v] of localLimits) if (now > v.until) localLimits.delete(k);
   const value = localLimits.get(key) ?? { count: 0, until: now + 60000 };

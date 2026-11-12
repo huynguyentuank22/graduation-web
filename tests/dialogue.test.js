@@ -64,7 +64,7 @@ async function request(body,method='POST',headers={'content-type':'application/j
  const res={code:200,headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.code=n;return this;},json(data){this.data=data;return this;}};
  await handler({method,headers,body,socket:{remoteAddress:'test'}},res); return res;
 }
-test('endpoint rejects malformed input and fails closed without production rate store', async () => {
+test('endpoint rejects malformed input and falls back without provider key', async () => {
  assert.equal((await request({},'GET')).code,405);assert.equal((await request({},'POST',{})).code,415);
  assert.equal((await request({sceneId:'greeting',inputNodeId:'invite_input',message:'hi',locale:'vi'})).code,400);
  assert.equal((await request({message:'x'.repeat(5000)})).code,413);
@@ -96,4 +96,14 @@ test('edited transitions avoid repeated bridges and preserve direct schedule rep
  assert.equal(by.get('invite_bridge_1').next,'invite_intro_2');
  assert.equal(by.get('envelope_intro_1').next,'envelope');
  for(const id of ['greet_bridge','invite_bridge_2','invite_intro_1','envelope_intro_2'])assert.equal(by.has(id),false);
+});
+
+test('production works with only provider key and limits calls per instance', async () => {
+ const originalFetch=globalThis.fetch;const keys=['VERCEL_ENV','TYPESAFE_API_KEY','UPSTASH_REDIS_REST_URL','UPSTASH_REDIS_REST_TOKEN'];const saved=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+ process.env.VERCEL_ENV='production';process.env.TYPESAFE_API_KEY='test-only';delete process.env.UPSTASH_REDIS_REST_URL;delete process.env.UPSTASH_REDIS_REST_TOKEN;
+ let calls=0;globalThis.fetch=async()=>{calls++;return {ok:true,json:async()=>({answers:{route:{choice:'greet_custom_friendly',confidence:1}}})};};
+ try {
+  for(let i=0;i<11;i++) {const r=await request({sceneId:'greeting',inputNodeId:'greet_input',message:'hello',locale:'vi'},'POST',{'content-type':'application/json','x-forwarded-for':'quota-test'});assert.equal(r.data.mode,i<10?'jev':'fallback');}
+  assert.equal(calls,10);
+ } finally {globalThis.fetch=originalFetch;for(const k of keys){if(saved[k]===undefined)delete process.env[k];else process.env[k]=saved[k];}}
 });

@@ -15,3 +15,5 @@
 - Option cố định không gọi API; API chưa sẵn sàng không chặn thiệp. Không đổi secrets hoặc deploy production khi chưa được giao.
 
 > Điều chỉnh UX mới của Huy: Tự nhập là ô nhập và nút Gửi ngay trong danh sách choice. Không chuyển sang màn/form input riêng; input node vẫn là trạng thái engine nội bộ khi gửi. Giữ validation, pending/abort, allowlist và fallback.
+
+- Cấu hình prototype hiện hành: chỉ TYPESAFE_API_KEY là đủ bật Jev. Redis tùy chọn; không có Redis dùng quota RAM best-effort 10/phút/IP. Không coi quota này là giới hạn phân tán chặt; không chặn Jev chỉ vì thiếu Redis.
