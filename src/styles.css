@@ -97,18 +97,23 @@ button:disabled { cursor: default; opacity: .8; }
 .reveal.opening .envelope-closed { opacity: 0; }
 .reveal.opening .envelope-open { opacity: 1; }
 .open-button { font-size: 1.1rem; }
-.invitation-page { min-height: 100vh; padding: clamp(1rem, 4vw, 3rem); background: radial-gradient(circle at top, #d6e7bd, #8eaf84 70%); }
+.invitation-page { position: fixed; inset: 0; height: 100dvh; overflow: hidden; background: #23342c center / cover no-repeat; }
+.invitation-page::before { content: ''; position: absolute; inset: 0; background: #17151dcc; pointer-events: none; }
 .invitation-card {
-  width: min(100%, 840px);
-  margin: 0 auto;
-  padding: clamp(1.75rem, 5vw, 3.25rem);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 840px;
+  transform-origin: center;
+  margin: 0;
+  padding: 22px 30px;
   border: 24px solid #785043;
   border-image: url('/public/assets/invitation/invitation_card_frame_source.png') 205 fill / 24px / 0 stretch;
   background: #f6e8c9;
   filter: drop-shadow(8px 10px 0 #3b3040);
   text-align: center;
 }
-.cap-icon { width: 70px; height: 70px; object-fit: contain; image-rendering: pixelated; }
+.cap-icon { width: 42px; height: 42px; object-fit: contain; image-rendering: pixelated; }
 .eyebrow { margin: .4rem 0; color: #785043; font-weight: 700; letter-spacing: .03em; }
 .invitation-card h1 { font-size: clamp(1.6rem, 4vw, 2.5rem); margin: .3rem 0; line-height: 1.2; }
 .graduate-name { margin: .5rem 0; font-size: clamp(1.55rem, 4vw, 2.3rem); font-weight: 800; color: #6d4241; }
@@ -134,8 +139,14 @@ button:disabled { cursor: default; opacity: .8; }
   .choice-list { flex-direction: column; }
   .choice-button { width: 100%; justify-content: space-between; }
   .invitation-page { padding: .7rem; }
-  .invitation-card { padding: 1.1rem; border-width: 14px; border-image-width: 14px; }
+  .invitation-card { width: 500px; padding: 16px 22px; border-width: 14px; border-image-width: 14px; }
   .ceremony-list { grid-template-columns: 1fr; }
+  .invitation-card .institution { margin-bottom: .5rem; }
+  .invitation-intro { margin-bottom: .6rem; line-height: 1.25; }
+  .ceremony { padding: .55rem .7rem; }
+  .ceremony h2 { margin-bottom: .4rem; }
+  .ceremony p, .ceremony .detail-line { margin: .3rem 0; line-height: 1.25; }
+  .closing-note { margin: .6rem 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }

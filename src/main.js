@@ -56,6 +56,7 @@ try {
   let isTyping = false;
   let completeText = null;
   let lastCompletedAt = 0;
+  let invitationObserver = null;
 
   function clearTimers() {
     if (typeTimer) clearInterval(typeTimer);
@@ -86,6 +87,7 @@ try {
     useHash(true);
     document.title = `${event.ceremonyTitle} · ${event.graduateName}`;
     const page = el('section', '', 'invitation-page');
+    if (assets['BG-01']) page.style.backgroundImage = `url("${assets['BG-01']}")`;
     const card = el('article', '', 'invitation-card');
     appendImage(card, assets['INV-02-SOURCE'], '', 'cap-icon decorative');
     card.append(el('p', ui.invitationEyebrow, 'eyebrow'));
@@ -139,9 +141,24 @@ try {
     card.append(actions);
     page.append(card);
     app.append(page);
+    const fitCard = () => {
+      const scale = Math.min(1, (page.clientWidth - 24) / card.offsetWidth, (page.clientHeight - 24) / card.offsetHeight);
+      card.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    };
+    invitationObserver = new ResizeObserver(fitCard);
+    invitationObserver.observe(page);
+    invitationObserver.observe(card);
+    fitCard();
+    document.fonts.ready.then(() => { if (card.isConnected) fitCard(); });
   }
 
   function renderDialogue(node, scene) {
+    const text = node.text.replace(/\{\{ceremonies\.([\w-]+)\.(date|guestArrivalTime|ceremonyStartTime)\}\}/g, (_, id, field) => {
+      const ceremony = event.ceremonies.find(item => item.id === id);
+      const value = ceremony?.[field];
+      if (!value) throw new Error(`Thiếu thông tin lịch: ${id}.${field}`);
+      return field === 'date' ? value.split('-').reverse().join('/') : value;
+    });
     const character = characters[node.speakerId];
     const panel = el('div', '', 'dialogue-panel');
     const portraitId = character.portraits[node.portraitMood] ?? character.portraits.neutral;
@@ -153,7 +170,7 @@ try {
     const line = el('p', '', 'dialogue-text');
     content.append(line);
     if (node.type === 'choice') {
-      line.textContent = node.text;
+      line.textContent = text;
       const options = el('div', '', 'choice-list');
       for (const option of node.options) {
         const choice = button(option.label, () => navigate(() => engine.choose(option.id)), 'choice-button');
@@ -170,13 +187,13 @@ try {
       appendImage(next, assets['UI-05-SOURCE'], '', 'next-icon decorative');
       content.append(next);
       const glyphs = typeof Intl.Segmenter === 'function'
-        ? [...new Intl.Segmenter('vi', { granularity: 'grapheme' }).segment(node.text)].map(part => part.segment)
-        : Array.from(node.text);
+        ? [...new Intl.Segmenter('vi', { granularity: 'grapheme' }).segment(text)].map(part => part.segment)
+        : Array.from(text);
       let index = 0;
       const finish = () => {
         if (typeTimer) clearInterval(typeTimer);
         typeTimer = null;
-        line.textContent = node.text;
+        line.textContent = text;
         isTyping = false;
         completeText = null;
         lastCompletedAt = performance.now();
@@ -213,6 +230,8 @@ try {
   }
 
   function render() {
+    invitationObserver?.disconnect();
+    invitationObserver = null;
     clearTimers();
     const node = engine.current();
     if (!node) throw new Error('Không tìm thấy node hiện tại');

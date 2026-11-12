@@ -1,3 +1,5 @@
+> **Điều chỉnh theo yêu cầu Huy:** Màn thiệp cuối giữ BG-01 sân trường với lớp phủ tối. Thiệp đứng yên, tự scale toàn bộ theo chiều rộng và chiều cao viewport, không cuộn; yêu cầu này ưu tiên hơn các mục cho phép cuộn bên dưới. Trên màn hình quá nhỏ, chữ sẽ nhỏ theo tỷ lệ fit toàn bộ thiệp.
+
 # SPEC.md — Pixel Graduation Invitation
 
 > **Cập nhật 12/11/2026 — ưu tiên hơn phần mô tả một ngày bên dưới:** Huy cho biết sẽ dự **hai lễ**. [Thông báo chính thức của Trường Đại học Bách khoa](https://hcmut.edu.vn/tintuc/thong-bao-to-chuc-le-tot-nghiep-thang-11-nam-2026) ghi lễ cấp Trường ngày **27/11/2026**, đón khách từ **07:00**, chương trình từ **07:30**, kết thúc dự kiến **09:35**; lễ của **Khoa Khoa học và Kỹ thuật Máy tính** ngày **28/11/2026, 14:30–17:30**. Cả hai ghi **Hội trường A5**. Lịch được trường ghi là **dự kiến**. Thiệp v1 phải hỗ trợ danh sách nhiều buổi lễ trong `event.json`, không coi ngày 27 là ngày duy nhất. Thông tin liên hệ chưa được cung cấp. Ảnh AI hiện tại được duyệt làm placeholder prototype, bản native/9-slice production bàn giao họa sĩ sau.
@@ -602,3 +604,8 @@ These are the **16 core assets** from the approved asset list. Sizes below refer
 ---
 
 *End of SPEC.md · v1.0.0*
+
+
+> **Điều chỉnh hội thoại:** Node invite_question là choice, hiển thị lịch hai lễ lấy từ event.json và hai lựa chọn trả lời ngay tại câu hỏi; thay thế bước câu hỏi rồi Tiếp tục sang lựa chọn riêng trong storyboard cũ. Lựa chọn vẫn không lưu RSVP.
+
+- Điều chỉnh mới: câu hỏi mời chỉ nhắc ngày giờ hai buổi trong lời thoại tự nhiên, lấy từ event.json; không hiện tên lễ hay khung lịch riêng. Giữ hai lựa chọn trả lời ngay dưới câu hỏi.

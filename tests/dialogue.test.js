@@ -15,7 +15,7 @@ test('initial graph validates and both answers reach the same invitation', () =>
   assert.deepEqual(report.warnings, []);
   for (const answer of ['yes', 'maybe']) {
     const engine = createDialogueEngine(flow);
-    while (engine.current().id !== 'attend_choice') assert.equal(engine.advance(), true);
+    while (engine.current().id !== 'invite_question') assert.equal(engine.advance(), true);
     assert.equal(engine.choose(answer), true);
     assert.equal(engine.current().id, `reply_${answer}`);
     assert.equal(engine.advance(), true);
@@ -55,7 +55,7 @@ test('validator reports bad links, duplicate ids, missing speakers and risky gra
   bad.nodes.push({ ...bad.nodes[0] });
   bad.nodes.find(node => node.id === 'viewer_reply').speakerId = 'unknown';
   bad.nodes.find(node => node.id === 'grad_news').next = 'missing';
-  bad.nodes.find(node => node.id === 'attend_choice').options = [];
+  bad.nodes.find(node => node.id === 'invite_question').options = [];
   const errors = inspectDialogue(bad, characters).errors.join(' | ');
   for (const phrase of ['ID trùng', 'speakerId', 'next không tồn tại', 'options']) assert.match(errors, new RegExp(phrase));
   const cyclic = structuredClone(flow);

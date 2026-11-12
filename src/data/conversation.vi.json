@@ -8,8 +8,7 @@
     { "id": "viewer_reply", "type": "dialogue", "speakerId": "viewer", "portraitMood": "neutral", "text": "Ủa, có chuyện gì mà hôm nay tìm tui vậy?", "next": "grad_news" },
     { "id": "grad_news", "type": "dialogue", "speakerId": "huy", "portraitMood": "happy", "text": "Sắp tới tui tốt nghiệp rồi đó!", "next": "congratulations" },
     { "id": "congratulations", "type": "dialogue", "speakerId": "viewer", "portraitMood": "happy", "text": "Thiệt hả? Chúc mừng nhaaa!", "next": "invite_question" },
-    { "id": "invite_question", "type": "dialogue", "speakerId": "huy", "portraitMood": "happy", "text": "Cảm ơn nha! Mà hôm đó bạn có đến chung vui với tui được không?", "next": "attend_choice" },
-    { "id": "attend_choice", "type": "choice", "speakerId": "huy", "portraitMood": "happy", "text": "Bạn đi được không nè?", "options": [
+    { "id": "invite_question", "type": "choice", "speakerId": "huy", "portraitMood": "happy", "text": "Cảm ơn nha! Sáng {{ceremonies.school.date}} từ {{ceremonies.school.guestArrivalTime}}, hoặc chiều {{ceremonies.faculty.date}} lúc {{ceremonies.faculty.ceremonyStartTime}}, bạn ghé chung vui với tui được không? Bạn đến hôm nào tiện cũng được, tui đều có mặt nha!", "options": [
       { "id": "yes", "label": "Tất nhiên rồi!", "next": "reply_yes" },
       { "id": "maybe", "label": "Để tui xem lịch đã nha!", "next": "reply_maybe" }
     ] },
