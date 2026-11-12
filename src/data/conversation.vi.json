@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "flowId": "graduation-invitation-2026",
+  "startNodeId": "greeting",
+  "invitationNodeId": "invitation",
+  "nodes": [
+    { "id": "greeting", "type": "dialogue", "speakerId": "huy", "portraitMood": "neutral", "text": "Hello! Lâu rồi không gặp nha!", "next": "viewer_reply" },
+    { "id": "viewer_reply", "type": "dialogue", "speakerId": "viewer", "portraitMood": "neutral", "text": "Ủa, có chuyện gì mà hôm nay tìm tui vậy?", "next": "grad_news" },
+    { "id": "grad_news", "type": "dialogue", "speakerId": "huy", "portraitMood": "happy", "text": "Sắp tới tui tốt nghiệp rồi đó!", "next": "congratulations" },
+    { "id": "congratulations", "type": "dialogue", "speakerId": "viewer", "portraitMood": "happy", "text": "Thiệt hả? Chúc mừng nhaaa!", "next": "invite_question" },
+    { "id": "invite_question", "type": "dialogue", "speakerId": "huy", "portraitMood": "happy", "text": "Cảm ơn nha! Mà hôm đó bạn có đến chung vui với tui được không?", "next": "attend_choice" },
+    { "id": "attend_choice", "type": "choice", "speakerId": "huy", "portraitMood": "happy", "text": "Bạn đi được không nè?", "options": [
+      { "id": "yes", "label": "Tất nhiên rồi!", "next": "reply_yes" },
+      { "id": "maybe", "label": "Để tui xem lịch đã nha!", "next": "reply_maybe" }
+    ] },
+    { "id": "reply_yes", "type": "dialogue", "speakerId": "huy", "portraitMood": "happy", "text": "Yeahhh! Vui quá! Vậy tui gửi bạn thông tin buổi lễ nha!", "next": "envelope" },
+    { "id": "reply_maybe", "type": "dialogue", "speakerId": "huy", "portraitMood": "neutral", "text": "Okii, không sao hết! Tui gửi bạn thông tin trước, có gì báo tui sau nha!", "next": "envelope" },
+    { "id": "envelope", "type": "reveal", "effect": "envelope-open", "buttonLabel": "Mở thiệp mời", "next": "invitation" },
+    { "id": "invitation", "type": "invitation", "eventId": "graduation-2026" }
+  ]
+}

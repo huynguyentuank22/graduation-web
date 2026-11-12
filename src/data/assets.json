@@ -1,0 +1,19 @@
+{
+  "BG-01": "/public/assets/backgrounds/bg_campus_day.png",
+  "PT-H-SOURCE": "/public/assets/portraits/Hy.png",
+  "PT-H-02": "/public/assets/portraits/portrait_huy_happy.png",
+  "PT-LINA-SOURCE": "/public/assets/portraits/Lina.png",
+  "PT-V-01": "/public/assets/portraits/portrait_viewer_neutral.png",
+  "PT-V-02": "/public/assets/portraits/portrait_viewer_happy.png",
+  "UI-01-SOURCE": "/public/assets/ui/dialogue_frame_source.png",
+  "UI-02-SOURCE": "/public/assets/ui/nameplate_frame_source.png",
+  "UI-03-SOURCE": "/public/assets/ui/choice_box_source.png",
+  "UI-04-SOURCE": "/public/assets/ui/choice_cursor_source.png",
+  "UI-05-SOURCE": "/public/assets/ui/next_indicator_source.png",
+  "FX-01-SOURCE": "/public/assets/props/envelope_closed_source.png",
+  "FX-02-SOURCE": "/public/assets/props/envelope_open_source.png",
+  "INV-01-SOURCE": "/public/assets/invitation/invitation_card_frame_source.png",
+  "INV-02-SOURCE": "/public/assets/invitation/graduation_cap_icon_source.png",
+  "INV-03-SOURCE": "/public/assets/invitation/calendar_icon_source.png",
+  "INV-04-SOURCE": "/public/assets/invitation/location_pin_icon_source.png"
+}

@@ -1,0 +1,4 @@
+{
+  "huy": { "displayName": "Huy", "portraits": { "neutral": "PT-H-SOURCE", "happy": "PT-H-02" } },
+  "viewer": { "displayName": "Bạn", "portraits": { "neutral": "PT-V-01", "happy": "PT-V-02" } }
+}

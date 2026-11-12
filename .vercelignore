@@ -1,0 +1,7 @@
+.git
+.vercel
+dist
+docs
+tests
+README.md
+AGENTS.md
