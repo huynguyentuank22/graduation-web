@@ -1,4 +1,20 @@
 {
-  "huy": { "displayName": "Huy", "portraits": { "neutral": "PT-H-SOURCE", "happy": "PT-H-02" } },
-  "viewer": { "displayName": "Bạn", "portraits": { "neutral": "PT-V-01", "happy": "PT-V-02" } }
+  "huy": {
+    "displayName": "Huy",
+    "portraits": {
+      "neutral": "PT-H-SOURCE",
+      "happy": "PT-H-02",
+      "empathetic": "PT-H-EMPATHETIC",
+      "playful": "PT-H-PLAYFUL",
+      "sheepish": "PT-H-SHEEPISH",
+      "thoughtful": "PT-H-THOUGHTFUL"
+    }
+  },
+  "viewer": {
+    "displayName": "Bạn",
+    "portraits": {
+      "neutral": "PT-V-01",
+      "happy": "PT-V-02"
+    }
+  }
 }

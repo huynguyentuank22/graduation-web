@@ -11,3 +11,12 @@ Khi SPEC thay đổi, cập nhật các phase liên quan. Không đánh dấu ho
 Phạm vi `SPEC.md` hiện tại là website của Huy. Ảnh Lina thuộc một website tương tự dự kiến làm riêng; không xem Lina là `viewer` trong luồng hội thoại của Huy. Khi bắt đầu web Lina, tạo đặc tả nội dung/sự kiện riêng trước khi tái sử dụng khung kỹ thuật.
 
 Quyết định 12/11/2026: chủ sở hữu cho phép dùng ảnh AI hiện có làm **placeholder cho prototype**; họa sĩ sẽ vẽ/xuất lại asset production sau. Không gọi các ảnh nguồn này là đạt kích thước native hoặc 9-slice của SPEC. Có thể triển khai phase 04–05 với CSS/ảnh tạm và giữ danh sách việc art production mở cho lần bàn giao sau.
+
+## Phạm vi V2
+
+- Khi làm phase 07–09, đọc SPEC.md và SPEC-v2.md, sau đó RULES.md của phase được giao.
+- SPEC-v2.md là nguồn chính cho hội thoại V2: ba choice, chỉ portrait Huy và input routing bằng curated bank. Các quy tắc v1 về thiệp cuối/sự kiện vẫn áp dụng vì v2 yêu cầu giữ nguyên.
+- Không triển khai mọi checklist cùng lúc; phase 07–09 mới được lập kế hoạch. Không đánh dấu hoàn thành khi chưa có bằng chứng.
+- API JEV chưa được xác minh trong tài liệu: tên env/interface là đề xuất, không suy diễn giao thức/provider. Giữ offline fallback và ghi dependency rõ ràng.
+
+- Khi sửa hành vi/giao diện theo phản hồi người dùng, cập nhật trực tiếp mục tương ứng trong SPEC và tài liệu phase liên quan cùng lần sửa. Gỡ mô tả cũ mâu thuẫn; không chỉ thêm ghi chú cuối file. Không đánh dấu kết quả kiểm tra mới dựa vào bằng chứng của phiên bản cũ.

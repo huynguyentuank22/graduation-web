@@ -2,6 +2,7 @@
   "BG-01": "/public/assets/backgrounds/bg_campus_day.png",
   "PT-H-SOURCE": "/public/assets/portraits/Hy.png",
   "PT-H-02": "/public/assets/portraits/portrait_huy_happy.png",
+  "PT-H-EMPATHETIC": "/public/assets/portraits/portrait_huy_empathetic.png",
   "PT-LINA-SOURCE": "/public/assets/portraits/Lina.png",
   "PT-V-01": "/public/assets/portraits/portrait_viewer_neutral.png",
   "PT-V-02": "/public/assets/portraits/portrait_viewer_happy.png",
@@ -15,5 +16,8 @@
   "INV-01-SOURCE": "/public/assets/invitation/invitation_card_frame_source.png",
   "INV-02-SOURCE": "/public/assets/invitation/graduation_cap_icon_source.png",
   "INV-03-SOURCE": "/public/assets/invitation/calendar_icon_source.png",
-  "INV-04-SOURCE": "/public/assets/invitation/location_pin_icon_source.png"
+  "INV-04-SOURCE": "/public/assets/invitation/location_pin_icon_source.png",
+  "PT-H-PLAYFUL": "/public/assets/portraits/portrait_huy_playful.png",
+  "PT-H-SHEEPISH": "/public/assets/portraits/portrait_huy_sheepish.png",
+  "PT-H-THOUGHTFUL": "/public/assets/portraits/portrait_huy_thoughtful.png"
 }

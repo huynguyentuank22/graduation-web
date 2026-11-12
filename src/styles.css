@@ -151,3 +151,34 @@ button:disabled { cursor: default; opacity: .8; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* V2 dialogue options and free-text panel. Invitation layout is independent. */
+.choice-list { flex-direction: column; align-items: stretch; }
+.has-choices .dialogue-text { min-height: 0; margin-bottom: .55rem; }
+.choice-button { flex-direction: row; justify-content: space-between; box-shadow: none; }
+.choice-button:focus-visible .choice-cursor { opacity: 1; }
+.custom-form { display: flex; flex-wrap: wrap; gap: .6rem; }
+.custom-form label, .custom-form textarea, .input-help, .input-status { flex-basis: 100%; }
+.custom-form textarea { width: 100%; min-width: 0; font: inherit; color: #3b3040; background: #fff5da; padding: .5rem; border: 2px solid #785043; resize: vertical; }
+.input-help { font-size: .8rem; margin: 0; }
+.input-status { margin: 0; }
+@media (max-width: 650px) {
+  .dialogue-panel { align-items: flex-start; }
+  .scene { gap: .7rem; }
+  .choice-button { min-height: 44px; }
+}
+
+.inline-custom { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
+.inline-custom input { min-width: 0; width: 100%; min-height: 44px; padding: .5rem .7rem; font: inherit; color: #3b3040; border: 3px solid #3b3040; border-radius: 5px; background: #fff5da; }
+.inline-custom .input-status, .inline-custom .input-help { grid-column: 1 / -1; }
+.inline-custom .input-status:empty { display: none; }
+
+/* Portrait follows the content height instead of leaving an empty fixed column. */
+.dialogue-panel { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1fr); align-items: stretch; }
+.portrait-slot { position: relative; min-height: 170px; }
+.portrait-slot .portrait { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+@media (max-width: 650px) {
+  .dialogue-panel { grid-template-columns: 1fr; }
+  .portrait-slot { height: 145px; min-height: 0; }
+  .portrait-slot .portrait { object-position: center; }
+}

@@ -4,3 +4,10 @@ dist
 docs
 README.md
 AGENTS.md
+
+.env*
+node_modules
+playwright-report
+test-results
+
+outputs/

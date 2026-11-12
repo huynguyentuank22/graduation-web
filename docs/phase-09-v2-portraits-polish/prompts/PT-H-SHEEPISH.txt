@@ -1,0 +1,10 @@
+Edit the attached APPROVED Hy/Huy neutral portrait into ONE expression variant of the EXACT SAME character for a cozy pixel-art graduation invitation website.
+
+Keep glasses, hairstyle, face proportions, navy graduation cap, tassel, graduation gown, blue and white clothing pattern, all accessories, shoulders, bust crop, pose, camera angle, silhouette, canvas alignment, palette, dark plum outline weight, crisp pixel density, and upper-left warm lighting UNCHANGED. Do not redraw or redesign the character.
+
+Change ONLY eyebrows, eyes, mouth, and minimal nearby facial shading for this expression:
+A bashful apologetic smile, slightly awkward eyebrows and soft eyes; caught forgetting a coffee appointment.
+
+Keep the background truly transparent. No new accessories, text, logo, frame, blur, smooth gradients, anti-aliasing, or copied game art. Preserve the reference canvas dimensions and character placement so expression variants can switch without jumping. Export ONE PNG RGBA image as portrait_huy_sheepish.png.
+
+This output is an art draft. The production target is native 96x96 pixels; alignment, transparency, and the native pixel grid must be checked and corrected separately in a pixel editor. Do not treat a large pixel-style image as a verified native 96x96 asset.

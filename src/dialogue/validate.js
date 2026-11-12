@@ -1,6 +1,6 @@
-const nodeTypes = new Set(['dialogue', 'choice', 'reveal', 'invitation']);
+const nodeTypes = new Set(['dialogue', 'choice', 'reveal', 'invitation', 'input']);
 
-export function inspectDialogue(flow, characters = {}) {
+export function inspectDialogue(flow, characters = {}, banks = {}) {
   const errors = [];
   const warnings = [];
   if (!flow || !Array.isArray(flow.nodes) || flow.nodes.length === 0) {
@@ -42,7 +42,23 @@ export function inspectDialogue(flow, characters = {}) {
         }
       }
     }
-    if (node.type === 'invitation' && !node.eventId) errors.push(`${node.id}: thiếu eventId`);
+    if (node.type === 'input') {
+      const bank = banks[node.responseBankId];
+      if (!bank || bank.inputNodeId !== node.id || node.sceneId !== node.responseBankId) errors.push(`${node.id}: bank/input/scene mismatch`);
+      if (byId.get(node.back)?.type !== 'choice') errors.push(`${node.id}: invalid back target`);
+      if (bank) {
+        if (bank.fallbackNodeId !== node.fallbackNext) errors.push(`${node.id}: fallback mismatch`);
+        if (!Array.isArray(bank.allowedResponseNodeIds) || !bank.allowedResponseNodeIds.length) errors.push(`${node.id}: empty allowlist`);
+        for (const [id, target] of Object.entries(bank.responseNextOverrides ?? {})) {
+          if (!bank.allowedResponseNodeIds?.includes(id) || !byId.has(target)) errors.push(`${node.id}: invalid response next override ${id}`);
+        }
+        for (const id of [...(bank.allowedResponseNodeIds ?? []), bank.fallbackNodeId]) {
+          const reply = byId.get(id);
+          if (!reply || reply.type !== 'dialogue' || reply.speakerId !== 'huy' || reply.next !== (bank.responseNextOverrides?.[id] ?? bank.bridgeNodeId) || !byId.has(reply.next)) errors.push(`${node.id}: invalid response/bridge ${id}`);
+        }
+      }
+    }
+    if (node.type === 'invitation'  && !node.eventId) errors.push(`${node.id}: thiếu eventId`);
   }
 
   const visited = new Set();
@@ -52,7 +68,7 @@ export function inspectDialogue(flow, characters = {}) {
     visited.add(id);
     active.add(id);
     const node = byId.get(id);
-    const targets = node.type === 'choice' ? (node.options ?? []).map(option => option?.next) : node.next ? [node.next] : [];
+    const targets = node.type === 'input' ? [...(banks[node.responseBankId]?.allowedResponseNodeIds ?? []), node.fallbackNext] : node.type === 'choice' ? (node.options ?? []).map(option => option?.next) : node.next ? [node.next] : [];
     for (const target of targets) {
       if (active.has(target)) warnings.push(`Chu kỳ có thể ngoài ý muốn: ${id} → ${target}`);
       else visit(target);
@@ -61,6 +77,16 @@ export function inspectDialogue(flow, characters = {}) {
   }
   visit(flow.startNodeId);
   for (const id of byId.keys()) if (!visited.has(id)) warnings.push(`Node không thể đến từ startNodeId: ${id}`);
+  const reaches = new Set([flow.invitationNodeId]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const node of flow.nodes) {
+      const targets = node.type === 'choice' ? (node.options ?? []).map(o => o.next) : node.type === 'input' ? [...(banks[node.responseBankId]?.allowedResponseNodeIds ?? []), node.fallbackNext] : node.next ? [node.next] : [];
+      if (targets.length && targets.every(id => reaches.has(id)) && !reaches.has(node.id)) { reaches.add(node.id); changed = true; }
+    }
+  }
+  for (const id of visited) if (!reaches.has(id)) errors.push(`${id}: no guaranteed path to invitation`);
   return { errors, warnings };
 }
 

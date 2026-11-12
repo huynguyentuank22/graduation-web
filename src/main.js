@@ -1,3 +1,5 @@
+import { routeInput } from './dialogue/routing.js';
+import { normalizeMessage } from './dialogue/input.js';
 import { createDialogueEngine } from './dialogue/engine.js';
 import { inspectDialogue } from './dialogue/validate.js';
 
@@ -37,17 +39,19 @@ const formatDate = value => new Intl.DateTimeFormat('vi-VN', {
 }).format(new Date(`${value}T00:00:00Z`));
 
 try {
-  const [flow, event, characters, assets, ui] = await Promise.all([
+  const [flow, event, characters, assets, ui, responseBanks] = await Promise.all([
     fetchJson('./src/data/conversation.vi.json'),
     fetchJson('./src/data/event.json'),
     fetchJson('./src/data/characters.json'),
     fetchJson('./src/data/assets.json'),
-    fetchJson('./src/data/ui.vi.json')
+    fetchJson('./src/data/ui.vi.json'),
+    fetchJson('./src/data/response-bank.vi.json')
   ]);
-  const report = inspectDialogue(flow, characters);
+  const report = inspectDialogue(flow, characters, responseBanks.banks);
   if (report.errors.length) throw new Error(report.errors.join('; '));
   if (report.warnings.length) console.warn('Cảnh báo hội thoại:', report.warnings);
   const engine = createDialogueEngine(flow, {
+    banks: responseBanks.banks,
     initialNodeId: location.hash === '#invitation' ? flow.invitationNodeId : flow.startNodeId
   });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -57,8 +61,11 @@ try {
   let completeText = null;
   let lastCompletedAt = 0;
   let invitationObserver = null;
+  let pendingRequest = null;
 
   function clearTimers() {
+    pendingRequest?.abort();
+    pendingRequest = null;
     if (typeTimer) clearInterval(typeTimer);
     if (revealTimer) clearTimeout(revealTimer);
     typeTimer = null;
@@ -153,39 +160,30 @@ try {
   }
 
   function renderDialogue(node, scene) {
-    const text = node.text.replace(/\{\{ceremonies\.([\w-]+)\.(date|guestArrivalTime|ceremonyStartTime)\}\}/g, (_, id, field) => {
+    const text = (node.text ?? node.prompt).replace(/\{\{ceremonies\.([\w-]+)\.(date|guestArrivalTime|ceremonyStartTime)\}\}/g, (_, id, field) => {
       const ceremony = event.ceremonies.find(item => item.id === id);
       const value = ceremony?.[field];
       if (!value) throw new Error(`Thiếu thông tin lịch: ${id}.${field}`);
-      return field === 'date' ? value.split('-').reverse().join('/') : value;
+      return field === 'date' ? new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`)) : value;
     });
-    const character = characters[node.speakerId];
+    const character = characters.huy;
     const panel = el('div', '', 'dialogue-panel');
+    if (node.type === 'choice') panel.classList.add('has-choices');
     const portraitId = character.portraits[node.portraitMood] ?? character.portraits.neutral;
-    appendImage(panel, assets[portraitId], `Chân dung ${character.displayName}`, 'portrait');
+    const portrait = image(assets[portraitId] ?? assets[character.portraits.neutral], `Chân dung ${character.displayName}`, 'portrait');
+    if (portrait) {
+      portrait.onerror = () => { portrait.onerror = null; portrait.src = assets[character.portraits.neutral]; };
+      const slot = el('div', '', 'portrait-slot');
+      slot.append(portrait);
+      panel.append(slot);
+    }
     const content = el('div', '', 'dialogue-content');
     const nameplate = el('span', character.displayName, 'nameplate');
     if (assets['UI-02-SOURCE']) nameplate.style.backgroundImage = `url("${assets['UI-02-SOURCE']}")`;
     content.append(nameplate);
     const line = el('p', '', 'dialogue-text');
     content.append(line);
-    if (node.type === 'choice') {
-      line.textContent = text;
-      const options = el('div', '', 'choice-list');
-      for (const option of node.options) {
-        const choice = button(option.label, () => navigate(() => engine.choose(option.id)), 'choice-button');
-        appendImage(choice, assets['UI-04-SOURCE'], '', 'choice-cursor decorative');
-        options.append(choice);
-      }
-      content.append(options);
-    } else {
-      const next = button(ui.continue, () => {
-        if (isTyping && completeText) { completeText(); return; }
-        if (performance.now() - lastCompletedAt < 180) return;
-        navigate(() => engine.advance());
-      }, 'primary-button continue-button');
-      appendImage(next, assets['UI-05-SOURCE'], '', 'next-icon decorative');
-      content.append(next);
+    function typeLine() {
       const glyphs = typeof Intl.Segmenter === 'function'
         ? [...new Intl.Segmenter('vi', { granularity: 'grapheme' }).segment(text)].map(part => part.segment)
         : Array.from(text);
@@ -208,6 +206,79 @@ try {
           if (index === glyphs.length) finish();
         }, 28);
       }
+    }
+    if (node.type === 'input') {
+      line.textContent = text;
+      const form = el('form', '', 'custom-form');
+      const label = el('label', ui.inputLabel);
+      const input = el('textarea'); input.id = 'custom-message'; input.rows = 3; label.htmlFor = input.id;
+      input.setAttribute('aria-describedby', 'input-help input-status');
+      const help = el('p', ui.inputPrivacy, 'input-help'); help.id = 'input-help';
+      const status = el('p', '', 'input-status'); status.id = 'input-status'; status.setAttribute('role', 'status');
+      const send = el('button', ui.send, 'primary-button'); send.type = 'submit';
+      const back = button(ui.backChoices, () => navigate(() => engine.back()), 'primary-button');
+      form.append(label, input, help, status, send, back);
+      form.addEventListener('submit', async e => {
+        e.preventDefault(); if (send.disabled) return;
+        const message = normalizeMessage(input.value);
+        if (!message) { status.textContent = ui.invalidInput; input.focus(); return; }
+        const controller = new AbortController(); pendingRequest = controller;
+        send.disabled = true; input.disabled = true; form.setAttribute('aria-busy', 'true'); status.textContent = ui.thinking;
+        const id = await routeInput(node, message, controller.signal);
+        if (controller.signal.aborted || engine.current().id !== node.id || !form.isConnected) return;
+        navigate(() => engine.resolveCustomResponse(id));
+      });
+      content.append(form);
+    } else if (node.type === 'choice') {
+      typeLine();
+      const options = el('div', '', 'choice-list');
+      for (const option of node.options) {
+        const inputNode = flow.nodes.find(item => item.id === option.next && item.type === 'input');
+        if (inputNode) {
+          const form = el('form', '', 'inline-custom');
+          const input = el('input'); input.type = 'text'; input.placeholder = option.label;
+          input.setAttribute('aria-label', ui.inputLabel);
+          const status = el('p', '', 'input-status'); status.id = `status-${inputNode.id}`; status.setAttribute('role', 'status');
+          input.setAttribute('aria-describedby', status.id);
+          const send = el('button', ui.send, 'primary-button'); send.type = 'submit';
+          const help = el('p', ui.inputPrivacy, 'input-help');
+          form.append(input, send, status, help);
+          form.addEventListener('submit', async e => {
+            e.preventDefault(); if (send.disabled) return;
+            const message = normalizeMessage(input.value);
+            if (!message) { status.textContent = ui.invalidInput; input.focus(); return; }
+            clearTimers();
+            if (!engine.choose(option.id)) return;
+            const controller = new AbortController(); pendingRequest = controller;
+            options.querySelectorAll('button, input').forEach(control => { control.disabled = true; });
+            form.setAttribute('aria-busy', 'true'); status.textContent = ui.thinking;
+            const id = await routeInput(inputNode, message, controller.signal);
+            if (controller.signal.aborted || engine.current().id !== inputNode.id || !form.isConnected) return;
+            navigate(() => engine.resolveCustomResponse(id));
+          });
+          options.append(form);
+          continue;
+        }
+        const choice = button(option.label, () => navigate(() => engine.choose(option.id)), 'choice-button');
+        appendImage(choice, assets['UI-04-SOURCE'], '', 'choice-cursor decorative');
+        options.append(choice);
+      }
+      options.addEventListener('keydown', e => {
+        if (!['ArrowDown','ArrowUp'].includes(e.key)) return;
+        const buttons = [...options.querySelectorAll('button')]; const index = buttons.indexOf(document.activeElement);
+        if (index < 0) return;
+        e.preventDefault(); buttons[(index + (e.key === 'ArrowDown' ? 1 : buttons.length - 1)) % buttons.length].focus();
+      });
+      content.append(options);
+    } else {
+      const next = button(ui.continue, () => {
+        if (isTyping && completeText) { completeText(); return; }
+        if (performance.now() - lastCompletedAt < 180) return;
+        navigate(() => engine.advance());
+      }, 'primary-button continue-button');
+      appendImage(next, assets['UI-05-SOURCE'], '', 'next-icon decorative');
+      content.append(next);
+      typeLine();
     }
     panel.append(content);
     scene.append(panel);
@@ -254,8 +325,9 @@ try {
   });
   window.addEventListener('keydown', event => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
-    if (event.target instanceof HTMLElement && event.target.closest('button, a')) return;
+    if (event.target instanceof HTMLElement && event.target.closest('button, a, input, textarea, select, [contenteditable]')) return;
     const node = engine.current();
+    if (node.type === 'choice' && isTyping && completeText) { event.preventDefault(); completeText(); return; }
     if (node.type === 'dialogue' || node.type === 'reveal') {
       event.preventDefault();
       app.querySelector(node.type === 'reveal' ? '.open-button' : '.continue-button')?.click();

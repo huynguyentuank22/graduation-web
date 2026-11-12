@@ -2,5 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "npm test && npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "functions": {
+    "api/dialogue/route.js": {
+      "includeFiles": "src/data/response-bank.vi.json",
+      "maxDuration": 10
+    }
+  }
 }
