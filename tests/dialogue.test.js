@@ -68,8 +68,8 @@ test('endpoint rejects malformed input and falls back without provider key', asy
  assert.equal((await request({},'GET')).code,405);assert.equal((await request({},'POST',{})).code,415);
  assert.equal((await request({sceneId:'greeting',inputNodeId:'invite_input',message:'hi',locale:'vi'})).code,400);
  assert.equal((await request({message:'x'.repeat(5000)})).code,413);
- const previous=process.env.VERCEL_ENV; process.env.VERCEL_ENV='production';
- try {const r=await request({sceneId:'greeting',inputNodeId:'greet_input',message:'hi',locale:'vi'});assert.equal(r.data.responseNodeId,'greet_custom_fallback');assert.equal(r.data.fallback,true);} finally {if(previous===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=previous;}
+ const previous=process.env.VERCEL_ENV; const previousKey=process.env.TYPESAFE_API_KEY; delete process.env.TYPESAFE_API_KEY; process.env.VERCEL_ENV='production';
+ try {const r=await request({sceneId:'greeting',inputNodeId:'greet_input',message:'hi',locale:'vi'});assert.equal(r.data.responseNodeId,'greet_custom_fallback');assert.equal(r.data.fallback,true);} finally {if(previous===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=previous;if(previousKey===undefined)delete process.env.TYPESAFE_API_KEY;else process.env.TYPESAFE_API_KEY=previousKey;}
 });
 test('event dates retained and no viewer nodes; four approved mood assets exist', () => {
  const event=json('../src/data/event.json'); assert.deepEqual(event.ceremonies.map(c=>c.date),['2026-11-27','2026-11-28']);
