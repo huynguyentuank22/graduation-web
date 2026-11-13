@@ -1,0 +1,20 @@
+{
+  "lina": {
+    "displayName": "Lina",
+    "portraits": {
+      "neutral": "PT-LINA-SOURCE",
+      "happy": "PT-LINA-SOURCE",
+      "empathetic": "PT-LINA-SOURCE",
+      "playful": "PT-LINA-SOURCE",
+      "sheepish": "PT-LINA-SOURCE",
+      "thoughtful": "PT-LINA-SOURCE"
+    }
+  },
+  "viewer": {
+    "displayName": "Bạn",
+    "portraits": {
+      "neutral": "PT-V-01",
+      "happy": "PT-V-02"
+    }
+  }
+}

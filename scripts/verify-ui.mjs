@@ -6,7 +6,7 @@ try {
   const page=await browser.newPage({viewport,reducedMotion:'reduce'}); const errors=[];page.on('pageerror',e=>errors.push(e.message));
   let apiCalls=0;
   await page.route('**/api/dialogue/route',async route=>{apiCalls++;await route.fulfill({json:{responseNodeId:'invitation'}});});
-  await page.goto('http://127.0.0.1:8000');
+  await page.goto((process.env.UI_BASE_URL || 'http://127.0.0.1:8000'));
   await page.locator('.choice-button').first().focus(); await page.keyboard.press('ArrowDown'); assert.equal(await page.locator('.choice-button').nth(1).evaluate(e=>e===document.activeElement),true);
   if (process.env.SAVE_UI_SCREENSHOTS === '1') await page.screenshot({path:`docs/v2-dialogue-${viewport.width}.png`,fullPage:true});
   
@@ -33,5 +33,5 @@ try {
  }
  const page=await browser.newPage({reducedMotion:'reduce'});
  await page.route('**/api/dialogue/route',async r=>{await new Promise(resolve=>setTimeout(resolve,300));try{await r.fulfill({json:{responseNodeId:'greet_custom_tease'}});}catch{}});
- await page.goto('http://127.0.0.1:8000');await page.getByLabel('Câu trả lời của bạn').fill('test');await page.getByRole('button',{name:'Gửi',exact:true}).click();await page.getByRole('button',{name:'Bỏ qua hội thoại'}).click();await page.waitForTimeout(500);assert.equal(await page.locator('.invitation-card').count(),1);console.log('PASS skip during pending request ignores late result');
+ await page.goto((process.env.UI_BASE_URL || 'http://127.0.0.1:8000'));await page.getByLabel('Câu trả lời của bạn').fill('test');await page.getByRole('button',{name:'Gửi',exact:true}).click();await page.getByRole('button',{name:'Bỏ qua hội thoại'}).click();await page.waitForTimeout(500);assert.equal(await page.locator('.invitation-card').count(),1);console.log('PASS skip during pending request ignores late result');
 } finally {await browser.close();}

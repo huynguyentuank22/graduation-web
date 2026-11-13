@@ -4,7 +4,7 @@
 
 - JEV chỉ chọn responseNodeId trong ngân hàng biên tập; không sinh lời Huy, thay graph hay thông tin sự kiện.
 - Server tự lấy candidate từ dữ liệu; client không được cung cấp allowlist tùy ý. Kiểm tra sceneId/inputNodeId khớp và kiểm lại ID ở engine.
-- Response phải là dialogue của Huy, có mood và next quay về bridge đúng cảnh hoặc responseNextOverrides được khai báo và kiểm tra; fallbackNext khớp fallbackNodeId.
+- Response phải là dialogue của speaker của input trong profile hiện hành, có mood và next quay về bridge đúng cảnh hoặc responseNextOverrides được khai báo và kiểm tra; fallbackNext khớp fallbackNodeId.
 - API key chỉ nằm server-side; JEV_API_URL/KEY/MODEL trong SPEC là tên gợi ý, không phải API contract đã xác minh.
 - Trim, normalize NFC, giới hạn khoảng 200 ký tự Unicode; chốt cách đếm nhất quán client/server và kiểm tra tiếng Việt/emoji.
 - Giới hạn body và rate limit phù hợp serverless; bộ đếm RAM đơn lẻ không được coi là bảo vệ toàn hệ thống.

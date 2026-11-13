@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/dialogue/route.js": {
-      "includeFiles": "src/data/response-bank.vi.json",
+      "includeFiles": "{src/data,profiles/lina}/*.json",
       "maxDuration": 10
     }
   }

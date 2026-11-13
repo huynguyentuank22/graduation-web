@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { readProfileData } from '../server/profile.js';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import handler from '../api/dialogue/route.js';
@@ -11,6 +12,9 @@ http.createServer(async(req,res)=>{
     for await(const chunk of req) {body+=chunk;if(Buffer.byteLength(body)>4096){res.writeHead(413);res.end();return;}}
     req.body=body; res.status=n=>{res.statusCode=n;return res;};res.json=data=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(data));};
     try {await handler(req,res);}catch{res.status(500).json({error:'request'});}return;
+  }
+  if (url.pathname.startsWith('/src/data/')) {
+    try {res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify(readProfileData(url.pathname.slice('/src/data/'.length))));} catch {res.writeHead(404);res.end();}return;
   }
   const file=path.resolve(root,'.'+decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname));
   if(!file.startsWith(root+path.sep)||/(^|[/\\])\./.test(path.relative(root,file))||!['index.html','src','public'].includes(path.relative(root,file).split(path.sep)[0])){res.writeHead(404);res.end();return;}

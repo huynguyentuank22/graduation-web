@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0",
+  "banks": {
+    "greeting": {
+      "inputNodeId": "greet_input",
+      "bridgeNodeId": "grad_news",
+      "allowedResponseNodeIds": [
+        "greet_custom_friendly",
+        "greet_custom_tease",
+        "greet_custom_sweet",
+        "greet_custom_busy",
+        "greet_custom_sarcastic",
+        "greet_custom_question",
+        "greet_custom_other"
+      ],
+      "fallbackNodeId": "greet_custom_fallback",
+      "intentDescriptions": {
+        "greet_custom_friendly": "Chào hỏi, hỏi thăm",
+        "greet_custom_tease": "Trêu vụ cà phê, trễ hẹn, lâu không gặp",
+        "greet_custom_sweet": "Chào đáng yêu, thả tim, vui vẻ",
+        "greet_custom_busy": "Bận học/làm, ít gặp",
+        "greet_custom_sarcastic": "Cà khịa mạnh nhưng không công kích",
+        "greet_custom_question": "Hỏi Lina có chuyện gì",
+        "greet_custom_other": "Không rõ ý, tin rất ngắn, nằm ngoài chủ đề"
+      }
+    },
+    "graduation_news": {
+      "inputNodeId": "grad_input",
+      "bridgeNodeId": "invite_bridge_1",
+      "allowedResponseNodeIds": [
+        "grad_custom_congrats",
+        "grad_custom_deadline",
+        "grad_custom_treat",
+        "grad_custom_surprised",
+        "grad_custom_encourage",
+        "grad_custom_question",
+        "grad_custom_other"
+      ],
+      "fallbackNodeId": "grad_custom_fallback",
+      "intentDescriptions": {
+        "grad_custom_congrats": "Chúc mừng, tự hào",
+        "grad_custom_deadline": "Nhắc deadline, đồ án, thi cử",
+        "grad_custom_treat": "Đòi khao, ăn uống",
+        "grad_custom_surprised": "Bất ngờ, không tin nổi",
+        "grad_custom_encourage": "Động viên, hỏi sau tốt nghiệp",
+        "grad_custom_question": "Hỏi khi nào, ở đâu",
+        "grad_custom_other": "Không rõ / ngoài chủ đề"
+      },
+      "responseNextOverrides": {
+        "grad_custom_question": "invite_intro_2"
+      }
+    },
+    "attendance": {
+      "inputNodeId": "invite_input",
+      "bridgeNodeId": "envelope_intro_1",
+      "allowedResponseNodeIds": [
+        "invite_custom_yes",
+        "invite_custom_maybe",
+        "invite_custom_no",
+        "invite_custom_far",
+        "invite_custom_day",
+        "invite_custom_late",
+        "invite_custom_other"
+      ],
+      "fallbackNodeId": "invite_custom_fallback",
+      "intentDescriptions": {
+        "invite_custom_yes": "Đồng ý chắc chắn sẽ đến",
+        "invite_custom_maybe": "Chưa chắc, phải xem lịch",
+        "invite_custom_no": "Không thể tham dự",
+        "invite_custom_far": "Ở xa, không tiện di chuyển",
+        "invite_custom_day": "Hỏi hoặc nói dự kiến đi một trong hai ngày",
+        "invite_custom_late": "Đến trễ hoặc muốn ghé chụp hình",
+        "invite_custom_other": "Không rõ hoặc câu trả lời ngoài chủ đề"
+      }
+    }
+  }
+}

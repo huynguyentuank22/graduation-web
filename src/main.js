@@ -166,7 +166,7 @@ try {
       if (!value) throw new Error(`Thiếu thông tin lịch: ${id}.${field}`);
       return field === 'date' ? new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`)) : value;
     });
-    const character = characters.huy;
+    const character = characters[node.speakerId];
     const panel = el('div', '', 'dialogue-panel');
     if (node.type === 'choice') panel.classList.add('has-choices');
     const portraitId = character.portraits[node.portraitMood] ?? character.portraits.neutral;

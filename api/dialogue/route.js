@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { readProfileData } from '../../server/profile.js';
 import { createHash } from 'node:crypto';
 import { selectResponse } from '../../server/jev.js';
 import { normalizeMessage } from '../../src/dialogue/input.js';
-const { banks } = JSON.parse(readFileSync(new URL('../../src/data/response-bank.vi.json', import.meta.url), 'utf8'));
+const { banks } = readProfileData('response-bank.vi.json');
 const localLimits = new Map();
 async function permitted(req) {
   const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || 'local';

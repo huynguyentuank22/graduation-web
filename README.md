@@ -27,3 +27,11 @@ Backend POST /api/dialogue/route gọi TypeSafe System One Choice, model jev-lat
 Production/preview: chỉ cần TYPESAFE_API_KEY trong environment serverless để gọi Jev; redeploy sau khi thêm/sửa env. Mặc định giới hạn 10 request/phút/IP trên từng instance (best effort, có thể reset khi cold start hoặc không đồng bộ giữa instance). Redis là tùy chọn: UPSTASH_REDIS_REST_URL và UPSTASH_REDIS_REST_TOKEN bật quota dùng chung. Nếu đã cấu hình Redis nhưng dịch vụ lỗi, hoặc key Jev thiếu/API lỗi, dùng curated fallback. Không đưa secret vào repo.
 
 Bốn portrait mới dùng placeholder 1254×1254 có alpha thật. Native 96×96, làm sạch pixel và alignment production vẫn là việc bàn giao họa sĩ. Xem docs/V2-IMPLEMENTATION.md để biết bằng chứng và phần còn mở.
+
+## Hai profile
+
+- Huy: dữ liệu `src/data`, mặc định `INVITATION_PROFILE=huy`.
+- Lina: dữ liệu `profiles/lina`, đặt `INVITATION_PROFILE=lina` trong Vercel (build và runtime) hoặc môi trường local trước `npm start` / `npm run build`.
+- Dùng chung repository và code; mỗi project Vercel có cấu hình profile, domain và secret server riêng. Không chọn profile từ tham số client.
+- Lina: `grad.myvanvotran.id.vn`; Huy: `grad.huynguyentuan.id.vn`.
+- Sửa nội dung Lina trong profiles/lina; không sửa trực tiếp dist. TYPESAFE_API_KEY phải thêm riêng cho project mới.

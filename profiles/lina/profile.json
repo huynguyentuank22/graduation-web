@@ -1,0 +1,54 @@
+{
+  "id": "lina",
+  "displayName": "Lina",
+  "fullName": "Võ Trần Thị Mỹ Vân",
+  "faculty": "Khoa Quản lý Công nghiệp",
+  "primarySpeakerId": "lina",
+  "domain": "grad.myvanvotran.id.vn",
+  "status": "draft",
+  "basedOn": "src/data (Huy)",
+  "temporaryData": [
+    {
+      "files": [
+        "event.json"
+      ],
+      "fields": [
+        "note"
+      ],
+      "reason": "Lời mời dùng tạm từ Huy. Lịch trường và lịch Khoa Quản lý Công nghiệp đã đối chiếu thông báo trường ngày 13/11/2026; việc Lina tham dự từng buổi chưa xác nhận."
+    },
+    {
+      "files": [
+        "conversation.vi.json",
+        "response-bank.vi.json"
+      ],
+      "reason": "Dùng tạm kịch bản Huy: chuyện cà phê, deadline, cách xưng hô."
+    },
+    {
+      "files": [
+        "ui.vi.json"
+      ],
+      "fields": [
+        "chooseCeremony"
+      ],
+      "reason": "Câu có mặt ở cả hai lễ dùng tạm từ Huy, chưa được Lina xác nhận."
+    },
+    {
+      "files": [
+        "characters.json"
+      ],
+      "reason": "Mọi biểu cảm dùng chung Lina.png, chưa có bộ biểu cảm riêng."
+    }
+  ],
+  "missingInformation": [
+    "Các buổi lễ Lina thực sự tham dự",
+    "Liên hệ nếu muốn hiển thị",
+    "Nội dung hội thoại cá nhân hóa"
+  ],
+  "verifiedEventSource": {
+    "url": "https://hcmut.edu.vn/tintuc/thong-bao-to-chuc-le-tot-nghiep-thang-11-nam-2026",
+    "checkedOn": "2026-11-13",
+    "facultyCeremony": "2026-11-27 12:30–14:30, Hội trường A5",
+    "status": "tentative"
+  }
+}

@@ -54,7 +54,7 @@ export function inspectDialogue(flow, characters = {}, banks = {}) {
         }
         for (const id of [...(bank.allowedResponseNodeIds ?? []), bank.fallbackNodeId]) {
           const reply = byId.get(id);
-          if (!reply || reply.type !== 'dialogue' || reply.speakerId !== 'huy' || reply.next !== (bank.responseNextOverrides?.[id] ?? bank.bridgeNodeId) || !byId.has(reply.next)) errors.push(`${node.id}: invalid response/bridge ${id}`);
+          if (!reply || reply.type !== 'dialogue' || reply.speakerId !== node.speakerId || reply.next !== (bank.responseNextOverrides?.[id] ?? bank.bridgeNodeId) || !byId.has(reply.next)) errors.push(`${node.id}: invalid response/bridge ${id}`);
         }
       }
     }

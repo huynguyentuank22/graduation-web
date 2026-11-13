@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { readProfileData, profileDirectory } from '../server/profile.js';
+import { inspectDialogue } from '../src/dialogue/validate.js';
+import { createDialogueEngine } from '../src/dialogue/engine.js';
+
+for (const profile of ['huy', 'lina']) test(`${profile}: graph, assets, event and all fixed paths are isolated`, () => {
+  const flow = readProfileData('conversation.vi.json', profile);
+  const characters = readProfileData('characters.json', profile);
+  const { banks } = readProfileData('response-bank.vi.json', profile);
+  const event = readProfileData('event.json', profile);
+  assert.deepEqual(inspectDialogue(flow, characters, banks).errors, []);
+  assert.equal(flow.nodes.find(n => n.id === flow.invitationNodeId).eventId, event.id);
+  for (const n of flow.nodes.filter(n => n.speakerId)) assert.equal(n.speakerId, profile);
+  for (const source of Object.values(readProfileData('assets.json', profile))) assert.ok(existsSync(new URL(`..${source}`, import.meta.url)));
+  for (const a of ['friendly', 'coffee']) for (const b of ['congrats', 'deadline']) for (const c of ['yes', 'maybe']) {
+    const engine = createDialogueEngine(flow, { banks });
+    for (const choice of [a,b,c]) {
+      while (engine.current().type === 'dialogue') engine.advance();
+      assert.ok(engine.choose(choice));
+    }
+    for (let guard = 0; engine.current().type !== 'invitation'; guard++) {
+      assert.ok(guard < 50); assert.ok(engine.advance());
+    }
+  }
+  if (profile === 'lina') {
+    assert.equal(event.graduateName, 'Võ Trần Thị Mỹ Vân');
+    assert.equal(event.ceremonies[1].date, '2026-11-27');
+    assert.equal(event.ceremonies[1].ceremonyStartTime, '12:30');
+    assert.ok(Object.values(characters.lina.portraits).every(id => id === 'PT-LINA-SOURCE'));
+  }
+});
+test('profile selection rejects unknown names and data paths', () => {
+  assert.throws(() => profileDirectory('../huy'));
+  assert.throws(() => readProfileData('../../.env', 'lina'));
+});
