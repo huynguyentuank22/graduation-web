@@ -314,7 +314,7 @@
       "type": "dialogue",
       "speakerId": "lina",
       "portraitMood": "happy",
-      "text": "Có hai buổi lận á, tui gửi bạn lịch chi tiết để dễ chọn ngày nha!",
+      "text": "Lễ cấp Khoa của tui diễn ra ngày {{ceremonies.faculty.date}}, bạn xem lịch trong thiệp nha!",
       "next": "envelope_intro_1"
     },
     {
@@ -365,7 +365,7 @@
       "type": "dialogue",
       "speakerId": "lina",
       "portraitMood": "happy",
-      "text": "Một buổi cấp Trường ngày {{ceremonies.school.date}}, và một buổi cấp Khoa ngày {{ceremonies.faculty.date}}.",
+      "text": "Tui chỉ có lễ cấp Khoa thôi, diễn ra ngày {{ceremonies.faculty.date}} nè.",
       "next": "invite_question"
     },
     {

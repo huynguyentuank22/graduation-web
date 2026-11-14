@@ -15,7 +15,7 @@
       "fields": [
         "note"
       ],
-      "reason": "Lời mời dùng tạm từ Huy. Lịch trường và lịch Khoa Quản lý Công nghiệp đã đối chiếu thông báo trường ngày 13/11/2026; việc Lina tham dự từng buổi chưa xác nhận."
+      "reason": "Lời mời vẫn dùng tạm từ Huy. Lina chỉ có lễ cấp Khoa; lịch dự kiến đã đối chiếu thông báo trường ngày 13/11/2026. Lina chưa xác nhận có mặt tại buổi lễ."
     },
     {
       "files": [
@@ -31,11 +31,11 @@
       "fields": [
         "chooseCeremony"
       ],
-      "reason": "Câu có mặt ở cả hai lễ dùng tạm từ Huy, chưa được Lina xác nhận."
+      "reason": "Câu giới thiệu lịch đã chỉnh theo xác nhận chỉ có lễ cấp Khoa; nội dung vẫn chưa được Lina duyệt. Việc Lina có mặt tại lễ chưa xác nhận."
     }
   ],
   "missingInformation": [
-    "Các buổi lễ Lina thực sự tham dự",
+    "Xác nhận Lina có mặt tại lễ cấp Khoa",
     "Liên hệ nếu muốn hiển thị",
     "Nội dung hội thoại cá nhân hóa"
   ],

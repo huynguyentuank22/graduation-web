@@ -5,18 +5,6 @@
   "institution": "Trường Đại học Bách khoa, ĐHQG-HCM",
   "ceremonies": [
     {
-      "id": "school",
-      "title": "Lễ cấp Trường",
-      "date": "2026-11-27",
-      "guestArrivalTime": "07:00",
-      "ceremonyStartTime": "07:30",
-      "endTime": "09:35",
-      "venueName": "Hội trường A5",
-      "address": "Cơ sở 1, 268 Lý Thường Kiệt, Phường Diên Hồng, TP. Hồ Chí Minh",
-      "googleMapsUrl": "https://www.google.com/maps/place/Ho+Chi+Minh+City+University+of+Technology/@10.7771353,106.6600527,16.23z/data=!4m12!1m6!3m5!1s0x31752ec3c161a3fb:0xef77cd47a1cc691e!2sHo+Chi+Minh+City+University+of+Technology!8m2!3d10.7733743!4d106.6606193!3m4!1s0x31752ec3c161a3fb:0xef77cd47a1cc691e!8m2!3d10.7733743!4d106.6606193",
-      "status": "tentative"
-    },
-    {
       "id": "faculty",
       "title": "Lễ cấp Khoa Quản lý Công nghiệp",
       "date": "2026-11-27",
