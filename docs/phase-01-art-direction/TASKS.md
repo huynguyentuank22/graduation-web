@@ -8,7 +8,7 @@
 
 BG-02 cho màn hình portrait là asset **tùy chọn** theo SPEC mục 4/5.3. Chủ sở hữu đã đồng ý tạm dùng BG-01 trên màn hình dọc; chỉ xem xét BG-02 nếu bố cục thực tế ở phase 05 không đạt.
 
-Đã xem thử BG-01 trong khung 390×844 tại `docs/preview-mobile.html`: crop giữa vẫn giữ được lối vào tòa nhà và vùng sân dưới đủ chỗ cho hộp thoại. Đây là bản thử bố cục; chưa thay cho kiểm tra trên điện thoại thật.
+Đã xem thử BG-01 trong khung 390×844: crop giữa vẫn giữ được lối vào tòa nhà và vùng sân dưới đủ chỗ cho hộp thoại. File preview HTML riêng đã được xóa vì không còn cần; kết quả thử bố cục chưa thay cho kiểm tra trên điện thoại thật.
 
 Hoàn thành khi người sở hữu sản phẩm duyệt nền, chân dung và hướng hình ảnh.
 

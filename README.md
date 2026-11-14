@@ -18,7 +18,7 @@ $env:INVITATION_PROFILE = 'lina'
 npm start
 ```
 
-Khởi động lại server khi đổi profile hoặc sửa module server. `npm start` tự đọc `.env`, không tự nạp `.env.local`. Xem [config.env.example](config.env.example). Không mở `index.html` qua `file://` vì ứng dụng tải dữ liệu bằng `fetch`.
+Khởi động lại server khi đổi profile hoặc sửa module server. `npm start` đọc cấu hình local từ `.env`. Xem [config.env.example](config.env.example). Không mở `index.html` qua `file://` vì ứng dụng tải dữ liệu bằng `fetch`.
 
 ## Cấu trúc repo
 
