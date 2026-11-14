@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0",
+  "profileId": "huy",
+  "status": "draft",
+  "defaults": {
+    "name": "bạn",
+    "self": "tui",
+    "address": "bạn",
+    "recipientSelf": "tui",
+    "recipientAddress": "bạn",
+    "tone": "friends"
+  },
+  "recipients": {
+    "example-nam": {
+      "isExample": true,
+      "name": "Nam",
+      "self": "tui",
+      "address": "ông",
+      "recipientSelf": "tui",
+      "recipientAddress": "ông",
+      "tone": "friends"
+    },
+    "example-chi-linh": {
+      "isExample": true,
+      "name": "chị Linh",
+      "self": "em",
+      "address": "chị",
+      "recipientSelf": "chị",
+      "recipientAddress": "em",
+      "tone": "seniors"
+    },
+    "example-thay-minh": {
+      "isExample": true,
+      "name": "thầy Minh",
+      "self": "em",
+      "address": "thầy",
+      "recipientSelf": "thầy",
+      "recipientAddress": "em",
+      "tone": "teachers"
+    }
+  }
+}

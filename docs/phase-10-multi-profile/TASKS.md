@@ -10,3 +10,9 @@
 - [x] Cloudflare Active; Vercel xác minh CNAME và HTTPS grad.myvanvotran.id.vn hoạt động.
 
 Bằng chứng: https://github.com/huynguyentuank22/graduation-web/actions/runs/43467401421 ; bản Git Lina lina-graduation-pp7kn7ypp, Huy graduation-edqa4yjjg. HTTPS kiểm tra trả đúng tên từng người; Lina API Jev trả mode=jev.
+
+## Bổ sung dữ liệu mẫu người nhận (14/11/2026)
+
+- [x] Tạo recipients.vi.json mẫu độc lập cho Huy/Lina; kiểm tra cú pháp JSON và profileId.
+- [x] Ghi hướng dẫn trường xưng hô hai chiều và nhóm giọng nói.
+- Chưa được giao tích hợp đọc query, đổi renderer/API hoặc deploy tính năng người nhận; các mục mẫu không phải người nhận thật.
