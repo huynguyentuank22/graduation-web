@@ -4,10 +4,10 @@
     "portraits": {
       "neutral": "PT-LINA-SOURCE",
       "happy": "PT-LINA-SOURCE",
-      "empathetic": "PT-LINA-SOURCE",
-      "playful": "PT-LINA-SOURCE",
-      "sheepish": "PT-LINA-SOURCE",
-      "thoughtful": "PT-LINA-SOURCE"
+      "empathetic": "PT-L-EMPATHETIC",
+      "playful": "PT-L-PLAYFUL",
+      "sheepish": "PT-L-SHEEPISH",
+      "thoughtful": "PT-L-THOUGHTFUL"
     }
   },
   "viewer": {

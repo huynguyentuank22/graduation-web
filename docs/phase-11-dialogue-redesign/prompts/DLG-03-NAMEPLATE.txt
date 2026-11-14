@@ -1,0 +1,7 @@
+Create one original blank pixel-art nameplate for a rustic wooden RPG dialogue interface on a cozy graduation invitation website.
+
+A long, low horizontal plaque, aspect ratio 5:1. It will sit immediately below a square portrait and span nearly the full width of the surrounding character panel. Use a plain opaque warm light-tan parchment face with a slim chestnut wooden border, dark brown/plum outline, subtle upper-left tan highlights and darker lower-right edges. Compact square end corners, minimal decoration. Avoid thick end caps, large scrolls or a bulky short sign.
+
+Keep a large quiet high-contrast area for a name rendered later as HTML. No actual name, text, letters, icon, logo, character, hanging hardware or watermark. Crisp square pixels, limited warm palette, matte finish. No blur, smooth gradients, anti-aliasing, grain noise or glow. Actual transparent alpha only outside the plaque; interior fully opaque.
+
+Output ONE isolated nameplate. Preserve the 5:1 design at a supported output size. If the image tool cannot output a 5:1 canvas, place the complete 5:1 plaque on a larger transparent canvas without changing its shape, ready for cropping. Production target after pixel-editor cleanup and cropping: 100x20 px. End caps must remain fixed, middle simple enough for horizontal resizing. Export draft as dialogue_nameplate.png.

@@ -2,7 +2,7 @@
 
 Hiện chỉ có dữ liệu mẫu; website chưa đọc `?to=...` và chưa thay cách xưng hô.
 
-- Huy: `src/data/recipients.vi.json`.
+- Huy: `profiles/huy/recipients.vi.json`.
 - Lina: `profiles/lina/recipients.vi.json`.
 - Mỗi key trong `recipients` là mã người nhận dự kiến cho link `/?to=nam`. Dùng chữ thường không dấu, số và dấu gạch ngang; mỗi người một mã riêng.
 - Các mục `example-*` chỉ minh họa. Sao chép mục phù hợp, đổi key/tên/xưng hô và đặt `isExample: false`; xóa mục mẫu khi đã điền xong.

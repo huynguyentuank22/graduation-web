@@ -1,0 +1,10 @@
+Edit the attached approved Lina portrait into ONE happy expression of the exact same character for a cozy pixel-art graduation invitation website.
+
+Keep her identity, hairstyle, face shape, skin tone, clothing, existing accessories, pose, head angle, shoulders, bust crop, silhouette, lighting, colors and pixel style unchanged. Do not add or remove accessories. Keep the exact canvas size and character position so the portraits can switch without jumping.
+
+Change only the eyebrows, eyes, mouth and minimal nearby facial shading:
+A visibly happy, welcoming expression. Both eyes form gentle cheerful upward arcs; eyebrows relaxed and balanced. A broad, friendly open smile with a small, simple mouth interior. Raised cheeks. Joyful and supportive, not exaggerated laughter or a smug grin.
+
+Keep the character fully opaque and preserve the reference background transparency. No frame, background scenery, text, symbols, extra props, blur or smooth shading. Output one PNG image named portrait_lina_happy.png.
+
+This is an expression draft. Preserve the reference image's actual dimensions; native 96x96 pixel cleanup and alignment are checked separately after generation.

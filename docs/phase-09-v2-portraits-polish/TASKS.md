@@ -13,3 +13,18 @@
 - [x] Hồi quy 8 tổ hợp, custom và offline fallback sau tích hợp art/UI.
 - [x] Xác nhận thiệp hai lễ, Maps, BG-01 phủ tối và fit viewport không hồi quy; event.json giữ nguyên.
 - [ ] Ghi preview/test/build, danh sách art còn mở và bàn giao; deploy production chỉ trong yêu cầu riêng.
+
+## Bổ sung Lina (14/11/2026)
+
+- [x] Chuẩn bị 5 prompt tại prompts/lina cho happy/empathetic/playful/sheepish/thoughtful, dùng Lina.png làm gốc.
+- [ ] Nhận và duyệt ảnh; kiểm tra canvas/alignment/alpha trước khi cập nhật mood mapping.
+
+- [x] Nhận và gắn Lina empathetic local, đổi tên/chuyển file vào portraits; kiểm tra kích thước/alpha và bounds so với ảnh gốc.
+
+- [x] Nhận và gắn Lina happy local qua PT-L-HAPPY; chuyển file vào portraits và kiểm tra kích thước/alpha/bounds so với gốc.
+
+- [x] Gắn Lina playful; happy dùng lại Lina.png gốc. Giữ bản happy mắt cười thành portrait_lina_happy_alternate.png, không xóa hoặc gắn mood.
+
+- [x] Nhận/đổi tên/gắn Lina sheepish local; kiểm tra alpha và ghi nhận quầng alpha thấp cùng ít pixel nhiễu còn lại, chưa cleanup production.
+
+- [x] Lina thoughtful received, renamed/moved into portraits and mapped locally as PT-L-THOUGHTFUL. Verified 1254x1254 RGBA, alpha 0-255, alpha>=128 bounds (178,0)-(1044,1254). Native96 cleanup and exact alignment remain pending.

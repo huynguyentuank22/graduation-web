@@ -14,6 +14,7 @@ await cp(path.join(root, 'public'), path.join(output, 'public'), { recursive: tr
 
 const profile = process.env.INVITATION_PROFILE || 'huy';
 const dataDirectory = profileDirectory(profile);
+await mkdir(path.join(output, 'src', 'data'), { recursive: true });
 for (const name of ['event.json', 'characters.json', 'assets.json', 'ui.vi.json', 'conversation.vi.json', 'response-bank.vi.json']) {
   await cp(new URL(name, dataDirectory), path.join(output, 'src', 'data', name));
 }

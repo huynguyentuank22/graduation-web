@@ -16,7 +16,7 @@
 5. Với **“Tự nhập”**, gọi **JEV API chỉ để chọn một phản hồi phù hợp trong ngân hàng phản hồi đã viết và duyệt trước**. JEV **không được tạo lời thoại mới**, tự ý sửa lịch, thay đổi graph, tạo RSVP hay quyết định bước tiếp theo.
 6. Bổ sung portrait Hy/Huy theo cảm xúc để mỗi phản hồi có biểu cảm đúng ngữ cảnh. Ưu tiên tái sử dụng `neutral` và `happy`, mở rộng dần mà không khóa kịch bản vào đúng hai ảnh.
 7. **Lựa chọn hội thoại không đồng nghĩa với đăng ký tham dự (RSVP).** Không suy diễn xác nhận từ câu nói tự do; không thêm hệ thống điểm, nhiệm vụ, avatar người xem hay gameplay.
-8. **Không chỉnh sửa thông tin hai lễ trong `src/data/event.json`** khi nâng cấp hội thoại. Mọi ngày giờ, địa điểm hiển thị phải đọc từ nguồn dữ liệu sự kiện hiện có; giữ các trạng thái `tentative` và nguồn xác minh khi còn áp dụng.
+8. **Không chỉnh sửa thông tin hai lễ trong `profiles/huy/event.json`** khi nâng cấp hội thoại. Mọi ngày giờ, địa điểm hiển thị phải đọc từ nguồn dữ liệu sự kiện hiện có; giữ các trạng thái `tentative` và nguồn xác minh khi còn áp dụng.
 
 ## 1. Context: baseline v1 trước khi migration (lịch sử, không phải trạng thái triển khai hiện tại)
 
@@ -24,13 +24,13 @@ Các vị trí và hành vi dưới đây được đọc từ nhánh `main` khi
 
 | Tệp / phần | Hiện trạng | Việc cần làm V2 |
 |---|---|---|
-| `src/data/conversation.vi.json` | Graph schema `1.0`; 1 chỗ chọn `yes/maybe`; có node người xem nói thoại cố định | Thay dữ liệu bằng ba cụm choice + các nhánh phản hồi + ba input node; giữ ID `envelope`, `invitation` |
+| `profiles/huy/conversation.vi.json` | Graph schema `1.0`; 1 chỗ chọn `yes/maybe`; có node người xem nói thoại cố định | Thay dữ liệu bằng ba cụm choice + các nhánh phản hồi + ba input node; giữ ID `envelope`, `invitation` |
 | `src/dialogue/engine.js` | `advance`, `choose`, `skip`, `replay`; chỉ một `selectedChoiceId` | Cho phép nhiều lần chọn; hỗ trợ input node và `resolveCustomResponse` có allowlist |
 | `src/dialogue/validate.js` | Kiểm tra loại `dialogue`, `choice`, `reveal`, `invitation`, đích và chu kỳ | Bổ sung `input`; kiểm tra response bank, tuyến hội tụ và fallback |
 | `src/main.js` | Render portrait từ `speakerId`, `portraitMood`; choice render nút; typewriter | Render chỉ portrait Huy; option list phong cách RPG; form nhập; trạng thái gửi/ lỗi; biểu cảm theo node |
-| `src/data/characters.json` | `huy`, `viewer` với `neutral/happy` | Mở rộng mood map của `huy`; không render `viewer` dù có giữ dữ liệu để tương thích |
-| `src/data/assets.json` | Có `PT-H-SOURCE`, `PT-H-02`, `PT-V-01`, `PT-V-02`, `UI-*`, `FX-*`, `INV-*` | Bổ sung asset mới theo ID; không thay đổi key đang hoạt động đột ngột |
-| `src/data/event.json` | Hai lễ cấp Trường và cấp Khoa; ngày 27 và 28/11/2026; có `status: tentative` | Chỉ đọc; đưa dữ liệu động vào câu thoại. Không nhân đôi giá trị sự kiện trong script |
+| `profiles/huy/characters.json` | `huy`, `viewer` với `neutral/happy` | Mở rộng mood map của `huy`; không render `viewer` dù có giữ dữ liệu để tương thích |
+| `profiles/huy/assets.json` | Có `PT-H-SOURCE`, `PT-H-02`, `PT-V-01`, `PT-V-02`, `UI-*`, `FX-*`, `INV-*` | Bổ sung asset mới theo ID; không thay đổi key đang hoạt động đột ngột |
+| `profiles/huy/event.json` | Hai lễ cấp Trường và cấp Khoa; ngày 27 và 28/11/2026; có `status: tentative` | Chỉ đọc; đưa dữ liệu động vào câu thoại. Không nhân đôi giá trị sự kiện trong script |
 | `tests/dialogue.test.js` | Kiểm tra hai nhánh đi đến thiệp, validator, mở rộng 20 node | Cập nhật cho 2×2×2 nhánh lựa chọn, input / fallback, bảo mật và data integrity |
 | `vercel.json` / `package.json` | Website tĩnh build ra `dist`, test Node | Thêm một serverless endpoint cho JEV; **giữ web tĩnh**, không đặt JEV key ở client |
 
@@ -489,7 +489,7 @@ Return only machine-readable JSON: {"responseNodeId":"<ONE_ALLOWED_ID>"}.
 }
 ```
 
-Các ID mới chỉ thêm vào `src/data/assets.json` **khi file PNG thật tồn tại**; thiếu mood / ảnh tải lỗi phải fallback `happy` hoặc `neutral`, không làm trống ảnh / crash UI. Không tự thay asset nguồn đã duyệt.
+Các ID mới chỉ thêm vào `profiles/huy/assets.json` **khi file PNG thật tồn tại**; thiếu mood / ảnh tải lỗi phải fallback `happy` hoặc `neutral`, không làm trống ảnh / crash UI. Không tự thay asset nguồn đã duyệt.
 
 ### 8.2 Prompt gốc cho toàn bộ mood mới (để tạo art với ChatGPT)
 
@@ -569,7 +569,7 @@ Một node kiểu `choice` có `options` là mảng, renderer loop; tương lai 
 }
 ```
 
-**Response bank** (tệp riêng `src/data/response-bank.vi.json`, metadata cho phân loại, không nhân đôi text của Huy):
+**Response bank** (tệp riêng `profiles/huy/response-bank.vi.json`, metadata cho phân loại, không nhân đôi text của Huy):
 
 ```json
 {
@@ -733,7 +733,7 @@ public/assets/portraits/
 
 > Điều chỉnh UX mới của Huy: Tự nhập là ô nhập và nút Gửi ngay trong danh sách choice. Không chuyển sang màn/form input riêng; input node vẫn là trạng thái engine nội bộ khi gửi. Giữ validation, pending/abort, allowlist và fallback.
 
-> Điều chỉnh mới: mỗi choice hiển thị 2 option soạn sẵn + ô tự nhập. Giữ friendly/coffee, congrats/deadline, yes/maybe; các ý khác vẫn có trong curated bank. Bỏ ba reply cố định không còn dùng để graph không có node mồ côi. Hiện có 8 tổ hợp cố định. Portrait desktop scale theo vùng cao của khung; mobile hẹp xếp portrait phía trên nội dung để không tạo cột trống dài.
+> Điều chỉnh mới: mỗi choice hiển thị 2 option soạn sẵn + ô tự nhập. Giữ friendly/coffee, congrats/deadline, yes/maybe; các ý khác vẫn có trong curated bank. Bỏ ba reply cố định không còn dùng để graph không có node mồ côi. Hiện có 8 tổ hợp cố định. Bản thử local Phase 11 chuyển portrait sang cột phải có khung riêng, nameplate dưới ảnh; mobile dưới 600px dùng header portrait nhỏ và tên cạnh nhau.
 
 > Cập nhật nhịp thoại: graph hiện có 41 node. Đã bỏ greet_bridge, invite_bridge_2, invite_intro_1, envelope_intro_2. responseNextOverrides của bank graduation_news chỉ định grad_custom_question → invite_intro_2; các phản hồi khác → invite_bridge_1 → invite_intro_2.
 
@@ -746,8 +746,32 @@ Theo yêu cầu mới, chuẩn bị bộ dữ liệu riêng tại `profiles/lina
 
 Lịch Khoa Quản lý Công nghiệp đã đối chiếu [thông báo trường](https://hcmut.edu.vn/tintuc/thong-bao-to-chuc-le-tot-nghiep-thang-11-nam-2026) ngày 13/11/2026: **27/11/2026, 12:30–14:30, Hội trường A5**, lịch dự kiến. Lễ cấp trường cùng ngày, đón khách 07:00, chương trình 07:30–09:35. Thông tin chưa có dùng tạm từ Huy theo ủy quyền: lời mời, hội thoại và bank; câu có mặt ở cả hai lễ chưa được Lina xác nhận. Metadata ghi rõ các mục cần chỉnh trước phát hành. Dùng chân dung Lina.png cho mọi mood khi chưa có biến thể riêng.
 
-Dùng chung code với profile do server/build chọn bằng INVITATION_PROFILE=huy|lina, mặc định huy. Huy tiếp tục dùng src/data; Lina dùng profiles/lina. Build xuất đúng dữ liệu vào src/data của dist, giữ ảnh nhân vật tương ứng và đặt title theo tên người tốt nghiệp. Renderer dùng speakerId, validator đối chiếu speaker của input và response; API tự chọn bank cùng profile, client không được chọn profile tùy ý. Local dev dùng cùng biến môi trường. Project Vercel riêng lina-graduation, domain grad.myvanvotran.id.vn; dùng chung repo GitHub. Các phần nội dung Huy trong đặc tả tiếp tục áp dụng cho profile Huy, không bắt buộc tên Huy trong runtime dùng chung.
+Dùng chung code với profile do server/build chọn bằng INVITATION_PROFILE=huy|lina, mặc định huy. Huy dùng profiles/huy; Lina dùng profiles/lina. Build xuất đúng dữ liệu vào src/data của dist, giữ ảnh nhân vật tương ứng và đặt title theo tên người tốt nghiệp. Renderer dùng speakerId, validator đối chiếu speaker của input và response; API tự chọn bank cùng profile, client không được chọn profile tùy ý. Local dev dùng cùng biến môi trường. Project Vercel riêng lina-graduation, domain grad.myvanvotran.id.vn; dùng chung repo GitHub. Các phần nội dung Huy trong đặc tả tiếp tục áp dụng cho profile Huy, không bắt buộc tên Huy trong runtime dùng chung.
 
 ## Dữ liệu xưng hô theo người nhận (14/11/2026)
 
-Phạm vi hiện tại chỉ tạo JSON mẫu `recipients.vi.json` tại src/data cho Huy và profiles/lina cho Lina; chưa tích hợp URL, renderer, build hay API và chưa phát hành tính năng. `defaults` là cách nói mặc định; `recipients` ánh xạ mã người nhận dự kiến qua `?to=...` tới name/self/address, recipientSelf/recipientAddress (chiều xưng hô của option) và tone friends/seniors/teachers. Mục example-* có isExample=true, không phải khách thật; người dùng tự điền. Không tự suy ra đại từ từ tên. Khi triển khai, cần biên tập giọng nói theo nhóm và fallback cho mã thiếu/sai; không sửa lời tự nhập hoặc xem đây là RSVP. Hướng dẫn điền: [RECIPIENTS.md](RECIPIENTS.md).
+Phạm vi hiện tại chỉ tạo JSON mẫu `recipients.vi.json` tại profiles/huy cho Huy và profiles/lina cho Lina; chưa tích hợp URL, renderer, build hay API và chưa phát hành tính năng. `defaults` là cách nói mặc định; `recipients` ánh xạ mã người nhận dự kiến qua `?to=...` tới name/self/address, recipientSelf/recipientAddress (chiều xưng hô của option) và tone friends/seniors/teachers. Mục example-* có isExample=true, không phải khách thật; người dùng tự điền. Không tự suy ra đại từ từ tên. Khi triển khai, cần biên tập giọng nói theo nhóm và fallback cho mã thiếu/sai; không sửa lời tự nhập hoặc xem đây là RSVP. Hướng dẫn điền: [RECIPIENTS.md](RECIPIENTS.md).
+
+## Bản thử giao diện hội thoại Phase 11 (14/11/2026)
+
+Theo yêu cầu làm thử, renderer local dùng text trái / portrait khung phải trên desktop, tên dưới portrait; vùng nhân vật desktop gọn, cao bằng cột chữ, chỉ portrait giữ vuông; cột phải clamp(220px,25vw,280px), tablet 200px và màn ngang thấp 190px; portrait vuông nằm ở hàng chính, nameplate dưới ảnh rộng 5:1 và khoảng trống được giới hạn bằng padding/gap; mobile dưới 600px giữ header nhỏ. Option thành dòng menu nền gỗ nâu vàng, viền vuông sáng trên/trái và bóng tối dưới/phải bằng CSS; hover/focus sáng hơn, nhấn lún 2px, cursor trái; giữ hai option + input/Gửi ngay tại chỗ ; bỏ chú thích dưới ô nhập theo yêu cầu người dùng. Dialogue thường dùng chevron có nhãn Tiếp tục thay nút chữ lớn; click đoạn thoại đang gõ hiện hết, click sau đó chuyển next; choice chỉ hoàn thành chữ và không tự next. Giữ nguyên graph, Jev, asset/font, lịch và thiệp cuối. Đây là prototype chưa push/deploy, chưa phải thay đổi production.
+
+### DLG-01: hợp đồng viền và nền
+
+Khung dialogue dùng ảnh border-only (phần giữa và ngoài viền alpha 0); CSS background #DEBB87 tô giấy độc lập, border-image không dùng fill. Prompt DLG-01 đã đổi sang dialogue_panel_border.png để tránh AI tạo lỗ giấy hoặc quầng alpha. Prototype hiện vẫn dùng viền nguồn cũ cho tới khi có asset mới được kiểm tra; không khẳng định ảnh AI đã đạt alpha/9-slice.
+
+Art bổ sung Phase 11 hiện chỉ gồm nền khung nhân vật 1:1, khung portrait 1:1 và bảng tên 5:1. Giữ khung thoại ngoài, option CSS và các asset còn lại. Không yêu cầu giống game 100%, không gen lại toàn bộ; native/grid/alpha/slice được kiểm tra trên file sau gen. Bộ prompt cũ cho outer-frame và option states đã bỏ.
+
+### Chiều cao khung theo nội dung (bổ sung 14/11)
+
+Ở layout hai cột, chiều cao panel do cột chữ/options/input quyết định. Cột nhân vật dùng size containment để không ép tăng chiều cao; portrait tự co theo chiều cao còn lại (container height trừ bảng tên 36px và gap 8px), giữ vuông và contain toàn ảnh. Bảng tên không kéo cao theo chiều rộng. Nền/vách ngăn vẫn cao bằng cột chữ. Mobile bỏ containment và giữ header 88px. Không dùng scale transform cho chữ hoặc giảm vùng chạm để nhét layout.
+
+Phase 11 ghép art local: DLG-01/02/03-SOURCE trong manifest của mỗi profile lần lượt là nền nhân vật, khung portrait và bảng tên tại public/assets/ui. Giữ ảnh gốc; CSS crop padding bảng tên theo bounds alpha>=128 (42,224)–(1941,566). Đây là prototype skin stretch, chưa gọi là 9-slice/native production đã chuẩn hóa.
+
+Skin Phase 11: desktop chỉ hiển thị phần vân gỗ giữa của DLG-01 (background 180%, không kéo nguyên viền vuông thành cột); bỏ lớp viền lồng thừa. Portrait padding cố định 12px (mobile 8px) để không thu nhỏ nhân vật theo phần trăm cột. Mobile dùng nền tan phẳng, không kéo panel gỗ vuông thành banner; bảng tên flex riêng tối đa 180px, không kế thừa flex-basis 36px của desktop.
+
+Portrait Lina: đã chuẩn bị năm prompt trong phase-09-v2-portraits-polish/prompts/lina. Mỗi ảnh sửa từ Lina.png gốc; chỉ thay nét mặt, giữ nhân dạng/pose/canvas. Đã nhận và gắn empathetic qua PT-L-EMPATHETIC (portrait_lina_empathetic.png); happy dùng Lina.png gốc theo lựa chọn mới; playful dùng PT-L-PLAYFUL (portrait_lina_playful.png); sheepish dùng PT-L-SHEEPISH (portrait_lina_sheepish.png); thoughtful: PT-L-THOUGHTFUL (portrait_lina_thoughtful.png). Bản happy mắt cười được giữ riêng tại portrait_lina_happy_alternate.png (PT-L-HAPPY-ALTERNATE), không gắn mood hiện hành. Ảnh empathetic/gốc cùng 1254x1254, bounds silhouette lệch 1px ngang, chưa chuẩn hóa native96 hoặc kiểm chứng alignment từng pixel.
+
+Lina profile mood selection: warm/grateful/excited/surprised dialogue nodes use happy explicitly (approved Lina.png); sheepish/playful/thoughtful/empathetic use their respective received portraits.
+
+Profile source layout: profiles/huy and profiles/lina are peers. Source JSON is excluded from src; /src/data/*.json remains the runtime URL, generated by build or served through the selected profile in local dev.

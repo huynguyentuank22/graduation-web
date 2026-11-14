@@ -7,9 +7,9 @@ import { normalizeMessage } from '../src/dialogue/input.js';
 import { selectResponse } from '../server/jev.js';
 import handler from '../api/dialogue/route.js';
 const json = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
-const flow = json('../src/data/conversation.vi.json');
-const characters = json('../src/data/characters.json');
-const { banks } = json('../src/data/response-bank.vi.json');
+const flow = json('../profiles/huy/conversation.vi.json');
+const characters = json('../profiles/huy/characters.json');
+const { banks } = json('../profiles/huy/response-bank.vi.json');
 const engine = () => createDialogueEngine(flow, { banks });
 const advanceToChoice = e => { let guard = 0; while (['dialogue','reveal'].includes(e.current().type)) { assert.ok(++guard < 100); e.advance(); } };
 test('graph and banks validate', () => assert.deepEqual(inspectDialogue(flow,characters,banks), { errors: [], warnings: [] }));
@@ -72,9 +72,9 @@ test('endpoint rejects malformed input and falls back without provider key', asy
  try {const r=await request({sceneId:'greeting',inputNodeId:'greet_input',message:'hi',locale:'vi'});assert.equal(r.data.responseNodeId,'greet_custom_fallback');assert.equal(r.data.fallback,true);} finally {if(previous===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=previous;if(previousKey===undefined)delete process.env.TYPESAFE_API_KEY;else process.env.TYPESAFE_API_KEY=previousKey;}
 });
 test('event dates retained and no viewer nodes; four approved mood assets exist', () => {
- const event=json('../src/data/event.json'); assert.deepEqual(event.ceremonies.map(c=>c.date),['2026-11-27','2026-11-28']);
+ const event=json('../profiles/huy/event.json'); assert.deepEqual(event.ceremonies.map(c=>c.date),['2026-11-27','2026-11-28']);
  assert.ok(flow.nodes.every(n=>!n.speakerId||n.speakerId==='huy'));
- const assets=json('../src/data/assets.json'); for(const mood of ['playful','sheepish','thoughtful','empathetic']) assert.ok(readFileSync(new URL('..'+assets[characters.huy.portraits[mood]],import.meta.url)).length);
+ const assets=json('../profiles/huy/assets.json'); for(const mood of ['playful','sheepish','thoughtful','empathetic']) assert.ok(readFileSync(new URL('..'+assets[characters.huy.portraits[mood]],import.meta.url)).length);
 });
 
 test('provider rejects malformed JSON and abort failures at endpoint boundary', async () => {

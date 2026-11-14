@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/dialogue/route.js": {
-      "includeFiles": "{src/data,profiles/lina}/*.json",
+      "includeFiles": "profiles/{huy,lina}/*.json",
       "maxDuration": 10
     }
   }

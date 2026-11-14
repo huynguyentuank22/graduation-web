@@ -1,0 +1,10 @@
+Edit the attached approved Lina portrait into ONE thoughtful expression of the exact same character for a cozy pixel-art graduation invitation website.
+
+Keep her identity, hairstyle, face shape, skin tone, clothing, existing accessories, pose, head angle, shoulders, bust crop, silhouette, lighting, colors and pixel style unchanged. Do not add or remove accessories. Keep the exact canvas size and character position so the portraits can switch without jumping.
+
+Change only the eyebrows, eyes, mouth and minimal nearby facial shading:
+A quietly thoughtful, attentive expression. Both eyes open; pupils shift just slightly upward toward the viewer's right, with both pupils looking in the same direction. Eyebrows relaxed and almost level. Mouth closed and nearly straight, with only a tiny lift at the corners. Calm concentration, not sadness, suspicion, boredom, or a knowing smirk. Keep the face and head in the original pose; no hand on chin.
+
+Keep the character fully opaque and preserve the reference background transparency. No frame, background scenery, text, symbols, extra props, blur or smooth shading. Output one PNG image named portrait_lina_thoughtful.png.
+
+This is an expression draft. Preserve the reference image's actual dimensions; native 96x96 pixel cleanup and alignment are checked separately after generation.

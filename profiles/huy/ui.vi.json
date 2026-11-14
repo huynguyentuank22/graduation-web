@@ -13,7 +13,6 @@
   "source": "Thông báo của trường",
   "pendingAddress": "Địa chỉ sẽ được cập nhật sau khi xác nhận.",
   "inputLabel": "Câu trả lời của bạn (tối đa 200 ký tự)",
-  "inputPrivacy": "Nội dung bạn nhập được gửi để chọn câu trả lời phù hợp; không dùng làm đăng ký tham dự.",
   "send": "Gửi",
   "backChoices": "Quay lại lựa chọn",
   "invalidInput": "Bạn nhập từ 1 đến 200 ký tự nha!",

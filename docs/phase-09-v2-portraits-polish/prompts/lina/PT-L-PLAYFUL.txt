@@ -1,0 +1,10 @@
+Edit the attached approved Lina portrait into ONE playful expression of the exact same character for a cozy pixel-art graduation invitation website.
+
+Keep her identity, hairstyle, face shape, skin tone, clothing, existing accessories, pose, head angle, shoulders, bust crop, silhouette, lighting, colors and pixel style unchanged. Do not add or remove accessories. Keep the exact canvas size and character position so the portraits can switch without jumping.
+
+Change only the eyebrows, eyes, mouth and minimal nearby facial shading:
+A lighthearted teasing expression between friends. One eye gives a gentle wink while the other remains naturally open and looks toward the viewer. One eyebrow may lift slightly. A small cheerful smile, only subtly asymmetric. Friendly and amused, never seductive, contemptuous, smug or aggressive. Do not change the head angle.
+
+Keep the character fully opaque and preserve the reference background transparency. No frame, background scenery, text, symbols, extra props, blur or smooth shading. Output one PNG image named portrait_lina_playful.png.
+
+This is an expression draft. Preserve the reference image's actual dimensions; native 96x96 pixel cleanup and alignment are checked separately after generation.

@@ -49,7 +49,7 @@
       "id": "greet_custom_friendly",
       "type": "dialogue",
       "speakerId": "lina",
-      "portraitMood": "warm",
+      "portraitMood": "happy",
       "text": "Tui vẫn ổn nè! Hôm nay có chuyện hay muốn kể bạn nghe á.",
       "next": "grad_news"
     },
@@ -165,7 +165,7 @@
       "id": "grad_custom_congrats",
       "type": "dialogue",
       "speakerId": "lina",
-      "portraitMood": "grateful",
+      "portraitMood": "happy",
       "text": "Cảm ơn bạn nhiều nha! Nghe được lời chúc là tui vui lắm!",
       "next": "invite_bridge_1"
     },
@@ -189,7 +189,7 @@
       "id": "grad_custom_surprised",
       "type": "dialogue",
       "speakerId": "lina",
-      "portraitMood": "surprised",
+      "portraitMood": "happy",
       "text": "Thiệt luôn á! Tui cũng đang thấy hơi khó tin đây nè!",
       "next": "invite_bridge_1"
     },
@@ -197,7 +197,7 @@
       "id": "grad_custom_encourage",
       "type": "dialogue",
       "speakerId": "lina",
-      "portraitMood": "warm",
+      "portraitMood": "happy",
       "text": "Cảm ơn bạn nha! Chuyện sau này thì từ từ, giờ cho tui vui dịp này đã!",
       "next": "invite_bridge_1"
     },
@@ -240,7 +240,7 @@
       "id": "invite_yes",
       "type": "dialogue",
       "speakerId": "lina",
-      "portraitMood": "excited",
+      "portraitMood": "happy",
       "text": "Yeahhhh! Vui quá trời luôn! Vậy hẹn gặp bạn hôm đó nha!",
       "next": "envelope_intro_1"
     },
@@ -281,7 +281,7 @@
       "id": "invite_custom_yes",
       "type": "dialogue",
       "speakerId": "lina",
-      "portraitMood": "excited",
+      "portraitMood": "happy",
       "text": "Yeahhhh! Vui quá trời! Hy vọng hôm đó gặp bạn nha!",
       "next": "envelope_intro_1"
     },
@@ -313,7 +313,7 @@
       "id": "invite_custom_day",
       "type": "dialogue",
       "speakerId": "lina",
-      "portraitMood": "warm",
+      "portraitMood": "happy",
       "text": "Có hai buổi lận á, tui gửi bạn lịch chi tiết để dễ chọn ngày nha!",
       "next": "envelope_intro_1"
     },

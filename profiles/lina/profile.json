@@ -6,7 +6,7 @@
   "primarySpeakerId": "lina",
   "domain": "grad.myvanvotran.id.vn",
   "status": "draft",
-  "basedOn": "src/data (Huy)",
+  "basedOn": "profiles/huy",
   "temporaryData": [
     {
       "files": [
@@ -32,12 +32,6 @@
         "chooseCeremony"
       ],
       "reason": "Câu có mặt ở cả hai lễ dùng tạm từ Huy, chưa được Lina xác nhận."
-    },
-    {
-      "files": [
-        "characters.json"
-      ],
-      "reason": "Mọi biểu cảm dùng chung Lina.png, chưa có bộ biểu cảm riêng."
     }
   ],
   "missingInformation": [

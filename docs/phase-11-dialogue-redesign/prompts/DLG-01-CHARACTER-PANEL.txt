@@ -1,0 +1,9 @@
+Create one original blank square wooden character-panel background for a cozy pixel-art graduation invitation website, inspired by rustic farming-RPG dialogue interfaces.
+
+Square 1:1 composition. A modest medium-brown wooden outer border encloses a continuous warm wooden surface with a few subtle, low-contrast pixel grain marks. Small square corner joints, dark brown/plum outline, warm tan highlights from the upper left, restrained darker lower-right shading. Matte wood, no metallic gold or bright orange glow. Keep a welcoming warm palette compatible with a sunny campus scene.
+
+This is the BACKING PANEL behind separate portrait and nameplate elements. Fill its entire interior with opaque wood. Do not draw a portrait opening, empty hole, inner compartment, divider, nameplate, character, text, symbols or buttons. Leave broad quiet areas so those elements can be overlaid later.
+
+One centered asset, straight front view, crisp square pixel clusters, limited palette. Transparent background only outside the wooden silhouette; the whole wooden interior stays opaque. No black center, painted checkerboard, blur, anti-aliasing, gradients, watermark or copied game art.
+
+Generate at the tool's supported square resolution. Preserve the square design rather than forcing a tiny exact export. Production target after pixel-editor cleanup: 96x96 px. Frame edge regions should be simple enough for later 9-slice preparation; no slicing guides. Export draft as dialogue_character_panel.png.

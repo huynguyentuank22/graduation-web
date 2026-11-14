@@ -1,37 +1,83 @@
-trước mắt bạn tạo deploy lên Vercel giúp tôi với# Pixel Graduation Invitation
+﻿# Pixel Graduation Invitation
 
-Prototype website thiệp mời tương tác theo [docs/SPEC.md](docs/SPEC.md). Hội thoại là graph dữ liệu, hai nhánh nhập về phong bì, thiệp hiển thị cả lễ cấp Trường và lễ Khoa Khoa học và Kỹ thuật Máy tính. Ảnh AI hiện là placeholder; bản art production sẽ được họa sĩ hoàn thiện sau.
+Website thiệp mời tốt nghiệp tương tác, dùng giao diện pixel art. Huy và Lina dùng chung ứng dụng; dữ liệu và portrait của mỗi người được lưu trong profile riêng.
 
-Chạy local bằng `npm start` (cần Python) hoặc `python -m http.server 8000`, rồi mở `http://localhost:8000`. Chạy `npm test` để kiểm tra graph. Không mở trực tiếp `index.html` bằng `file://` vì dữ liệu JSON được tải qua `fetch`.
+## Chạy local
 
-Deploy preview trên Vercel bằng `npx vercel` sau khi đăng nhập. Bản build tĩnh nằm trong `dist/`; cấu hình Vercel loại tài liệu phase, tests và ảnh Lina khỏi gói phát hành.
+Cần Node.js 22 trở lên. Trong PowerShell:
 
-Ảnh gốc `Hy.png` và `Lina.png` đã chuyển vào `public/assets/portraits/`. `Hy.png` là nhân vật chính của thiệp mời Huy hiện tại. `Lina.png` là nhân vật chính cho một website tương tự của Lina trong tương lai, không phải avatar khách mời của Huy. Hai ảnh nguồn 1254×1254 chưa phải asset 96×96 đạt chuẩn SPEC.
+```powershell
+npm ci
+npm start
+```
 
-Nền campus đã duyệt được lưu tại `public/assets/backgrounds/bg_campus_day.png` (ảnh nguồn 1672×941). Thông tin hai lễ và nguồn kiểm chứng nằm ở [docs/EVENT-SOURCES.md](docs/EVENT-SOURCES.md). Bản xuất pixel chuẩn, kiểm tra thiết bị thật và duyệt phát hành còn mở trong phase 06.
+Mở `http://127.0.0.1:8000`. Mặc định chạy profile Huy. Chọn Lina bằng biến môi trường:
 
-Font chữ chính dùng [DeArPix 1.94](https://fontstruct.com/fontstructions/show/2815314/dearpix-1-94) do Huy gửi (Open Font License); bản web được nén thành WOFF2. [Tiny5](https://github.com/Gissio/font_Tiny5) là font dự phòng (SIL Open Font License 1.1, bản quyền kèm trong `public/assets/fonts/OFL.txt`). Font LF Stardew Valley đã thử nhưng chữ quá mảnh và khó đọc trong hội thoại nên không dùng.
+```powershell
+$env:INVITATION_PROFILE = 'lina'
+npm start
+```
 
-## CI/CD
+Khởi động lại server khi đổi profile hoặc sửa module server. `npm start` tự đọc `.env`, không tự nạp `.env.local`. Xem [config.env.example](config.env.example). Không mở `index.html` qua `file://` vì ứng dụng tải dữ liệu bằng `fetch`.
 
-GitHub Actions tự chạy npm ci, npm test và npm run build khi push hoặc mở pull request. Vercel dùng Git integration để deploy main lên production và tạo preview cho các nhánh khác. Build trên Vercel cũng phải chạy test thành công trước khi xuất bản. Không cần lưu Vercel token trong GitHub Secrets.
+## Cấu trúc repo
 
-## Hội thoại V2
+```text
+profiles/
+  huy/              # Dữ liệu Huy
+  lina/             # Dữ liệu Lina
+src/                # Giao diện và engine hội thoại dùng chung
+server/             # Chọn profile và xử lý server
+api/                # Endpoint serverless
+public/assets/      # Portrait, nền, UI và font
+scripts/            # Build, dev server và kiểm tra giao diện
+tests/              # Kiểm tra graph, API và profile
+docs/               # Đặc tả và tài liệu phase
+```
 
-Ba cụm choice chỉ hiện Huy, mỗi cụm có ba câu soạn sẵn và Tự nhập. Text/nhánh/mood ở conversation.vi.json; intent và allowlist ở response-bank.vi.json. Các option cố định không gọi API; input chỉ chọn reply có sẵn, không lưu RSVP hay raw text.
+Mỗi profile có `conversation.vi.json`, `response-bank.vi.json`, `characters.json`, `assets.json`, `event.json`, `ui.vi.json` và `recipients.vi.json`. File người nhận hiện chỉ là mẫu, chưa nối vào ứng dụng.
 
-Local: Node 22+ rồi npm ci và npm start. Dev server tự đọc .env (TYPESAFE_API_KEY), chỉ phục vụ index.html/src/public và endpoint nội bộ, không phục vụ file .env. Python static server vẫn mở được trang nhưng tự nhập sẽ dùng fallback. Chạy npm test, npm run build; npm run test:ui cần dev server ở 127.0.0.1:8000 và Edge trên Windows (Chromium đã cài qua Playwright ở hệ khác).
+Sửa dữ liệu trong `profiles/huy` hoặc `profiles/lina`. Build chép sáu JSON runtime của profile đã chọn vào `dist/src/data`. Dev server phục vụ cùng URL `/src/data/*.json`; ứng dụng và API đều dùng profile do server/build chọn. Không sửa trực tiếp `dist`.
 
-Backend POST /api/dialogue/route gọi TypeSafe System One Choice, model jev-latest; có thể đặt TYPESAFE_MODEL. Tài liệu: https://docs.typesafe.ai/api/system-one và https://docs.typesafe.ai/primitives/choice. Timeout provider 4 giây, client 5 giây; confidence tối thiểu khởi tạo 0.3 đã thử trên ba câu mẫu, không phải bảo đảm phân loại mọi câu.
+## Hội thoại và API
 
-Production/preview: chỉ cần TYPESAFE_API_KEY trong environment serverless để gọi Jev; redeploy sau khi thêm/sửa env. Mặc định giới hạn 10 request/phút/IP trên từng instance (best effort, có thể reset khi cold start hoặc không đồng bộ giữa instance). Redis là tùy chọn: UPSTASH_REDIS_REST_URL và UPSTASH_REDIS_REST_TOKEN bật quota dùng chung. Nếu đã cấu hình Redis nhưng dịch vụ lỗi, hoặc key Jev thiếu/API lỗi, dùng curated fallback. Không đưa secret vào repo.
+Hội thoại là graph theo ID, gồm ba cụm lựa chọn. Mỗi cụm có hai câu trả lời soạn sẵn và một ô tự nhập. Ô tự nhập chọn phản hồi từ curated bank; không sinh lời thoại mới và không lưu RSVP. Khách có thể bỏ qua hội thoại để mở thiệp.
 
-Bốn portrait mới dùng placeholder 1254×1254 có alpha thật. Native 96×96, làm sạch pixel và alignment production vẫn là việc bàn giao họa sĩ. Xem docs/V2-IMPLEMENTATION.md để biết bằng chứng và phần còn mở.
+`POST /api/dialogue/route` dùng TypeSafe System One Choice để phân loại nội dung tự nhập. Khi thiếu khóa, provider lỗi hoặc kết quả không hợp lệ, ứng dụng trả lời bằng fallback. Các câu trả lời soạn sẵn không gọi API.
 
-## Hai profile
+| Biến môi trường | Mục đích |
+|---|---|
+| `INVITATION_PROFILE` | Chọn `huy` hoặc `lina`; mặc định `huy` |
+| `TYPESAFE_API_KEY` | Khóa provider, chỉ dùng phía server |
+| `TYPESAFE_MODEL` | Model tùy chọn; mặc định `jev-latest` |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Redis tùy chọn để chia sẻ quota giữa các instance |
 
-- Huy: dữ liệu `src/data`, mặc định `INVITATION_PROFILE=huy`.
-- Lina: dữ liệu `profiles/lina`, đặt `INVITATION_PROFILE=lina` trong Vercel (build và runtime) hoặc môi trường local trước `npm start` / `npm run build`.
-- Dùng chung repository và code; mỗi project Vercel có cấu hình profile, domain và secret server riêng. Không chọn profile từ tham số client.
-- Lina: `grad.myvanvotran.id.vn`; Huy: `grad.huynguyentuan.id.vn`.
-- Sửa nội dung Lina trong profiles/lina; không sửa trực tiếp dist. TYPESAFE_API_KEY phải thêm riêng cho project mới.
+Mặc định API giới hạn 10 request/phút/IP trên từng instance. Không commit secret hoặc đưa secret vào frontend.
+
+## Kiểm tra và build
+
+```powershell
+npm test
+npm run build
+```
+
+Build mặc định cho Huy; đặt `INVITATION_PROFILE=lina` trước lệnh build để xuất Lina. `npm run test:ui` cần dev server tại `127.0.0.1:8000` và Edge trên Windows. `scripts/verify-dialogue-layout.mjs` chạy kiểm tra bố cục ở nhiều viewport.
+
+## Triển khai
+
+| Profile | Website |
+|---|---|
+| Huy | `grad.huynguyentuan.id.vn` |
+| Lina | `grad.myvanvotran.id.vn` |
+
+Hai project Vercel dùng chung repository nhưng có `INVITATION_PROFILE` và secret riêng. GitHub Actions chạy cài dependencies, tests và build. Push lên `main` có thể triển khai cả hai website qua Vercel Git integration.
+
+## Tài liệu và asset
+
+- [SPEC](docs/SPEC.md), [SPEC V2](docs/SPEC-v2.md): yêu cầu sản phẩm và hội thoại.
+- [V2 Implementation](docs/V2-IMPLEMENTATION.md): bằng chứng kiểm tra và phần còn mở.
+- [Nguồn sự kiện](docs/EVENT-SOURCES.md): thông tin và nguồn lịch lễ.
+- [Người nhận](docs/RECIPIENTS.md): cấu trúc mẫu, chưa tích hợp.
+- [Phase 11](docs/phase-11-dialogue-redesign/PLANS.md): thay đổi giao diện hội thoại local.
+
+Ảnh AI hiện là placeholder prototype; native pixel grid, alignment và 9-slice production chưa hoàn tất. Lina dùng ảnh gốc cho neutral/happy và ảnh riêng cho empathetic, playful, sheepish, thoughtful. Bản happy thay thế được giữ dự phòng. Font DeArPix và Tiny5 cùng thông tin giấy phép nằm trong `public/assets/fonts/`.

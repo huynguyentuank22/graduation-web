@@ -6,6 +6,7 @@ import { inspectDialogue } from '../src/dialogue/validate.js';
 import { createDialogueEngine } from '../src/dialogue/engine.js';
 
 for (const profile of ['huy', 'lina']) test(`${profile}: graph, assets, event and all fixed paths are isolated`, () => {
+  assert.equal(profileDirectory(profile).pathname.endsWith(`/profiles/${profile}/`), true);
   const flow = readProfileData('conversation.vi.json', profile);
   const characters = readProfileData('characters.json', profile);
   const { banks } = readProfileData('response-bank.vi.json', profile);
@@ -28,7 +29,10 @@ for (const profile of ['huy', 'lina']) test(`${profile}: graph, assets, event an
     assert.equal(event.graduateName, 'Võ Trần Thị Mỹ Vân');
     assert.equal(event.ceremonies[1].date, '2026-11-27');
     assert.equal(event.ceremonies[1].ceremonyStartTime, '12:30');
-    assert.ok(Object.values(characters.lina.portraits).every(id => id === 'PT-LINA-SOURCE'));
+    assert.equal(characters.lina.portraits.empathetic, 'PT-L-EMPATHETIC');
+    assert.equal(characters.lina.portraits.happy, 'PT-LINA-SOURCE');
+    assert.equal(characters.lina.portraits.playful, 'PT-L-PLAYFUL');
+    assert.ok(Object.values(characters.lina.portraits).every(id => readProfileData('assets.json', profile)[id]));
   }
 });
 test('profile selection rejects unknown names and data paths', () => {

@@ -19,5 +19,8 @@
   "INV-04-SOURCE": "/public/assets/invitation/location_pin_icon_source.png",
   "PT-H-PLAYFUL": "/public/assets/portraits/portrait_huy_playful.png",
   "PT-H-SHEEPISH": "/public/assets/portraits/portrait_huy_sheepish.png",
-  "PT-H-THOUGHTFUL": "/public/assets/portraits/portrait_huy_thoughtful.png"
+  "PT-H-THOUGHTFUL": "/public/assets/portraits/portrait_huy_thoughtful.png",
+  "DLG-01-SOURCE": "/public/assets/ui/dialogue_character_panel_source.png",
+  "DLG-02-SOURCE": "/public/assets/ui/dialogue_portrait_frame_source.png",
+  "DLG-03-SOURCE": "/public/assets/ui/dialogue_nameplate_source.png"
 }

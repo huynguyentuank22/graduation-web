@@ -1,0 +1,7 @@
+Create one simple square pixel-art portrait panel for a cozy RPG-style graduation invitation.
+
+A slim rustic brown wooden border surrounds a solid light-tan paper square. The paper completely fills the inside of the border. Small square corners, gentle upper-left highlights, crisp pixels and a few warm colors. Keep the design simple so a character can be placed over the paper later.
+
+No character, text, icons or decorations. No blur or soft shading. Keep the whole panel square and fully visible. Transparent background outside the wooden border only; keep the tan paper inside fully opaque.
+
+Output one PNG image named dialogue_portrait_frame.png.

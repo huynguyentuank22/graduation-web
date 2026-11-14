@@ -171,18 +171,28 @@ try {
     if (node.type === 'choice') panel.classList.add('has-choices');
     const portraitId = character.portraits[node.portraitMood] ?? character.portraits.neutral;
     const portrait = image(assets[portraitId] ?? assets[character.portraits.neutral], `Chân dung ${character.displayName}`, 'portrait');
+    const identity = el('aside', '', 'character-panel');
+    if (assets['DLG-01-SOURCE']) identity.style.setProperty('--character-skin', `url("${assets['DLG-01-SOURCE']}")`);
+    const nameplate = el('span', character.displayName, 'nameplate');
+    if (assets['DLG-03-SOURCE']) {
+      nameplate.style.backgroundImage = `url("${assets['DLG-03-SOURCE']}")`;
+      nameplate.classList.add('nameplate-source');
+    } else if (assets['UI-02-SOURCE']) nameplate.style.backgroundImage = `url("${assets['UI-02-SOURCE']}")`;
     if (portrait) {
       portrait.onerror = () => { portrait.onerror = null; portrait.src = assets[character.portraits.neutral]; };
       const slot = el('div', '', 'portrait-slot');
+      if (assets['DLG-02-SOURCE']) {
+        slot.style.setProperty('--portrait-skin', `url("${assets['DLG-02-SOURCE']}")`);
+        slot.classList.add('portrait-slot-source');
+      }
       slot.append(portrait);
-      panel.append(slot);
+      identity.append(slot);
     }
     const content = el('div', '', 'dialogue-content');
-    const nameplate = el('span', character.displayName, 'nameplate');
-    if (assets['UI-02-SOURCE']) nameplate.style.backgroundImage = `url("${assets['UI-02-SOURCE']}")`;
-    content.append(nameplate);
+    identity.append(nameplate);
     const line = el('p', '', 'dialogue-text');
     content.append(line);
+    if (node.type === 'choice') line.addEventListener('click', () => { if (isTyping && completeText) completeText(); });
     function typeLine() {
       const glyphs = typeof Intl.Segmenter === 'function'
         ? [...new Intl.Segmenter('vi', { granularity: 'grapheme' }).segment(text)].map(part => part.segment)
@@ -212,12 +222,11 @@ try {
       const form = el('form', '', 'custom-form');
       const label = el('label', ui.inputLabel);
       const input = el('textarea'); input.id = 'custom-message'; input.rows = 3; label.htmlFor = input.id;
-      input.setAttribute('aria-describedby', 'input-help input-status');
-      const help = el('p', ui.inputPrivacy, 'input-help'); help.id = 'input-help';
+      input.setAttribute('aria-describedby', 'input-status');
       const status = el('p', '', 'input-status'); status.id = 'input-status'; status.setAttribute('role', 'status');
       const send = el('button', ui.send, 'primary-button'); send.type = 'submit';
       const back = button(ui.backChoices, () => navigate(() => engine.back()), 'primary-button');
-      form.append(label, input, help, status, send, back);
+      form.append(label, input, status, send, back);
       form.addEventListener('submit', async e => {
         e.preventDefault(); if (send.disabled) return;
         const message = normalizeMessage(input.value);
@@ -241,8 +250,7 @@ try {
           const status = el('p', '', 'input-status'); status.id = `status-${inputNode.id}`; status.setAttribute('role', 'status');
           input.setAttribute('aria-describedby', status.id);
           const send = el('button', ui.send, 'primary-button'); send.type = 'submit';
-          const help = el('p', ui.inputPrivacy, 'input-help');
-          form.append(input, send, status, help);
+          form.append(input, send, status);
           form.addEventListener('submit', async e => {
             e.preventDefault(); if (send.disabled) return;
             const message = normalizeMessage(input.value);
@@ -271,16 +279,18 @@ try {
       });
       content.append(options);
     } else {
-      const next = button(ui.continue, () => {
+      const next = button('', () => {
         if (isTyping && completeText) { completeText(); return; }
         if (performance.now() - lastCompletedAt < 180) return;
         navigate(() => engine.advance());
       }, 'primary-button continue-button');
+      next.setAttribute('aria-label', ui.continue);
+      line.addEventListener('click', () => next.click());
       appendImage(next, assets['UI-05-SOURCE'], '', 'next-icon decorative');
       content.append(next);
       typeLine();
     }
-    panel.append(content);
+    panel.append(content, identity);
     scene.append(panel);
   }
 

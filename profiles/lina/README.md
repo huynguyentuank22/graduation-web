@@ -2,7 +2,7 @@
 
 - Võ Trần Thị Mỹ Vân, tên hiển thị Lina, Khoa Quản lý Công nghiệp.
 - Domain dự kiến: `grad.myvanvotran.id.vn` (Tenten).
-- Chọn bằng `INVITATION_PROFILE=lina` cho build, local dev và API. Mặc định `huy` vẫn dùng `src/data`.
+- Chọn bằng `INVITATION_PROFILE=lina` cho build, local dev và API. Mặc định `huy` vẫn dùng `profiles/huy`.
 
 ## Thông tin dùng tạm
 
