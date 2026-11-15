@@ -1,6 +1,29 @@
 import { chromium, expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({channel:process.platform==='win32'?'msedge':'chromium',headless:true});
+async function assertInvitationViewportFill(page) {
+ const layout=await page.evaluate(()=>{
+  const bounds=document.querySelector('.invitation-page').getBoundingClientRect();
+  const root=getComputedStyle(document.documentElement);
+  return {
+   top:bounds.top,
+   bottom:bounds.bottom,
+   height:bounds.height,
+   viewportHeight:window.visualViewport?.height ?? window.innerHeight,
+   hasInvitationBackdrop:document.documentElement.classList.contains('invitation-active'),
+   appHasInvitationBackdrop:document.querySelector('#app').classList.contains('invitation-active'),
+   rootBackgroundImage:root.backgroundImage,
+   appBackgroundImage:getComputedStyle(document.querySelector('#app')).backgroundImage,
+  };
+ });
+ assert.ok(Math.abs(layout.top)<=1,`invitation backdrop should start at the viewport top: top=${layout.top}px`);
+ assert.ok(layout.bottom>=layout.viewportHeight-1,`invitation backdrop should cover the dynamic viewport: bottom=${layout.bottom}px, viewport=${layout.viewportHeight}px`);
+ assert.ok(Math.abs(layout.height-layout.viewportHeight)<=1,`invitation backdrop should match the dynamic viewport height: page=${layout.height}px, viewport=${layout.viewportHeight}px`);
+ assert.equal(layout.hasInvitationBackdrop,true,'root canvas should use the invitation background outside the fixed page');
+ assert.equal(layout.appHasInvitationBackdrop,true,'app root should expose transparent backing while invitation is visible');
+ assert.match(layout.rootBackgroundImage,/linear-gradient/i,'root canvas backdrop should keep the dark overlay');
+ assert.match(layout.appBackgroundImage,/linear-gradient/i,'app background should use the same darkened scene instead of a flat strip');
+}
 try {
  for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:568}]) {
   const page=await browser.newPage({viewport,reducedMotion:'reduce'}); const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -31,6 +54,7 @@ try {
   await page.getByText('Tui đọc được tin nhắn của bạn rồi nè!',{exact:false}).waitFor();
   await page.getByRole('button',{name:'Bỏ qua hội thoại'}).click();
   await page.locator('.invitation-card').waitFor();
+  await assertInvitationViewportFill(page);
   await expect(page).toHaveTitle(profile.tabTitle);
   await expect(page.getByRole('link', { name: 'Thông báo của trường', exact: true })).toHaveCount(0);
   await expect.poll(async()=>{ const box=await page.locator('.invitation-card').boundingBox(); return box.x>=0&&box.y>=0&&box.x+box.width<=viewport.width+1&&box.y+box.height<=viewport.height+1; }).toBe(true);
@@ -41,9 +65,16 @@ try {
    assert.ok(Math.abs(geometry.width-geometry.listWidth)<=1,`single ceremony should fill the card content width; card=${geometry.width}px list=${geometry.listWidth}px`);
   }
   await page.getByRole('button',{name:'Xem lại hội thoại'}).click();
+  assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('invitation-active')),false,'replaying dialogue should restore the normal root background');
+  assert.equal(await page.locator('#app').evaluate(app=>app.classList.contains('invitation-active')),false,'replaying dialogue should restore the normal app background');
+  assert.doesNotMatch(await page.locator('#app').evaluate(app=>getComputedStyle(app).backgroundImage),/linear-gradient/i,'replaying dialogue should restore the normal app background');
+  const stableScene = await page.locator('.scene').elementHandle();
+  const stablePanel = await page.locator('.dialogue-panel').elementHandle();
   const choiceFrameHeight=await page.locator('.dialogue-panel').evaluate(e=>e.getBoundingClientRect().height);
   await page.getByRole('button',{name:'Hellooo! Dạo này sao rồi?',exact:true}).click();
   await page.locator('.dialogue-panel:not(.has-choices)').waitFor();
+  assert.equal(await page.evaluate(scene=>document.querySelector('.scene')===scene,stableScene),true,'dialogue scene should remain mounted across node changes');
+  assert.equal(await page.evaluate(panel=>document.querySelector('.dialogue-panel')===panel,stablePanel),true,'dialogue panel and portrait should remain mounted across node changes');
   const replyFrameHeight=await page.locator('.dialogue-panel').evaluate(e=>e.getBoundingClientRect().height);
   assert.ok(Math.abs(choiceFrameHeight-replyFrameHeight)<1,`dialogue frame should stay fixed after choice: choice=${choiceFrameHeight}px, reply=${replyFrameHeight}px`);
   const continueBounds=await page.locator('.continue-button').evaluate(button=>{
@@ -59,8 +90,12 @@ try {
    else if(await page.locator('.continue-button').count()){await page.waitForTimeout(200);await page.locator('.continue-button').click();}
    else if(await page.locator('.open-button').count())await page.locator('.open-button').click();
    await page.waitForTimeout(30);
+   if(await page.locator('.scene').count()) {
+    assert.equal(await page.evaluate(scene=>document.querySelector('.scene')===scene,stableScene),true,'dialogue scene should stay mounted until invitation');
+    if(await page.locator('.dialogue-panel').count())assert.equal(await page.evaluate(panel=>document.querySelector('.dialogue-panel')===panel,stablePanel),true,'dialogue panel should stay mounted across graph nodes');
+   }
   }
-  await page.locator('.invitation-card').waitFor();assert.equal(apiCalls,1);assert.deepEqual(errors,[]);
+  await page.locator('.invitation-card').waitFor();await assertInvitationViewportFill(page);assert.equal(apiCalls,1);assert.deepEqual(errors,[]);
   const contactLayout=await page.locator('.contact-line').first().evaluate(line=>{
    const copy=line.querySelector('.contact-copy'), list=line.querySelector('.contact-list'), entries=[...list.children];
    if(entries.length<2)return {count:entries.length};

@@ -61,7 +61,15 @@ button:disabled { cursor: default; opacity: .8; }
 .reveal.opening .envelope-closed { opacity: 0; }
 .reveal.opening .envelope-open { opacity: 1; }
 .open-button { font-size: 1.1rem; }
-.invitation-page { position: fixed; inset: 0; overflow: hidden; background: #23342c center / cover no-repeat; }
+.invitation-page { position: fixed; inset-inline: 0; inset-block-start: 0; height: 100vh; height: 100dvh; overflow: hidden; background: #23342c center / cover no-repeat; }
+html.invitation-active {
+  background-color: #17151d;
+  background-image: linear-gradient(#17151dcc, #17151dcc), var(--invitation-backdrop-image);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
 .invitation-page::before { content: ''; position: absolute; inset: 0; background: #17151dcc; pointer-events: none; }
 .invitation-card {
   position: absolute;

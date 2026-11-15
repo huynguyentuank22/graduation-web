@@ -1,4 +1,4 @@
-> **Điều chỉnh theo yêu cầu Huy:** Màn thiệp cuối giữ BG-01 sân trường với lớp phủ tối. Thiệp đứng yên, tự scale toàn bộ theo chiều rộng và chiều cao viewport, không cuộn; yêu cầu này ưu tiên hơn các mục cho phép cuộn bên dưới. Trên màn hình quá nhỏ, chữ sẽ nhỏ theo tỷ lệ fit toàn bộ thiệp.
+> **Điều chỉnh theo yêu cầu Huy:** Màn thiệp cuối giữ BG-01 sân trường với lớp phủ tối. Thiệp đứng yên, tự scale toàn bộ theo chiều rộng và chiều cao viewport, không cuộn; yêu cầu này ưu tiên hơn các mục cho phép cuộn bên dưới. Lớp nền thiệp phủ toàn bộ dynamic viewport; nền của `#app` và root bên ngoài lớp này cũng dùng BG-01 phủ tối để không lộ màu xanh phẳng ở mép dưới mobile. Trên màn hình quá nhỏ, chữ sẽ nhỏ theo tỷ lệ fit toàn bộ thiệp.
 
 # SPEC.md — Pixel Graduation Invitation
 

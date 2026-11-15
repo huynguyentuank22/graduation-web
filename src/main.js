@@ -90,6 +90,8 @@ try {
   let lastCompletedAt = 0;
   let invitationObserver = null;
   let pendingRequest = null;
+  let activeScene = null;
+  let dialoguePanel = null;
 
   function clearTimers() {
     pendingRequest?.abort();
@@ -120,6 +122,12 @@ try {
   function renderInvitation(node) {
     if (node.eventId !== event.id) throw new Error(`eventId không khớp: ${node.eventId}`);
     useHash(true);
+    if (assets['BG-01']) {
+      document.documentElement.style.setProperty('--invitation-backdrop-image', `url("${assets['BG-01']}")`);
+      document.documentElement.classList.add('invitation-active');
+      app.classList.add('invitation-active');
+      app.style.setProperty('background', `linear-gradient(#17151dcc, #17151dcc), url("${assets['BG-01']}") center / cover no-repeat fixed`);
+    }
     const page = el('section', '', 'invitation-page');
     if (assets['BG-01']) page.style.backgroundImage = `url("${assets['BG-01']}")`;
     const card = el('article', '', 'invitation-card');
@@ -282,29 +290,47 @@ try {
       return field === 'date' ? new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`)) : value;
     });
     const character = characters[node.speakerId];
-    const panel = el('div', '', 'dialogue-panel');
-    if (node.type === 'choice') panel.classList.add('has-choices');
+    const panel = dialoguePanel ?? el('div', '', 'dialogue-panel');
+    panel.classList.toggle('has-choices', node.type === 'choice');
     const portraitId = character.portraits[node.portraitMood] ?? character.portraits.neutral;
-    const portrait = image(assets[portraitId] ?? assets[character.portraits.neutral], `Chân dung ${character.displayName}`, 'portrait');
-    const identity = el('aside', '', 'character-panel');
-    if (assets['DLG-01-SOURCE']) identity.style.setProperty('--character-skin', `url("${assets['DLG-01-SOURCE']}")`);
-    const nameplate = el('span', character.displayName, 'nameplate');
-    if (assets['DLG-03-SOURCE']) {
-      nameplate.style.backgroundImage = `url("${assets['DLG-03-SOURCE']}")`;
-      nameplate.classList.add('nameplate-source');
-    } else if (assets['UI-02-SOURCE']) nameplate.style.backgroundImage = `url("${assets['UI-02-SOURCE']}")`;
-    if (portrait) {
-      portrait.onerror = () => { portrait.onerror = null; portrait.src = assets[character.portraits.neutral]; };
+    const portraitPath = assets[portraitId] ?? assets[character.portraits.neutral];
+    let identity = panel.querySelector('.character-panel');
+    let content = panel.querySelector('.dialogue-content');
+    if (!identity || !content) {
+      identity = el('aside', '', 'character-panel');
+      if (assets['DLG-01-SOURCE']) identity.style.setProperty('--character-skin', `url("${assets['DLG-01-SOURCE']}")`);
+      const nameplate = el('span', character.displayName, 'nameplate');
+      if (assets['DLG-03-SOURCE']) {
+        nameplate.style.backgroundImage = `url("${assets['DLG-03-SOURCE']}")`;
+        nameplate.classList.add('nameplate-source');
+      } else if (assets['UI-02-SOURCE']) nameplate.style.backgroundImage = `url("${assets['UI-02-SOURCE']}")`;
       const slot = el('div', '', 'portrait-slot');
       if (assets['DLG-02-SOURCE']) {
         slot.style.setProperty('--portrait-skin', `url("${assets['DLG-02-SOURCE']}")`);
         slot.classList.add('portrait-slot-source');
       }
-      slot.append(portrait);
-      identity.append(slot);
+      const portrait = image(portraitPath, `Chân dung ${character.displayName}`, 'portrait');
+      if (portrait) {
+        portrait.onerror = () => { portrait.onerror = null; portrait.src = assets[character.portraits.neutral]; };
+        slot.append(portrait);
+      }
+      identity.append(slot, nameplate);
+      content = el('div', '', 'dialogue-content');
+      panel.append(content, identity);
+      dialoguePanel = panel;
+    } else {
+      const nameplate = identity.querySelector('.nameplate');
+      nameplate.textContent = character.displayName;
+      const portrait = identity.querySelector('.portrait-slot .portrait');
+      if (portrait) {
+        portrait.alt = `Chân dung ${character.displayName}`;
+        if (portraitPath && portrait.getAttribute('src') !== portraitPath) {
+          portrait.onerror = () => { portrait.onerror = null; portrait.src = assets[character.portraits.neutral]; };
+          portrait.src = portraitPath;
+        }
+      }
+      content.replaceChildren();
     }
-    const content = el('div', '', 'dialogue-content');
-    identity.append(nameplate);
     const line = el('p', '', 'dialogue-text');
     content.append(line);
     if (node.type === 'choice') line.addEventListener('click', () => { if (isTyping && completeText) completeText(); });
@@ -405,8 +431,8 @@ try {
       content.append(next);
       typeLine();
     }
-    panel.append(content, identity);
-    scene.append(panel);
+    if (panel.parentNode !== scene) scene.append(panel);
+    return panel;
   }
 
   function renderReveal(node, scene) {
@@ -446,17 +472,33 @@ try {
     clearTimers();
     const node = engine.current();
     if (!node) throw new Error('Không tìm thấy node hiện tại');
-    app.replaceChildren();
-    if (node.type === 'invitation') { renderInvitation(node); return; }
+    if (node.type === 'invitation') {
+      activeScene = null;
+      app.replaceChildren();
+      renderInvitation(node);
+      return;
+    }
+    document.documentElement.classList.remove('invitation-active');
+    document.documentElement.style.removeProperty('--invitation-backdrop-image');
+    app.classList.remove('invitation-active');
+    app.style.removeProperty('background');
     useHash(false);
-    const scene = el('section', '', 'scene');
-    if (assets['BG-01']) scene.style.backgroundImage = `url("${assets['BG-01']}")`;
-    const topbar = el('div', '', 'topbar');
-    topbar.append(button(ui.skip, showInvitation, 'skip-button'));
-    scene.append(topbar);
-    if (node.type === 'reveal') renderReveal(node, scene);
-    else renderDialogue(node, scene);
-    app.append(scene);
+    if (!activeScene?.isConnected) {
+      activeScene = el('section', '', 'scene');
+      if (assets['BG-01']) activeScene.style.backgroundImage = `url("${assets['BG-01']}")`;
+      const topbar = el('div', '', 'topbar');
+      topbar.append(button(ui.skip, showInvitation, 'skip-button'));
+      activeScene.append(topbar);
+      app.replaceChildren(activeScene);
+    }
+    const scene = activeScene;
+    scene.querySelector('.reveal')?.remove();
+    if (node.type === 'reveal') {
+      scene.querySelector('.dialogue-panel')?.remove();
+      renderReveal(node, scene);
+    } else {
+      renderDialogue(node, scene);
+    }
     const panel = scene.querySelector('.dialogue-panel');
     if (panel && !initialDialoguePanel) {
       initialDialoguePanel = panel.cloneNode(true);
