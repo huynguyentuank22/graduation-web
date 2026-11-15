@@ -24,6 +24,9 @@
   font-synthesis: none;
 }
 * { box-sizing: border-box; }
+.personalization-notice { position:fixed;left:12px;bottom:12px;z-index:30;max-width:min(430px,calc(100vw - 24px));padding:12px;background:#fff5db;color:#3b3040;border:2px solid #785043;box-shadow:3px 3px #342332;font:14px/1.5 system-ui,sans-serif; }
+.personalization-notice p { margin:0 0 6px; }
+.personalization-dismiss { min-height:36px;padding:4px 12px;background:#e8bd75;border:1px solid #785043; }
 body { margin: 0; min-width: 280px; }
 button, a { font: inherit; }
 button { cursor: pointer; }
@@ -137,6 +140,8 @@ html.invitation-active {
 .pending-detail { font-size: .9rem; color: #634a47; }
 .closing-note { margin: 1.8rem 0 1rem; font-weight: 700; }
 .card-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.download-status:empty { display: none; }
+.download-status { flex-basis: 100%; color: #6d4241; }
 .text-link { color: #633b40; text-underline-offset: .2em; }
 @media (max-width: 650px) {
   .scene { gap: 1rem; padding: .7rem; background-position: center; }
@@ -190,6 +195,7 @@ html.invitation-active {
 .continue-button { position: absolute; bottom: 8px; right: 12px; min-width: 44px; min-height: 44px; border: 0; background: transparent; box-shadow: none; padding: 2px; }
 .next-icon { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; }
 .choice-list { display: flex; flex-direction: column; align-items: stretch; gap: 9px; }
+.choice-list--pending { visibility: hidden; }
 .choice-button {
  display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center;
  gap: 8px; min-height: 44px; padding: 8px 12px; text-align: left;

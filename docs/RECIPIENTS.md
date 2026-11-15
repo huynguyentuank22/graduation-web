@@ -1,6 +1,6 @@
 # Hội thoại và xưng hô theo người nhận
 
-Nguồn do chủ thiệp chỉ định: `outputs/dialogue-tree-v2/cay-hoi-thoai-v2.xlsm`, sheet `Xưng hô` cùng ba sheet `senior`, `junior`, `friend`. Đã import và nối `?to` ở local. Registry thật nằm trong `private/recipients.json`, không commit/public; production cần server environment riêng. Xem [kết quả](phase-20-personalized-links-qa/RESULTS.md) và [vận hành](phase-20-personalized-links-qa/OPERATIONS.md).
+Nguồn Excel: `outputs/dialogue-tree-v2/cay-hoi-thoai-v2.xlsm`, sheet `Xưng hô` và senior/junior/friend. Sau phase 21–24, local dùng DB làm nguồn chính recipients, đã nhập 58 Huy + 64 Lina. Admin sửa người nhận không cần rebuild; private/recipients.json chỉ là input import/rollback có kiểm soát, không tự ghi đè DB. Hội thoại vẫn là JSON repo từ ba sheet. [Kết quả](phase-25-supabase-launch-qa/RESULTS.md), [vận hành](phase-25-supabase-launch-qa/OPERATIONS.md); production chưa cutover.
 
 - Cột A chọn profile site Huy/Lina; B là mã link, C tên gọi; D–G là bốn vai đại từ, H chọn kịch bản.
 - Nhóm hợp lệ là `senior`, `junior`, `friend`, đúng tên sheet. Không suy ra nhóm từ tên hoặc giới tính; không tự tạo nhóm teachers.

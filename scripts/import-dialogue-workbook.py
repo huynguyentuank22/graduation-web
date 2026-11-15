@@ -5,6 +5,7 @@ The recipient registry is written to ignored private/ for the server and link ex
 """
 import argparse
 import copy
+import datetime
 import hashlib
 import json
 import pathlib
@@ -47,13 +48,25 @@ def read_sheets(source):
                         shared[formula.attrib["si"]] = (address, expression)
                     if not expression:
                         origin, expression = shared[formula.attrib["si"]]
-                        if re.sub(r"\d", "", origin) != re.sub(r"\d", "", address):
-                            raise ValueError("Only vertical shared cell references are supported")
                         target = re.fullmatch(r"(\$?[A-Z]+)(\$?)(\d+)", expression)
                         if not target:
                             raise ValueError(f"Unsupported shared formula at {address}")
                         delta = int(re.search(r"\d+", address)[0]) - int(re.search(r"\d+", origin)[0])
-                        expression = target[1] + str(int(target[3]) + (0 if target[2] else delta))
+                        def column_number(value):
+                            number = 0
+                            for char in value.lstrip("$"):
+                                number = number * 26 + ord(char) - 64
+                            return number
+                        column = column_number(target[1])
+                        if not target[1].startswith("$"):
+                            column += column_number(re.sub(r"\d", "", address)) - column_number(re.sub(r"\d", "", origin))
+                        letters = ""
+                        while column > 0:
+                            column, digit = divmod(column - 1, 26)
+                            letters = chr(65 + digit) + letters
+                        if not letters:
+                            raise ValueError(f"Invalid shared reference at {address}")
+                        expression = letters + str(int(target[3]) + (0 if target[2] else delta))
                     if not re.fullmatch(r"\$?[A-Z]+\$?\d+", expression):
                         raise ValueError(f"Unsupported formula at {sheet.attrib['name']}!{address}")
                     formulas[address] = expression.replace("$", "")
@@ -87,11 +100,14 @@ def text_tokens(text, kind, role, confirm=False):
         mapping = {"tui/tao": "recipient.self" if role == "option" else "speaker.self",
                    "bà/ông/mày": "recipient.addressSender" if role == "option" else "recipient.address"}
     elif kind == "senior":
+        # Literal and bracketed em have identical meaning in the authored senior script.
+        text = re.sub(r"(?<![\w<])(?:em|Em)(?![\w>])", "<em>", text)
         mapping = {"anh/chị/anh chị": "recipient.self" if role == "option" else "recipient.address",
                    "em": "speaker.self", "Em": "speaker.self"}
     else:
         mapping = {"em": "recipient.self" if role == "option" else "recipient.address",
                    "anh/chị": ("recipient.self" if confirm else "recipient.addressSender") if role == "option" else "speaker.self"}
+    mapping["Tên gọi trong lời chào"] = "recipient.name"
     def substitute(match):
         key = match.group(1)
         if key not in mapping:
@@ -152,6 +168,15 @@ def render_default(flow):
     return result
 
 
+def schedule_text(event, profile, kind):
+    if profile == "lina":
+        weekdays = ("Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật")
+        return " ".join(c["title"] + " diễn ra vào " + weekdays[datetime.date.fromisoformat(c["date"]).weekday()] +
+                        ", ngày {{ceremonies." + c["id"] + ".date}} " + ("ạ." if kind == "senior" else "á.")
+                        for c in event["ceremonies"])
+    return " ".join(c["title"] + " ngày {{ceremonies." + c["id"] + ".date}}." for c in event["ceremonies"])
+
+
 def compile_flow(cells, kind, profile, checksum, structure):
     flow = copy.deepcopy(structure)
     flow.update(contentRevision=f"personalized-{checksum[:12]}-2", dialogueType=kind,
@@ -175,6 +200,9 @@ def compile_flow(cells, kind, profile, checksum, structure):
         raise ValueError(f"Changed scene structure in {kind}; review headers")
     for node_id in ("greeting", "grad_news", "invite_question"):
         row, mood, text = headers[node_id]
+        if node_id == "greeting" and "<Tên gọi trong lời chào>" not in text:
+            old = {"friend": "<bà/ông/mày>", "junior": "<em>", "senior": "<anh/chị/anh chị>"}[kind]
+            text = text.replace(old, "<Tên gọi trong lời chào>", 1)
         put(node_id, text, f"A{row}", mood)
     response_rows = {}
     for key, value in cells.items():
@@ -209,8 +237,8 @@ def compile_flow(cells, kind, profile, checksum, structure):
         put(bridge, match[2].rstrip(" ↓"), source, match[1])
     # Event wording remains generated per profile, never copied from the old default.
     event = json.loads((ROOT / f"profiles/{profile}/event.json").read_text(encoding="utf-8"))
-    schedule = " ".join(c["title"] + " ngày {{ceremonies." + c["id"] + ".date}}." for c in event["ceremonies"])
-    put("invite_intro_2", schedule, "event.json (dynamic schedule)", "happy")
+    schedule = schedule_text(event, profile, kind)
+    put("invite_intro_2", schedule, "event.json (dynamic schedule)", "playful")
     for node in nodes.values():
         if node["type"] == "input":
             node.update(speakerId=profile, portraitMood="neutral", prompt="Câu trả lời của bạn")
@@ -259,7 +287,7 @@ def write_json(path, data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", nargs="?", default="outputs/dialogue-tree-v2/cay-hoi-thoai-v2.xlsm")
+    parser.add_argument("source", nargs="?", default="outputs/dialogue-tree-v2/cay-hoi-thoai-v2-ver2.0.xlsm")
     args = parser.parse_args()
     source = ROOT / args.source
     checksum = hashlib.sha256(source.read_bytes()).hexdigest()

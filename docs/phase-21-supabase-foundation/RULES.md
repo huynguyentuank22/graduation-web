@@ -1,6 +1,6 @@
 # Phase 21 — Quy tắc
 
-- Chỉ docs hiện tại; khi được giao code phải chọn đúng project/môi trường trước migration remote.
+- Đã được giao code và chọn grad-web Singapore, giá project lúc tạo 0 USD/tháng. Migration remote chỉ vào project đã xác minh; không suy quyền deploy hai site từ quyền tạo DB.
 - Không chạy migration trên production để thử nghiệm, không tự provision dịch vụ có phí.
 - Private registry, credentials và dữ liệu seed thật không vào repo. Secret key không vào frontend.
 - Authenticated không đồng nghĩa admin; scope profile kiểm tra ở database và API.

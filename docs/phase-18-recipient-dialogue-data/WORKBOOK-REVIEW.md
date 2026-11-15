@@ -1,5 +1,11 @@
 # Đối chiếu workbook nguồn
 
+## Cập nhật bản ver2.0 đã duyệt
+
+Nguồn hiện hành `outputs/dialogue-tree-v2/cay-hoi-thoai-v2-ver2.0.xlsm`, SHA-256 `f8757a22f8381c37d801543ea5a79f5c8dab173a04a770b11f957d9e2de56497`. Đã import các sửa copy, đồng bộ grad_news playful cả ba sheet, giữ nghĩa xưng hô senior và làm mới hai bảng snapshot. Importer hỗ trợ shared reference dịch cả cột lẫn dòng của lần lưu Excel mới. 41 test pass; verifier đối chiếu 312 node/sáu graph; build Huy và Lina pass. Chưa push/deploy. Phần dưới là kiểm kê lịch sử của bản trước.
+
+> Bản khảo sát lịch sử bên dưới có trước các lệnh sửa workbook. Hiện chủ thiệp đã giao đồng bộ workbook: ba sheet senior/friend/junior có lời chào theo tên, các vai option đã sửa và I22 có nội dung lịch riêng Huy/Lina. `Tat ca node`/`Duong noi` đã được làm mới làm snapshot review sáu graph; không còn là snapshot cũ, nhưng vẫn không làm nguồn import. Kiểm tra độ khớp bằng `python -B -X utf8 scripts/verify-dialogue-workbook.py`; chạy sync rồi import lại khi event/copy thay đổi.
+
 Ngày đọc: 15/11/2026. Chỉ đọc dữ liệu OOXML; không chạy VBA, không lưu lại workbook.
 
 - Nguồn: `outputs/dialogue-tree-v2/cay-hoi-thoai-v2.xlsm`.

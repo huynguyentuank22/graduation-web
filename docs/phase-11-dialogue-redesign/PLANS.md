@@ -45,11 +45,12 @@ Tạo cảm giác hộp thoại RPG theo bố cục tham chiếu: văn bản bê
 
 ### Khi nhân vật nói
 
+- Giữ scene nền, toolbar, khung hội thoại, portrait và nameplate trong DOM khi đổi node; chỉ cập nhật nội dung cột thoại để tránh nhấp toàn màn hình.
 - Giữ typewriter theo grapheme để không tách dấu tiếng Việt.
 - Bấm vùng văn bản hoặc Enter/Space: đang gõ thì hiện hết câu; đã hiện hết thì đi next đối với dialogue thường.
 - Chevron neo cố định ở góc dưới bên phải vùng chữ giữa các bước, thay nút Tiếp tục lớn. Chỉ một điều khiển tiếp tục chính, có accessible name, hit target >=44px dù icon nhỏ.
 - Không cho click vùng portrait, link, option hoặc input nổi bọt thành advance.
-- Với choice, gõ xong chỉ cho trả lời; click nền không được tự bỏ qua câu hỏi. Người dùng vẫn được chọn option khi chữ đang chạy như hiện tại.
+- Với choice, chỉ cho chọn sau khi câu hỏi chạy chữ xong; khi hoàn tất thì hiện tất cả option cùng lúc. Vẫn giữ chỗ cho menu trong lúc chờ để khung không nhảy. Nhấn Enter/Space hoặc bấm vào câu hỏi sẽ hoàn tất dòng và hiện menu ngay; bật reduced motion cũng hiện ngay. Click nền không tự bỏ qua câu hỏi.
 
 ### Khi đến lựa chọn
 

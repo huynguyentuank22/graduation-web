@@ -11,6 +11,8 @@ for(const profile of ['huy','lina']) for(const code of Object.keys(registry.prof
  const context=resolveRecipient(`?to=${code}`,profile,()=>registry);
  assert.equal(context.recipientKey,code);
  const flow=prepareFlow(readProfileData(`dialogues/${context.dialogueType}.vi.json`,profile),context);
+ const greeting=flow.nodes.find(n=>n.id===flow.startNodeId).text;
+ assert.ok(greeting.startsWith(context.dialogueType==='senior'?`Em chào ${context.tokens.name}.`:`Hello ${context.tokens.name}!`),'Greeting must use the approved name');
  if(context.dialogueType==='friend' && ['tui','tao','tôi','mình','tớ'].includes(context.tokens.self) && ['bạn','ông','bà','mày','cậu'].includes(context.tokens.address)) {
   assert.equal(context.tokens.recipientSelf,context.tokens.self,'Reciprocal friend guest must speak in their own voice');
   assert.equal(context.tokens.recipientAddress,context.tokens.address);

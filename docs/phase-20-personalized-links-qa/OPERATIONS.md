@@ -1,6 +1,6 @@
 # Cập nhật hội thoại và bảng link
 
-> Hướng dẫn dưới áp dụng runtime registry file/environment hiện tại. [Phase 21–25](../SUPABASE-ADMIN-IMPLEMENTATION.md) mới là kế hoạch Supabase/admin, chưa triển khai. Sau cutover DB, registry environment không còn là nguồn chính và import recipients phải qua preview/diff; không dùng quy trình cũ để ghi đè chỉnh sửa admin.
+> Hướng dẫn dưới dành cho chế độ file/environment cũ. [Phase 21–25](../SUPABASE-ADMIN-IMPLEMENTATION.md) đã có DB/admin ở local; xem [vận hành mới](../phase-25-supabase-launch-qa/OPERATIONS.md). Trong supabase mode DB là nguồn chính, import recipients phải qua preview/diff; không dùng quy trình cũ ghi đè admin.
 
 ## Local
 

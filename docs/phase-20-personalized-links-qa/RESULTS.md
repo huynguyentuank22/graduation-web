@@ -1,5 +1,13 @@
 # Kết quả cá nhân hóa — 15/11/2026
 
+## Cập nhật lời chào và workbook sau bàn giao
+
+Rà soát tiếp theo phát hiện `invite_intro_2` có trên runtime nhưng I22 mới chỉ có ID: lịch được sinh từ event.json nên lần sync trước chưa đầy đủ. Đã bổ sung lịch cụ thể riêng Huy/Lina và đường đi `invite_intro_2 → invite_question` trong I22 cả ba sheet. Đã làm mới `Tat ca node` và `Duong noi` thành bảng review sáu biến thể, có filter/freeze header, wrap text và nội dung lịch đã resolve ngày; vẫn giữ token xưng hô để không gắn với một người nhận tùy ý. `Cay hoi thoai` tiếp tục là sheet cũ không dùng làm nguồn.
+
+`python -B -X utf8 scripts/verify-dialogue-workbook.py`: đối chiếu 312 node, option và fixed edges của sáu graph với workbook, kiểm tra lịch đứng trước câu hỏi mời. `npm test`: 35/35 pass, bổ sung assertion thứ tự schedule → invite_question và Huy hai lễ/Lina một lễ. Sửa bốn sheet nguồn, hai sheet reference và thêm style wrap trong styles.xml; các phần XLSM khác giữ nguyên. Chưa kiểm tra hiển thị bằng Excel desktop.
+
+Theo yêu cầu tiếp theo, lời chào dùng `recipient.name` từ cột C; friend/junior “Hello {tên}!”, senior “Em chào {tên}.”. Đại từ sau lời chào giữ vai quan hệ. Default vẫn “Hello bạn!”. Workbook được sửa có chủ đích ở bốn sheet nguồn: placeholder tên, junior D36–D37/D54–D56, ID E22, cặp công thức F/G bị đảo và ghi chú/ví dụ người nhận. Các phần XLSM ngoài bốn worksheet giữ byte-for-byte, không chạy VBA. Báo cáo import có checksum mới; checksum trong phần kiểm kê cũ bên dưới là bằng chứng lịch sử trước lần sửa này.
+
 Đã triển khai local phase 18–20 theo lệnh bắt đầu triển khai của chủ thiệp. Chưa push/deploy hoặc gửi link cho khách.
 
 ## Dữ liệu và quyết định

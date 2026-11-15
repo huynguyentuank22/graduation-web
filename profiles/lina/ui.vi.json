@@ -21,6 +21,9 @@
   "parking": "Bãi giữ xe",
   "close": "Đóng",
   "closeInvitation": "Đóng thiệp",
+  "downloadInvitation": "Tải ảnh thiệp",
+  "downloadingInvitation": "Đang tạo ảnh…",
+  "downloadInvitationError": "Chưa tải được ảnh. Bạn thử lại nhé.",
   "navigationIconCrops": {
     "home": {
       "canvas": [

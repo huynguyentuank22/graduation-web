@@ -1,5 +1,5 @@
 {
-  "sourceSha256": "423b5ccd59b62654ebb9a7a4f2b1aa27d2f5b58985dfacd037f36986d7f24aa9",
+  "sourceSha256": "f8757a22f8381c37d801543ea5a79f5c8dab173a04a770b11f957d9e2de56497",
   "moodMappings": {
     "neutral": "neutral",
     "happy": "happy",
@@ -27,8 +27,8 @@
         "nodeId": "grad_news",
         "field": "text",
         "source": "friend!A22",
-        "sourceMood": "happy",
-        "resolvedMood": "happy"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "invite_question",
@@ -302,8 +302,8 @@
         "nodeId": "invite_bridge_1",
         "field": "text",
         "source": "friend!I22",
-        "sourceMood": "warm",
-        "resolvedMood": "neutral"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "envelope_intro_1",
@@ -316,8 +316,8 @@
         "nodeId": "invite_intro_2",
         "field": "text",
         "source": "friend!event.json (dynamic schedule)",
-        "sourceMood": "happy",
-        "resolvedMood": "happy"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "post_intro_1",
@@ -399,8 +399,8 @@
         "nodeId": "grad_news",
         "field": "text",
         "source": "senior!A22",
-        "sourceMood": "happy",
-        "resolvedMood": "happy"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "invite_question",
@@ -674,8 +674,8 @@
         "nodeId": "invite_bridge_1",
         "field": "text",
         "source": "senior!I22",
-        "sourceMood": "warm",
-        "resolvedMood": "neutral"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "envelope_intro_1",
@@ -688,8 +688,8 @@
         "nodeId": "invite_intro_2",
         "field": "text",
         "source": "senior!event.json (dynamic schedule)",
-        "sourceMood": "happy",
-        "resolvedMood": "happy"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "post_intro_1",
@@ -771,8 +771,8 @@
         "nodeId": "grad_news",
         "field": "text",
         "source": "junior!A22",
-        "sourceMood": "happy",
-        "resolvedMood": "happy"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "invite_question",
@@ -1046,8 +1046,8 @@
         "nodeId": "invite_bridge_1",
         "field": "text",
         "source": "junior!I22",
-        "sourceMood": "warm",
-        "resolvedMood": "neutral"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "envelope_intro_1",
@@ -1060,8 +1060,8 @@
         "nodeId": "invite_intro_2",
         "field": "text",
         "source": "junior!event.json (dynamic schedule)",
-        "sourceMood": "happy",
-        "resolvedMood": "happy"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "post_intro_1",
@@ -1143,8 +1143,8 @@
         "nodeId": "grad_news",
         "field": "text",
         "source": "friend!A22",
-        "sourceMood": "happy",
-        "resolvedMood": "happy"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "invite_question",
@@ -1418,8 +1418,8 @@
         "nodeId": "invite_bridge_1",
         "field": "text",
         "source": "friend!I22",
-        "sourceMood": "warm",
-        "resolvedMood": "neutral"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "envelope_intro_1",
@@ -1432,8 +1432,8 @@
         "nodeId": "invite_intro_2",
         "field": "text",
         "source": "friend!event.json (dynamic schedule)",
-        "sourceMood": "happy",
-        "resolvedMood": "happy"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "post_intro_1",
@@ -1515,8 +1515,8 @@
         "nodeId": "grad_news",
         "field": "text",
         "source": "senior!A22",
-        "sourceMood": "happy",
-        "resolvedMood": "happy"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "invite_question",
@@ -1790,8 +1790,8 @@
         "nodeId": "invite_bridge_1",
         "field": "text",
         "source": "senior!I22",
-        "sourceMood": "warm",
-        "resolvedMood": "neutral"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "envelope_intro_1",
@@ -1804,8 +1804,8 @@
         "nodeId": "invite_intro_2",
         "field": "text",
         "source": "senior!event.json (dynamic schedule)",
-        "sourceMood": "happy",
-        "resolvedMood": "happy"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "post_intro_1",
@@ -1887,8 +1887,8 @@
         "nodeId": "grad_news",
         "field": "text",
         "source": "junior!A22",
-        "sourceMood": "happy",
-        "resolvedMood": "happy"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "invite_question",
@@ -2162,8 +2162,8 @@
         "nodeId": "invite_bridge_1",
         "field": "text",
         "source": "junior!I22",
-        "sourceMood": "warm",
-        "resolvedMood": "neutral"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "envelope_intro_1",
@@ -2176,8 +2176,8 @@
         "nodeId": "invite_intro_2",
         "field": "text",
         "source": "junior!event.json (dynamic schedule)",
-        "sourceMood": "happy",
-        "resolvedMood": "happy"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "post_intro_1",

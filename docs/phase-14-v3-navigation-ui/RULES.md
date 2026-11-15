@@ -7,5 +7,6 @@
 - Toolbar chỉ hiển thị icon, không có chữ bên dưới; giữ title, aria-label, focus và vùng chạm ≥44px. Ảnh lỗi thì hiện nhãn dự phòng.
 - Overlay không thay node, không reset choice; bản đồ trong quickView không được đóng nhầm cả thiệp.
 - Copy/empty-state/nhãn nằm trong data; đường dẫn ảnh qua manifest, không hardcode theo tên người.
+- Phase 26 bổ sung Tải ảnh thiệp cạnh Tiếp tục/Đóng thiệp. Tải chỉ xuất khung/nội dung, không chuyển node hoặc đóng quick view; lỗi xuất cho thử lại.
 - Animation 300–500 ms là gợi ý, không phải gate chức năng; không chờ animation vô hạn.
 - Không đổi event links, phone contacts hay tạo backend; địa điểm parking chỉ nhập từ thông tin chủ thiệp cung cấp. Giờ/giá là tham khảo, giá chưa biết để null; không tự khẳng định đã xác minh.

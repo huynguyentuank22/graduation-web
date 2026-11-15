@@ -37,7 +37,9 @@ for (const profile of ['huy', 'lina']) test(`${profile}: graph, assets, event an
     assert.equal(event.ceremonies[0].ceremonyStartTime, '14:30');
     assert.equal(event.ceremonies[0].endTime, '18:00');
     assert.equal(characters.lina.portraits.empathetic, 'PT-L-EMPATHETIC');
-    assert.equal(characters.lina.portraits.happy, 'PT-LINA-SOURCE');
+    assert.equal(characters.lina.portraits.neutral, 'PT-LINA-SOURCE');
+    assert.equal(characters.lina.portraits.happy, 'PT-L-HAPPY');
+    assert.equal(readProfileData('assets.json',profile)[characters.lina.portraits.happy], '/public/assets/portraits/portrait_lina_happy.png');
     assert.equal(characters.lina.portraits.playful, 'PT-L-PLAYFUL');
     assert.ok(Object.values(characters.lina.portraits).every(id => readProfileData('assets.json', profile)[id]));
   }

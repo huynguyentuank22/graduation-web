@@ -23,7 +23,7 @@
 
 - [x] Nhận và gắn Lina happy local qua PT-L-HAPPY; chuyển file vào portraits và kiểm tra kích thước/alpha/bounds so với gốc.
 
-- [x] Gắn Lina playful; happy dùng lại Lina.png gốc. Giữ bản happy mắt cười thành portrait_lina_happy_alternate.png, không xóa hoặc gắn mood.
+- [x] Gắn Lina playful; theo yêu cầu mới nhất, happy dùng PT-L-HAPPY (portrait_lina_happy.png), neutral vẫn dùng Lina.png gốc. Đã cập nhật regression mapping.
 
 - [x] Nhận/đổi tên/gắn Lina sheepish local; kiểm tra alpha và ghi nhận quầng alpha thấp cùng ít pixel nhiễu còn lại, chưa cleanup production.
 

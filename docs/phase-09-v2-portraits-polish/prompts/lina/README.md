@@ -10,17 +10,17 @@
 | PT-L-SHEEPISH.txt | Ngượng nhẹ, mắt mở, cười hé răng nhỏ | portrait_lina_sheepish.png |
 | PT-L-THOUGHTFUL.txt | Suy nghĩ, mắt nhìn hơi lên lệch nhẹ, miệng gần thẳng | portrait_lina_thoughtful.png |
 
-Ưu tiên happy → empathetic → playful → sheepish → thoughtful. Neutral và happy giữ ảnh gốc theo lựa chọn mới. Đây là hướng nét mặt để duyệt, có thể chỉnh sau khi xem kết quả.
+Theo lựa chọn mới nhất, neutral giữ ảnh gốc; happy dùng portrait_lina_happy.png. Các prompt là hướng nét mặt để duyệt, không thay mapping runtime.
 
 ## Current local assets
 
-- Neutral and happy: `Lina.png` (approved original).
+- Neutral: `Lina.png` (approved original).
+- Happy: `portrait_lina_happy.png` via `PT-L-HAPPY`.
 - Empathetic: `portrait_lina_empathetic.png`.
 - Playful: `portrait_lina_playful.png`.
 - Sheepish: `portrait_lina_sheepish.png`.
 - Thoughtful: `portrait_lina_thoughtful.png` via `PT-L-THOUGHTFUL`.
-- Retained, inactive happy alternative: `portrait_lina_happy_alternate.png`.
 
 All are prototype sources, not native96 production assets. Thoughtful was renamed and moved from `Thoughtful Lina in Graduation Cap.png`: 1254x1254 RGBA, alpha 0-255, alpha>=128 bounds (178,0)-(1044,1254); original bounds (181,0)-(1042,1254). Canvas matches; exact silhouette alignment remains unverified. Sheepish still has low-alpha halos and a few stronger stray blue pixels; source retained unchanged.
 
-Lina dialogue nodes use only the six mapped moods above. Former warm/grateful/excited/surprised nodes explicitly use happy (approved original Lina portrait); no dedicated variants are available for those optional moods.
+Lina dialogue nodes use only the six mapped moods above. Former warm/grateful/excited/surprised nodes explicitly use happy (portrait_lina_happy.png); no dedicated variants are available for those optional moods.

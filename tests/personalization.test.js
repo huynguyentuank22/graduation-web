@@ -35,7 +35,17 @@ for(const profile of ['huy','lina']) for(const kind of ['friend','senior','junio
   assert.ok(flow.nodes.filter(n=>n.speakerId).every(n=>chars[profile].portraits[n.portraitMood]));
   assert.ok(!JSON.stringify(flow).includes('{{speaker.')&&!JSON.stringify(flow).includes('{{recipient.'));
   const greeting=flow.nodes.find(n=>n.id===flow.startNodeId);
-  assert.match(greeting.text,kind==='senior'?/Em chào chị/:kind==='junior'?/Hello em!/:/Hello mày!/);
+  const schedule=flow.nodes.find(n=>n.id==='invite_intro_2');
+  assert.equal(schedule.next,'invite_question','Schedule must precede the invitation choice');
+  for (const id of ['grad_news','invite_bridge_1','invite_intro_2']) assert.equal(flow.nodes.find(n=>n.id===id).portraitMood,'playful');
+  if(profile==='lina') {
+   assert.match(schedule.text,/diễn ra vào Thứ Sáu, ngày/);
+   assert.ok(schedule.text.endsWith(kind==='senior'?'ạ.':'á.'));
+  }
+  assert.match(schedule.text,/\{\{ceremonies\.faculty\.date\}\}/);
+  assert.equal(schedule.text.includes('{{ceremonies.school.date}}'),profile==='huy');
+  assert.ok(greeting.text.startsWith(kind==='senior'?`Em chào ${context.tokens.name}.`:`Hello ${context.tokens.name}!`));
+  assert.ok(greeting.text.includes(context.tokens.address),'Later references retain the relationship pronoun');
   const post=flow.nodes.find(n=>n.sceneId==='post_invitation_rsvp');
   assert.equal(post.options[0].label,`Có nha, ${context.tokens.recipientSelf} sẽ đến!`);
   assert.equal(flow.nodes.find(n=>n.id===post.options[2].next).portraitMood,kind==='senior'?'empathetic':'thoughtful');
@@ -56,7 +66,7 @@ test('default is friend workbook copy; context cannot alter template or inject g
  const template=readProfileData('dialogues/friend.vi.json','huy');
  const flow=prepareFlow(template,defaultContext('huy'));
  assert.match(flow.nodes.find(n=>n.id===flow.startNodeId).text,/Hello bạn!/);
- assert.equal(template.nodes.find(n=>n.id===template.startNodeId).text.includes('{{recipient.address}}'),true);
+  assert.equal(template.nodes.find(n=>n.id===template.startNodeId).text.startsWith('Hello {{recipient.name}}!'),true);
  assert.throws(()=>prepareFlow(template,{...defaultContext('lina')}));
  assert.throws(()=>prepareFlow(template,{...defaultContext('huy'),dialogueType:'../senior'}));
  const withName=structuredClone(template);withName.nodes[0].text='Xin chào {{recipient.name}}';
@@ -92,7 +102,8 @@ test('recipient checkpoints isolate people, profiles and changed variant/revisio
 });
 
 test('context API returns only requested context with no-store; method and profile come from server',()=>{
- const oldRegistry=process.env.INVITATION_RECIPIENTS_JSON, oldProfile=process.env.INVITATION_PROFILE;
+ const oldRegistry=process.env.INVITATION_RECIPIENTS_JSON, oldProfile=process.env.INVITATION_PROFILE,oldSource=process.env.RECIPIENT_SOURCE;
+ process.env.RECIPIENT_SOURCE='file';
  process.env.INVITATION_RECIPIENTS_JSON=JSON.stringify(registry);process.env.INVITATION_PROFILE='huy';
  try {
   const response={headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.code=n;return this;},json(v){this.body=v;return this;}};
@@ -104,6 +115,7 @@ test('context API returns only requested context with no-store; method and profi
  } finally {
   if(oldRegistry===undefined) delete process.env.INVITATION_RECIPIENTS_JSON; else process.env.INVITATION_RECIPIENTS_JSON=oldRegistry;
   if(oldProfile===undefined) delete process.env.INVITATION_PROFILE; else process.env.INVITATION_PROFILE=oldProfile;
+  if(oldSource===undefined)delete process.env.RECIPIENT_SOURCE;else process.env.RECIPIENT_SOURCE=oldSource;
  }
 });
 

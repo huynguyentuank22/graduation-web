@@ -4,6 +4,9 @@ dist
 docs
 README.md
 AGENTS.md
+private/
+supabase/.temp/
+**/__pycache__/
 
 .env*
 node_modules

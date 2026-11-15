@@ -13,11 +13,13 @@ with tempfile.TemporaryDirectory() as folder:
   z.writestr('xl/workbook.xml','<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+''.join('<sheet name="'+n+'" sheetId="'+str(i)+'" r:id="r'+str(i)+'"/>' for i,n in enumerate(names))+'</sheets></workbook>')
   z.writestr('xl/_rels/workbook.xml.rels','<Relationships>'+''.join('<Relationship Id="r'+str(i)+'" Target="worksheets/s'+str(i)+'.xml"/>' for i in range(4))+'</Relationships>')
   for i in range(4):
-   z.writestr('xl/worksheets/s'+str(i)+'.xml','<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="D1" t="inlineStr"><is><t>first</t></is></c><c r="F1"><f t="shared" si="0" ref="F1:F2">D1</f><v>stale</v></c><c r="G1"><f>$D$1</f><v>wrong</v></c></row><row r="2"><c r="D2" t="inlineStr"><is><t>second</t></is></c><c r="F2"><f t="shared" si="0"/><v>wrong</v></c></row></sheetData></worksheet>')
+   z.writestr('xl/worksheets/s'+str(i)+'.xml','<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="E1" t="inlineStr"><is><t>horizontal</t></is></c><c r="H1"><f t="shared" si="1" ref="H1:I1">D1</f><v>stale</v></c><c r="I1"><f t="shared" si="1"/><v>wrong</v></c><c r="D1" t="inlineStr"><is><t>first</t></is></c><c r="F1"><f t="shared" si="0" ref="F1:F2">D1</f><v>stale</v></c><c r="G1"><f>$D$1</f><v>wrong</v></c></row><row r="2"><c r="D2" t="inlineStr"><is><t>second</t></is></c><c r="F2"><f t="shared" si="0"/><v>wrong</v></c></row></sheetData></worksheet>')
  sheets=m.read_sheets(p)
  assert sheets['friend']['F1']=='first'
  assert sheets['friend']['F2']=='second'
  assert sheets['friend']['G1']=='first'
+ assert sheets['friend']['I1']=='horizontal'
+ assert m.text_tokens('Em hello.','senior','speaker')==m.text_tokens('<em> hello.','senior','speaker')
 assert m.text_tokens('<anh/chị> sẽ đến','junior','option',confirm=True)=='{{recipient.self}} sẽ đến'
 def person(kind,d,e,f,g):
  return m.registry(dict(A8='huy',B8='test',C8='Test',D8=d,E8=e,F8=f,G8=g,H8=kind))['profiles']['huy']['test']

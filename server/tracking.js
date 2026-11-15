@@ -1,0 +1,53 @@
+import { randomBytes, createHash, randomUUID } from 'node:crypto';
+import { readProfileData } from './profile.js';
+import { prepareFlow, defaultContext } from '../src/dialogue/personalization.js';
+import { supabaseClient, result, databaseConfig } from './supabase.js';
+import { recipientContext } from './recipients.js';
+import { fail } from './http.js';
+
+export const hashVisitToken=token=>createHash('sha256').update(token).digest('hex');
+export function trackingGraph(flow,banks) {
+ const edges=[];
+ for(const node of flow.nodes) {
+  if(node.next) edges.push({from:node.id,to:node.next});
+  for(const option of node.options||[]) {
+   edges.push({from:node.id,to:option.next,optionId:option.id});
+   const bank=Object.values(banks).find(b=>b.inputNodeId===option.next);
+   // Inline custom input never renders its input node; preserve its known bank.
+   if(bank) for(const response of new Set([...bank.allowedResponseNodeIds,bank.fallbackNodeId])) edges.push({from:node.id,to:response,optionId:option.id});
+  }
+  const bank=Object.values(banks).find(b=>b.allowedResponseNodeIds.includes(node.id)||b.fallbackNodeId===node.id);
+  if(bank?.responseNextOverrides?.[node.id]) {
+   for(let i=edges.length-1;i>=0;i--) if(edges[i].from===node.id&&!edges[i].optionId) edges.splice(i,1);
+   edges.push({from:node.id,to:bank.responseNextOverrides[node.id]});
+  }
+ }
+ return {edges,startNodeId:flow.startNodeId,invitationNodeId:flow.invitationNodeId,completionNodeId:flow.completionNodeId,attendanceNodeId:flow.nodes.find(n=>n.sceneId==='post_invitation_rsvp').id};
+}
+export async function startVisit(body,profile,db=supabaseClient()) {
+ if(body.code==='default') return startAnonymousVisit(body,profile,db);
+ const context=await recipientContext(`?to=${encodeURIComponent(body.code||'')}`,profile,db);
+ if(context.recipientKey==='default'||!context.trackingEnabled) fail(403,'Tracking is unavailable');
+ const flow=prepareFlow(readProfileData(`dialogues/${context.dialogueType}.vi.json`,profile),context);
+ if(body.flowRevision!==flow.contentRevision) fail(409,'Content changed; reload before recording');
+ if(!flow.nodes.some(n=>n.id===body.initialNodeId)) fail(400,'Unknown initial node');
+ const recipient=await result(db.from('recipients').select('id').eq('profile_id',profile).eq('code',context.recipientKey).eq('active',true).single());
+ const token=randomBytes(32).toString('base64url'),sessionId=randomUUID();
+ await result(db.from('visit_sessions').insert({id:sessionId,profile_id:profile,recipient_id:recipient.id,token_hash:hashVisitToken(token),flow_revision:flow.contentRevision,graph_snapshot:trackingGraph(flow,readProfileData('response-bank.vi.json',profile).banks),current_node_id:body.initialNodeId,started_from_beginning:body.initialNodeId===flow.startNodeId}));
+ // Session creation records activity even when the reader stops at the first node.
+ await result(db.from('recipient_progress').upsert({profile_id:profile,recipient_id:recipient.id},{onConflict:'profile_id,recipient_id',ignoreDuplicates:true}));
+ return {sessionId,token,lastSequence:0,currentNodeId:body.initialNodeId};
+}
+
+async function startAnonymousVisit(body,profile,db) {
+ if(!databaseConfig().tracking) fail(403,'Tracking is unavailable');
+ if(typeof body.startId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.startId)||typeof body.startToken!=='string'||!/^[\w-]{43}$/.test(body.startToken)) fail(400,'Invalid anonymous visit');
+ const context=defaultContext(profile),flow=prepareFlow(readProfileData('dialogues/friend.vi.json',profile),context);
+ if(body.flowRevision!==flow.contentRevision) fail(409,'Content changed; reload before recording');
+ if(!flow.nodes.some(n=>n.id===body.initialNodeId)) fail(400,'Unknown initial node');
+ const hash=hashVisitToken(body.startToken);
+ await result(db.from('anonymous_sessions').upsert({id:body.startId,profile_id:profile,token_hash:hash,flow_revision:flow.contentRevision,graph_snapshot:trackingGraph(flow,readProfileData('response-bank.vi.json',profile).banks),current_node_id:body.initialNodeId,started_from_beginning:body.initialNodeId===flow.startNodeId},{onConflict:'id',ignoreDuplicates:true}));
+ const session=await result(db.from('anonymous_sessions').select('id,token_hash,flow_revision,expires_at').eq('id',body.startId).eq('profile_id',profile).single());
+ if(session.token_hash!==hash||session.flow_revision!==flow.contentRevision||Date.parse(session.expires_at)<Date.now()) fail(403,'Invalid anonymous visit');
+ return {sessionId:body.startId,token:body.startToken};
+}

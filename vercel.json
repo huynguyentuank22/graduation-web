@@ -3,7 +3,11 @@
   "framework": null,
   "buildCommand": "npm test && npm run build",
   "outputDirectory": "dist",
+  "rewrites": [{"source":"/admin","destination":"/admin.html"}],
+  "headers": [{"source":"/admin(.*)","headers":[{"key":"Content-Security-Policy","value":"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"},{"key":"Referrer-Policy","value":"same-origin"},{"key":"X-Robots-Tag","value":"noindex, nofollow"}]}],
   "functions": {
+    "api/admin.js": {"maxDuration":30},
+    "api/interaction.js": {"includeFiles":"profiles/{huy,lina}/**/*.json","maxDuration":10},
     "api/invitation-context.js": {
       "maxDuration": 10
     },

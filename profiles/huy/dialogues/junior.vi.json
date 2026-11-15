@@ -43,7 +43,7 @@
           "label": "Tự nhập..."
         }
       ],
-      "text": "Hello {{recipient.address}}! Dạo này cuộc sống của {{recipient.address}} thế nào rồi nhỉ?"
+      "text": "Hello {{recipient.name}}! Dạo này cuộc sống của {{recipient.address}} thế nào rồi nhỉ?"
     },
     {
       "id": "greet_custom_friendly",
@@ -141,7 +141,7 @@
       "type": "choice",
       "sceneId": "graduation_news",
       "speakerId": "huy",
-      "portraitMood": "happy",
+      "portraitMood": "playful",
       "options": [
         {
           "id": "congrats",
@@ -250,7 +250,7 @@
       "speakerId": "huy",
       "portraitMood": "neutral",
       "next": "envelope_intro_1",
-      "text": "Được luôn nha! {{speaker.self}} đã chuẩn bị một chiếc thiệp nho nhỏ, {{recipient.address}} mở xem thử nhen!"
+      "text": "Được luôn nha! {{speaker.self}} đã chuẩn bị một chiếc thiệp nho nhỏ cho {{recipient.address}} á."
     },
     {
       "id": "invite_question",
@@ -275,7 +275,7 @@
           "label": "Tự nhập..."
         }
       ],
-      "text": "Không biết {{recipient.address}} có muốn chốt kèo chung vui với {{speaker.self}} luôn hông, hay muốn ngó qua chiếc thiệp mời nho nhỏ trước nha?"
+      "text": "Không biết {{recipient.address}} có muốn chốt kèo chung vui với {{speaker.self}} luôn hông, hay muốn ngó qua chiếc thiệp mời nho nhỏ trước nhỉ?"
     },
     {
       "id": "invite_custom_yes",
@@ -356,15 +356,15 @@
       "id": "invite_bridge_1",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "neutral",
+      "portraitMood": "playful",
       "next": "invite_intro_2",
-      "text": "Nhân dịp chính thức chuẩn bị thoát kiếp sinh viên, {{speaker.self}} muốn mời {{recipient.address}} đến chung vui và lưu lại một chút kỷ niệm cùng {{speaker.self}} nha!"
+      "text": "Nhân dịp chính thức chuẩn bị thoát kiếp sinh viên, {{speaker.self}} muốn mời {{recipient.address}} đến chung vui và lưu lại một chút kỷ niệm cùng {{speaker.self}} nè!"
     },
     {
       "id": "invite_intro_2",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "happy",
+      "portraitMood": "playful",
       "next": "invite_question",
       "text": "Lễ cấp Trường ngày {{ceremonies.school.date}}. Lễ cấp Khoa KH & KTMT ngày {{ceremonies.faculty.date}}."
     },
@@ -410,7 +410,7 @@
       "type": "dialogue",
       "next": "post_toolbar_intro",
       "speakerId": "huy",
-      "text": "Hơi tiếc một xíu nhưng {{speaker.self}} hiểu mà! Cảm ơn {{recipient.address}} đã dành thời gian xem thiệp của {{speaker.self}} nha. Biết đâu mình có dịp gặp nhau và chụp bù một chiếc ảnh thật xinh! Nếu đổi ý thì báo {{speaker.self}} nhen.",
+      "text": "Hơi tiếc một xíu nhưng {{speaker.self}} hiểu mà! Cảm ơn {{recipient.address}} đã dành thời gian xem thiệp của {{speaker.self}} nha. Biết đâu mình có dịp gặp nhau và chụp bù một chiếc ảnh thật xinh! Nếu đổi ý thì báo {{speaker.self}} nhen, hihi.",
       "portraitMood": "thoughtful"
     },
     {
@@ -467,7 +467,7 @@
       "type": "dialogue",
       "next": "post_toolbar_parking",
       "speakerId": "huy",
-      "text": "Nút Thư để xem thiệp mời của {{speaker.self}} ngay mà không cần quay lại đoạn hội thoại. Đặc biệt, rất tiện nếu {{recipient.address}} cần link Google Map đến trường và Bản đồ của trường đó!.",
+      "text": "Nút Thư để xem thiệp mời của {{speaker.self}} ngay mà không cần quay lại đoạn hội thoại. Đặc biệt, rất tiện nếu {{recipient.address}} cần link Google Map đến trường và Bản đồ của trường đó!",
       "portraitMood": "neutral"
     },
     {
@@ -475,7 +475,7 @@
       "type": "dialogue",
       "next": "post_thanks",
       "speakerId": "huy",
-      "text": "Nút List danh sách gợi ý bãi đậu xe máy. {{recipient.address}} mình nên để xe ở tại trường nhen. Nếu mình đi chung nhóm để giảm số lượng xe được thì rất recommend nhen @@ {{speaker.self}} lo các bãi gửi xe sẽ rất chật và khó gửi xe.",
+      "text": "Nút List danh sách gợi ý bãi đậu xe máy. {{recipient.address}} mình nên để xe ở tại trường nhen. Nếu mình đi chung nhóm để giảm số lượng xe được thì rất recommend nhen. {{speaker.self}} lo các bãi gửi xe sẽ rất chật và khó gửi xe lắm.",
       "portraitMood": "neutral"
     },
     {
@@ -494,10 +494,10 @@
       "text": "Vậy nhen! Cảm ơn {{recipient.address}} đã dành thời gian nghe {{speaker.self}} kể chuyện vui hôm nay. Mong là {{speaker.self}} cũng sớm được nghe tin vui từ {{recipient.address}} nữa chứ, hihi!"
     }
   ],
-  "contentRevision": "personalized-423b5ccd59b6-2",
+  "contentRevision": "personalized-f8757a22f838-2",
   "postInvitationStartNodeId": "post_intro_1",
   "completionNodeId": "experience_complete",
   "dialogueType": "junior",
   "profileId": "huy",
-  "sourceRevision": "423b5ccd59b62654ebb9a7a4f2b1aa27d2f5b58985dfacd037f36986d7f24aa9"
+  "sourceRevision": "f8757a22f8381c37d801543ea5a79f5c8dab173a04a770b11f957d9e2de56497"
 }

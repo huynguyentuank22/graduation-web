@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { PGlite } from '@electric-sql/pglite';
+import { readFile, readdir } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+
+export async function testDatabase() {
+ const db=new PGlite();
+ await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
+ create schema auth;create table auth.users(id uuid primary key);
+ create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+ grant usage on schema public,auth to anon,authenticated,service_role;grant execute on function auth.uid() to authenticated;
+ `);
+ const migrations=new URL('../supabase/migrations/',import.meta.url);
+ for(const name of (await readdir(migrations)).filter(n=>n.endsWith('.sql')).sort())await db.exec(await readFile(new URL(name,migrations),'utf8'));
+ return db;
+}
+
+test('anonymous visits validate graph, isolate profiles, retry once, and expire without touching recipients',async()=>{
+ const db=await testDatabase();
+ try {
+  const id=randomUUID(),hash='a'.repeat(64),graph={edges:[{from:'start',to:'invite'},{from:'invite',to:'question'},{from:'question',to:'end',optionId:'yes'}],invitationNodeId:'invite',completionNodeId:'end',attendanceNodeId:'question'};
+  await db.query("insert into anonymous_sessions(id,profile_id,token_hash,flow_revision,graph_snapshot,current_node_id,started_from_beginning) values ($1,'huy',$2,'rev1',$3,'start',true)",[id,hash,JSON.stringify(graph)]);
+  const events=[['start','invite'],['invite','question'],['question','end','yes']].map(([fromNodeId,nodeId,optionId],index)=>({eventId:randomUUID(),sequence:index+1,type:'transition',fromNodeId,nodeId,...(optionId?{optionId}:{})}));
+  const ingest=(events,profile='huy',token=hash)=>db.query('select invitation_ingest_anonymous_events($1,$2,$3,$4::jsonb)',[id,profile,token,JSON.stringify(events)]);
+  await assert.rejects(ingest(events,'lina'));await assert.rejects(ingest(events,'huy','b'.repeat(64)));
+  await assert.rejects(ingest([{...events[0],nodeId:'end'}]));
+  await ingest(events);await ingest(events);
+  const session=(await db.query('select * from anonymous_sessions')).rows[0];
+  assert.equal(session.completed,true);assert.equal(session.invitation_opened,true);assert.equal(session.latest_attendance_choice,'yes');
+  assert.equal((await db.query('select count(*)::int n from anonymous_events')).rows[0].n,3);
+  assert.equal((await db.query('select count(*)::int n from recipients')).rows[0].n,0);
+  assert.equal((await db.query('select count(*)::int n from recipient_progress')).rows[0].n,0);
+  await assert.rejects(ingest([{...events[0],nodeId:'question'}]));
+  for(const role of ['anon','authenticated']) {
+   await db.exec(`set role ${role}`);
+   await assert.rejects(db.query('select * from anonymous_sessions'));await assert.rejects(db.query('select * from anonymous_events'));await assert.rejects(ingest(events));
+   await db.exec('reset role');
+  }
+  await db.query("update anonymous_sessions set started_at=now()-interval '91 days'");
+  await db.query('select invitation_private.prune_history()');
+  assert.equal((await db.query('select count(*)::int n from anonymous_sessions')).rows[0].n,0);
+  assert.equal((await db.query('select count(*)::int n from anonymous_events')).rows[0].n,0);
+ }finally{await db.close();}
+});
+test('database rebuild, RLS, scoped mutations and atomic event replay',async()=>{
+ const db=await testDatabase();
+ try {
+  const actor='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
+  await db.query('insert into auth.users values ($1),($2)',[actor,other]);
+  await db.query("insert into admin_memberships values ($1,'huy','owner')",[actor]);
+  const row={code:'guest-test',name:'Test',self:'tui',address:'bạn',recipient_self:'tui',recipient_address:'bạn',dialogue_type:'friend',active:true};
+  const save=async(a,p,rows)=>(await db.query('select invitation_save_recipients($1,$2,$3::jsonb) as result',[a,p,JSON.stringify(rows)])).rows[0].result;
+  const [recipient]=await save(actor,'huy',[row]);
+  await assert.rejects(save(actor,'lina',[row]));
+  await assert.rejects(save(other,'huy',[row]));
+  await assert.rejects(save(actor,'huy',[{...row,id:recipient.id,version:0}]));
+  await assert.rejects(save(actor,'huy',[{...row,code:'new-code'},row]));
+  assert.equal((await db.query('select count(*)::int as count from recipients')).rows[0].count,1,'Batch failure rolls back every row');
+  await db.exec('set role anon');await assert.rejects(db.query('select * from recipients'));await assert.rejects(db.query('select invitation_save_recipients($1,$2,$3::jsonb)',[actor,'huy',JSON.stringify([row])]));
+  await db.exec('reset role');
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[other]);await db.exec('set role authenticated');
+  assert.equal((await db.query('select * from recipients')).rows.length,0);await assert.rejects(db.query('select * from visit_sessions'));
+  await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[actor]);await db.exec('set role authenticated');
+  assert.equal((await db.query('select * from recipients')).rows.length,1);await assert.rejects(db.query("update recipients set active=false"));await db.exec('reset role');
+  const session='33333333-3333-4333-8333-333333333333',token='a'.repeat(64);
+  const graph={invitationNodeId:'card',completionNodeId:'end',attendanceNodeId:'question',edges:[{from:'start',to:'card'},{from:'card',to:'question'},{from:'question',to:'end',optionId:'yes'},{from:'question',to:'end',optionId:'no'}]};
+  await db.query("insert into visit_sessions(id,profile_id,recipient_id,token_hash,flow_revision,graph_snapshot,current_node_id,started_from_beginning) values ($1,'huy',$2,$3,'rev1',$4,'start',true)",[session,recipient.id,token,JSON.stringify(graph)]);
+  const events=[{eventId:'44444444-4444-4444-8444-444444444444',sequence:1,type:'transition',fromNodeId:'start',nodeId:'card'},{eventId:'55555555-5555-4555-8555-555555555555',sequence:2,type:'transition',fromNodeId:'card',nodeId:'question'},{eventId:'66666666-6666-4666-8666-666666666666',sequence:3,type:'transition',fromNodeId:'question',nodeId:'end',optionId:'yes'}];
+  const ingest=(events,profile='huy',hash=token)=>db.query('select invitation_ingest_events($1,$2,$3,$4::jsonb)',[session,profile,hash,JSON.stringify(events)]);
+  await assert.rejects(ingest(events,'lina'));await assert.rejects(ingest(events,'huy','b'.repeat(64)));
+  await assert.rejects(ingest([{...events[0],nodeId:'end'}]));
+  await ingest(events);await ingest(events);
+  assert.equal((await db.query('select count(*)::int as n from interaction_events')).rows[0].n,3);
+  const progress=(await db.query('select * from recipient_progress')).rows[0];assert.ok(progress.first_completed_at);assert.equal(progress.latest_attendance_choice,'yes');
+  const older=randomUUID();
+  await db.query("insert into visit_sessions(id,profile_id,recipient_id,token_hash,flow_revision,graph_snapshot,current_node_id,started_from_beginning,started_at) values ($1,'huy',$2,$3,'rev0',$4,'start',true,now()-interval '1 day')",[older,recipient.id,token,JSON.stringify(graph)]);
+  const oldEvents=events.map((e,index)=>({...e,eventId:randomUUID(),...(index===2?{optionId:'no'}:{})}));
+  await db.query("select invitation_ingest_events($1,'huy',$2,$3::jsonb)",[older,token,JSON.stringify(oldEvents)]);
+  const later=(await db.query('select * from recipient_progress')).rows[0];assert.equal(later.latest_attendance_choice,'yes','Late old session cannot replace the newer answer');assert.equal(String(later.first_completed_at),String(progress.first_completed_at));
+  await assert.rejects(db.query("select invitation_set_membership($1,'huy',$1,'none')",[actor]),'Last owner cannot be removed');
+  await db.query("update interaction_events set received_at=now()-interval '91 days'");
+  await db.query("update visit_sessions set last_seen_at=now()-interval '91 days'");
+  await db.query('select invitation_private.prune_history()');
+  assert.equal((await db.query('select count(*)::int as n from interaction_events')).rows[0].n,0);
+  assert.equal((await db.query('select count(*)::int as n from recipients')).rows[0].n,1);
+  assert.equal(String((await db.query('select first_completed_at from recipient_progress')).rows[0].first_completed_at),String(progress.first_completed_at));
+  await save(actor,'huy',[{...recipient,active:false}]);
+  await assert.rejects(ingest(events));
+ } finally {await db.close();}
+});

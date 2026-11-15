@@ -7,11 +7,19 @@
     "test": "node --test",
     "start": "node --env-file-if-exists=.env scripts/dev.mjs",
     "test:ui": "node scripts/verify-ui.mjs",
+    "test:invitation-download": "node scripts/verify-invitation-download.mjs",
     "import:dialogue": "python scripts/import-dialogue-workbook.py",
     "test:personalization": "node scripts/verify-personalization.mjs",
-    "links:recipients": "node scripts/export-recipient-links.mjs"
+    "links:recipients": "node scripts/export-recipient-links.mjs",
+    "import:recipients": "node scripts/import-recipients.mjs",
+    "test:supabase": "node scripts/verify-supabase.mjs"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.5.16",
     "@playwright/test": "^1.65.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.119.0",
+    "html-to-image": "1.11.13"
   }
 }

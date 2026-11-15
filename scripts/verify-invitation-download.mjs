@@ -1,0 +1,80 @@
+import { chromium, expect } from '@playwright/test';
+import assert from 'node:assert/strict';
+import { mkdir, readFile } from 'node:fs/promises';
+
+const browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : 'chromium', headless: true });
+await mkdir('private/qa-previews', { recursive: true });
+try {
+  for (const [profile, port] of [['huy',8061],['lina',8062]]) {
+    for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
+      const page = await browser.newPage({ viewport, reducedMotion:'reduce', acceptDownloads:true });
+      await page.route('**/api/invitation-context*', route => route.fulfill({status:503,json:{}}));
+      await page.goto(`http://127.0.0.1:${port}`);
+      for(let guard=0;guard<100;guard++) {
+        if(await page.locator('.invitation-card').count()) break;
+        if(await page.locator('.choice-button:visible').count()) await page.locator('.choice-button:visible').first().click();
+        else if(await page.locator('.continue-button').count()) await page.locator('.continue-button').click();
+        else if(await page.locator('.open-button:enabled').count()) await page.locator('.open-button:enabled').click();
+        else await page.waitForTimeout(100);
+      }
+      await expect(page.locator('.invitation-card')).toBeVisible();
+      await expect(page.locator('.card-actions button')).toHaveCount(2);
+      await expect(page.locator('.card-actions button').first()).toHaveText('Tiếp tục');
+      await page.evaluate(()=>document.fonts.ready);
+      await page.waitForTimeout(150);
+      const original = await page.locator('.invitation-card').boundingBox();
+      const storage = await page.evaluate(()=>JSON.stringify(localStorage));
+      const download = page.waitForEvent('download');
+      await page.getByRole('button',{name:'Tải ảnh thiệp',exact:true}).click();
+      const file = await download;
+      assert.equal(file.suggestedFilename(),`graduation-${profile}.png`);
+      const output = `private/qa-previews/download-${profile}-${viewport.width}.png`;
+      await file.saveAs(output);
+      const png = await readFile(output);
+      const pixels = await page.evaluate(async(data)=>{
+        const img=new Image(); img.src=data; await img.decode();
+        const canvas=document.createElement('canvas'); canvas.width=img.width; canvas.height=img.height;
+        const ctx=canvas.getContext('2d'); ctx.drawImage(img,0,0);
+        const sample=(x,y)=>[...ctx.getImageData(x,y,1,1).data];
+        return {center:sample(img.width/2,img.height/2),edge:sample(30,30),paper:sample(100,100)};
+      },`data:image/png;base64,${png.toString('base64')}`);
+      assert.equal(pixels.center[3],255,'image must not be blank/transparent');
+      assert.notDeepEqual(pixels.edge,pixels.paper,'decorative frame must be present');
+      assert.equal(png.subarray(1,4).toString(),'PNG');
+      assert.ok(png.readUInt32BE(16)>=1000,'export uses unscaled width at 2x');
+      assert.ok(png.length>20000,'nonempty image with embedded artwork');
+      await expect(page.locator('.download-invitation')).toBeEnabled();
+      assert.deepEqual(await page.locator('.invitation-card').boundingBox(),original);
+      assert.equal(await page.evaluate(()=>JSON.stringify(localStorage)),storage);
+      // Observe the actual renderer input: no actions and no scene/toolbar.
+      await page.evaluate(()=>{
+        const original=window.htmlToImage.toBlob;
+        window.htmlToImage.toBlob=async(node,options)=>{
+          window.exportCheck={actions:node.querySelectorAll('button,.card-actions').length,
+            cards:node.matches('.invitation-card'), ratio:options.pixelRatio};
+          throw Error('simulated export failure');
+        };
+        window.restoreExport=()=>{window.htmlToImage.toBlob=original;};
+      });
+      await page.locator('.download-invitation').click();
+      await expect(page.locator('.download-status')).toContainText('thử lại');
+      assert.deepEqual(await page.evaluate(()=>window.exportCheck),{actions:0,cards:true,ratio:2});
+      await expect(page.locator('.download-invitation')).toBeEnabled();
+      await page.evaluate(()=>window.restoreExport());
+      assert.equal(await page.locator('body > .invitation-card').count(),0,'clone cleaned after failure');
+      await page.locator('.card-actions button').first().click();
+      await page.locator('.toolbar-button').first().waitFor();
+      await page.locator('.toolbar-button').nth(1).click();
+      await expect(page.locator('.card-actions button').first()).toHaveText('Đóng thiệp');
+      const quickStorage=await page.evaluate(()=>JSON.stringify(localStorage));
+      const quickDownload=page.waitForEvent('download');
+      await page.locator('.download-invitation').click();
+      assert.equal((await quickDownload).suggestedFilename(),`graduation-${profile}.png`);
+      await page.locator('.card-actions button').first().click();
+      await expect(page.locator('.invitation-card')).toHaveCount(0);
+      assert.equal(await page.evaluate(()=>JSON.stringify(localStorage)),quickStorage);
+      console.log(`PASS ${profile} ${viewport.width}: PNG, controls excluded, progress preserved, error/retry`);
+      await page.close();
+    }
+  }
+} finally { await browser.close(); }

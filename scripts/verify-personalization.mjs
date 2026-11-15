@@ -17,7 +17,7 @@ try {
   if(profile==='lina') Object.assign(members.junior,{self:'chị',recipientAddress:'chị'});
   const registry={schemaVersion:'1.0',profiles:{[profile]:members}};
   const port=8021+index, base=`http://127.0.0.1:${port}`;
-  const child=spawn(process.execPath,['scripts/dev.mjs'],{env:{...process.env,PORT:String(port),INVITATION_PROFILE:profile,INVITATION_RECIPIENTS_JSON:JSON.stringify(registry)},stdio:['ignore','pipe','pipe']});
+  const child=spawn(process.execPath,['scripts/dev.mjs'],{env:{...process.env,PORT:String(port),INVITATION_PROFILE:profile,RECIPIENT_SOURCE:'file',INVITATION_RECIPIENTS_JSON:JSON.stringify(registry)},stdio:['ignore','pipe','pipe']});
   try {
    await new Promise((resolve,reject)=>{ const timer=setTimeout(()=>reject(Error('Test server startup timeout')),10000);child.once('error',reject);child.once('exit',()=>reject(Error('Test server stopped')));child.stdout.on('data',()=>{clearTimeout(timer);resolve();}); });
    for(const kind of ['friend','senior','junior']) {

@@ -4,6 +4,8 @@ import { createDialogueEngine } from './dialogue/engine.js';
 import { inspectDialogue } from './dialogue/validate.js';
 import { createProgress } from './experience/progress.js';
 import { defaultContext, prepareFlow } from './dialogue/personalization.js';
+import { createInteractionRecorder } from './experience/tracking.js';
+import { downloadInvitation } from './invitation-download.js';
 
 const app = document.querySelector('#app');
 const fetchJson = async path => {
@@ -77,13 +79,14 @@ try {
     fetchJson('./src/data/parking.vi.json')
   ]);
   let context = defaultContext(profile.id);
+  let personalizationUnavailable = false;
   try {
     const response = await fetch(`./api/invitation-context${location.search}`, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
     if (!response.ok) throw Error('Context unavailable');
     const candidate = await response.json();
     if (candidate.profileId !== profile.id || !['friend','senior','junior'].includes(candidate.dialogueType) || typeof candidate.recipientKey !== 'string' || candidate.recipientKey.length > 100 || !/^(?:default|[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(candidate.recipientKey)) throw Error('Invalid context');
     context = candidate;
-  } catch { /* Context service unavailable: neutral friend default, never guessed names. */ }
+  } catch { personalizationUnavailable=new URLSearchParams(location.search).has('to'); /* Never guess recipient identity when lookup fails. */ }
   const template = await fetchJson(`./src/data/dialogues/${context.dialogueType}.vi.json`);
   let flow;
   try { flow = prepareFlow(template, context); }
@@ -101,6 +104,15 @@ try {
     canSkip: progress.canSkip
   });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let visitStorage;try {visitStorage=window.sessionStorage;} catch { /* In-memory tracking fallback. */ }
+  const recorder=createInteractionRecorder({context,flow,banks:responseBanks.banks,initialNodeId:engine.current().id,storage:visitStorage});
+  if(personalizationUnavailable) {
+    const notice=el('aside','','personalization-notice');notice.setAttribute('aria-label','Thông tin cá nhân hóa');
+    notice.append(el('p','Không tải được thông tin cá nhân hóa. Bạn vẫn có thể xem thiệp bằng lời chào chung.'));
+    notice.append(button('Đóng',()=>notice.remove(),'personalization-dismiss'));document.body.append(notice);
+  }
+  window.addEventListener('pointerdown',()=>recorder.activate(),{once:true,capture:true});
+  window.addEventListener('keydown',()=>recorder.activate(),{once:true,capture:true});
   let typeTimer = null;
   let revealTimer = null;
   let isTyping = false;
@@ -131,6 +143,7 @@ try {
     render();
   }
   function replay() {
+    recorder.replay();
     navigate(() => engine.replay());
   }
   function useHash(invitation) {
@@ -207,6 +220,7 @@ try {
     overlay = dialog; app.append(dialog); dialog.showModal();
   }
   function openQuickInvitation() {
+    recorder.quickView();
     if (overlay || transitioning) return;
     settlePendingForOverlay(ui.invitation);
     completeText?.();
@@ -403,6 +417,20 @@ try {
     };
     const continueButton = button(quickView ? ui.closeInvitation : ui.continue, () => quickView ? closeQuick() : continueStory(continueButton, card), 'primary-button');
     actions.append(continueButton);
+    const downloadStatus = el('span', '', 'download-status');
+    downloadStatus.setAttribute('role', 'status');
+    const downloadButton = button(ui.downloadInvitation, async () => {
+      downloadButton.disabled = true;
+      downloadButton.textContent = ui.downloadingInvitation;
+      downloadStatus.textContent = '';
+      try { await downloadInvitation(card, profile.id); }
+      catch { downloadStatus.textContent = ui.downloadInvitationError; }
+      finally {
+        downloadButton.disabled = false;
+        downloadButton.textContent = ui.downloadInvitation;
+      }
+    }, 'primary-button download-invitation');
+    actions.append(downloadButton, downloadStatus);
     if (quickView) page.addEventListener('keydown', e => {
       if (mapDialog?.open) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeQuick(); }
@@ -486,23 +514,29 @@ try {
     const line = el('p', '', 'dialogue-text');
     content.append(line);
     if (node.type === 'choice') line.addEventListener('click', () => { if (isTyping && completeText) completeText(); });
-    function typeLine() {
+    function typeLine(onComplete) {
       const glyphs = typeof Intl.Segmenter === 'function'
         ? [...new Intl.Segmenter('vi', { granularity: 'grapheme' }).segment(text)].map(part => part.segment)
         : Array.from(text);
       let index = 0;
+      let completed = false;
       const finish = () => {
+        if (completed) return;
+        completed = true;
         if (typeTimer) clearInterval(typeTimer);
         typeTimer = null;
         line.textContent = text;
+        line.removeAttribute('aria-busy');
         isTyping = false;
         completeText = null;
         lastCompletedAt = performance.now();
+        onComplete?.();
       };
       if (reducedMotion.matches || measuringLayout) finish();
       else {
         isTyping = true;
         completeText = finish;
+        line.setAttribute('aria-busy', 'true');
         typeTimer = setInterval(() => {
           index = Math.min(index + 2, glyphs.length);
           line.textContent = glyphs.slice(0, index).join('');
@@ -532,8 +566,10 @@ try {
       });
       content.append(form);
     } else if (node.type === 'choice') {
-      typeLine();
       const options = el('div', '', 'choice-list');
+      options.classList.add('choice-list--pending');
+      options.inert = true;
+      options.setAttribute('aria-hidden', 'true');
       for (const option of node.options) {
         const inputNode = flow.nodes.find(item => item.id === option.next && item.type === 'input');
         if (inputNode) {
@@ -571,6 +607,11 @@ try {
         e.preventDefault(); buttons[(index + (e.key === 'ArrowDown' ? 1 : buttons.length - 1)) % buttons.length].focus();
       });
       content.append(options);
+      typeLine(() => {
+        options.classList.remove('choice-list--pending');
+        options.inert = false;
+        options.removeAttribute('aria-hidden');
+      });
     } else if (node.type === 'end') {
       line.textContent = text;
     } else {
@@ -649,6 +690,7 @@ try {
     clearTimers();
     const node = engine.current();
     if (!node) throw new Error('Không tìm thấy node hiện tại');
+    recorder.observe(node.id);
     progress.checkpoint(node, engine.selections().post_invitation_rsvp);
     app.dataset.nodeId = node.id;
     if (node.type === 'invitation') {
@@ -684,7 +726,7 @@ try {
   });
   const initialSearch = location.search;
   window.addEventListener('popstate', () => {
-    if (location.search !== initialSearch) { clearTimers(); location.reload(); }
+    if (location.search !== initialSearch) { recorder.stop(); clearTimers(); location.reload(); }
   });
   window.addEventListener('keydown', event => {
     if (overlay || transitioning || app.querySelector('dialog[open]')) return;
@@ -706,6 +748,7 @@ try {
   });
   buildLayoutReferences();
   render();
+  if(context.recipientKey==='default'&&recorder.enabled)recorder.activate();
 } catch (error) {
   console.error(error);
   app.replaceChildren(el('p', `Không thể mở thiệp mời: ${error.message}`, 'load-error'));

@@ -82,9 +82,9 @@ Hai project Vercel dùng chung repository nhưng có `INVITATION_PROFILE` và se
 
 ## Tài liệu và asset
 
-- [Supabase và admin — phase 21–25](docs/SUPABASE-ADMIN-IMPLEMENTATION.md): quản lý recipients bằng DB, lịch sử lựa chọn/hoàn tất lần đầu và trang admin theo profile. **Chỉ docs, chưa tạo database hoặc bật tracking.**
+- [Supabase và admin — phase 21–25](docs/SUPABASE-ADMIN-IMPLEMENTATION.md): DB grad-web, recipients/tracking và [admin production](https://grad.huynguyentuan.id.vn/admin) quản lý Hy/Lina theo membership. Dự án thiệp Hy đã deploy ngày 16/11; thiệp Lina chưa redeploy đợt này. [Kết quả QA](docs/phase-25-supabase-launch-qa/RESULTS.md), [vận hành production](docs/phase-25-supabase-launch-qa/OPERATIONS.md). Chưa commit/push source lần phát hành này.
 
-- [SPEC V3](docs/SPEC-v3.md), [phase 12–17](docs/V3-IMPLEMENTATION.md) và [kết quả kiểm tra](docs/phase-17-v3-integration-qa/RESULTS.md): hành trình sau thiệp, lưu tiến trình và toolbar chỉ có icon Home/Thiệp/Bãi xe. Không có nút Bỏ qua; icon Thiệp mở xem nhanh khi replay. Parking có ba điểm do chủ thiệp cung cấp. Cá nhân hóa phase 18–20 mới triển khai local, chưa deploy.
+- [SPEC V3](docs/SPEC-v3.md), [phase 12–17](docs/V3-IMPLEMENTATION.md) và [kết quả kiểm tra](docs/phase-17-v3-integration-qa/RESULTS.md): hành trình sau thiệp, lưu tiến trình và toolbar chỉ có icon Home/Thiệp/Bãi xe. Không có nút Bỏ qua; icon Thiệp mở xem nhanh khi replay. Parking có ba điểm do chủ thiệp cung cấp. Cá nhân hóa phase 18–20 đã lên dự án thiệp Hy ngày 16/11; Lina chưa redeploy đợt này.
 
 - [SPEC](docs/SPEC.md), [SPEC V2](docs/SPEC-v2.md): yêu cầu sản phẩm và hội thoại.
 - [V2 Implementation](docs/V2-IMPLEMENTATION.md): bằng chứng kiểm tra và phần còn mở.
@@ -92,4 +92,4 @@ Hai project Vercel dùng chung repository nhưng có `INVITATION_PROFILE` và se
 - [Người nhận](docs/RECIPIENTS.md) và [phase 18–20](docs/PERSONALIZATION-IMPLEMENTATION.md): đã tích hợp local ba kịch bản senior/junior/friend theo workbook và mã ?to. [Kết quả kiểm tra và bảng link riêng](docs/phase-20-personalized-links-qa/RESULTS.md), [cập nhật dữ liệu/cấu hình production](docs/phase-20-personalized-links-qa/OPERATIONS.md).
 - [Phase 11](docs/phase-11-dialogue-redesign/PLANS.md): thay đổi giao diện hội thoại local.
 
-Ảnh AI hiện là placeholder prototype; native pixel grid, alignment và 9-slice production chưa hoàn tất. Lina dùng ảnh gốc cho neutral/happy và ảnh riêng cho empathetic, playful, sheepish, thoughtful. Bản happy thay thế được giữ dự phòng. Font DeArPix và Tiny5 cùng thông tin giấy phép nằm trong `public/assets/fonts/`.
+Ảnh AI hiện là placeholder prototype; native pixel grid, alignment và 9-slice production chưa hoàn tất. Lina dùng ảnh gốc cho neutral, portrait_lina_happy.png cho happy và ảnh riêng cho empathetic, playful, sheepish, thoughtful. Font DeArPix và Tiny5 cùng thông tin giấy phép nằm trong `public/assets/fonts/`.

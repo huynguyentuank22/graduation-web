@@ -181,7 +181,7 @@ Mood hiển thị khi đặt câu hỏi: `happy` hoặc `neutral` tùy profile.
 
 ### 3.5. Phân nhóm giọng nói và xưng hô
 
-**Mở rộng dự kiến, chưa triển khai:** [Phase 21–25](SUPABASE-ADMIN-IMPLEMENTATION.md) dùng Supabase cho recipients, lịch sử tương tác/hoàn tất lần đầu và Auth admin. Local-only/no-tracking vẫn là runtime hiện tại; contract mới cho phép thiết kế lưu server theo phase, có phân quyền, thông báo cho khách và retention trước launch. Không chuyển hội thoại/assets thành CMS hoặc coi checklist là quyền bật tracking production.
+**Mở rộng đã triển khai local/hosted DB:** [Phase 21–25](SUPABASE-ADMIN-IMPLEMENTATION.md) dùng Supabase cho recipients, lịch sử tương tác/hoàn tất lần đầu và Auth admin. Local đọc DB/tracking có flag, notice và retention chi tiết 90 ngày; first completion bất biến, default không log thành người chung. Local-only bên dưới là baseline V3 trước tracking, không cấm phần mở rộng đã được giao. Chưa push/deploy hai site; [RESULTS](phase-25-supabase-launch-qa/RESULTS.md) ghi giới hạn. Hội thoại/assets vẫn trong repo.
 
 **Đã triển khai local 15/11/2026:** nội dung lấy từ ba sheet `senior`, `junior`, `friend` trong `outputs/dialogue-tree-v2/cay-hoi-thoai-v2.xlsm`. Sheet `Xưng hô` chọn nhóm theo cột H và đại từ theo C–G qua mã ?to trong đúng profile. Không có hoặc sai ?to thì dùng sheet friend; không dùng `Cay hoi thoai` làm default hoặc fallback. Registry chỉ server, progress cách ly theo mã đã resolve và revision. Production cần cấu hình registry riêng; xem [kết quả](phase-20-personalized-links-qa/RESULTS.md).
 

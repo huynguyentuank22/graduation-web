@@ -1,0 +1,18 @@
+import { endpoint, sameOrigin, bodyJson, rateLimit, fail, profileId } from '../server/http.js';
+import { databaseConfig, supabaseClient } from '../server/supabase.js';
+import { startVisit, hashVisitToken } from '../server/tracking.js';
+
+export default endpoint(async(req,res)=>{
+ if(req.method!=='POST') fail(405,'POST required');sameOrigin(req);rateLimit(req,'interaction',180);
+ if(!databaseConfig().tracking) fail(403,'Tracking disabled');
+ const body=bodyJson(req,48000),profile=profileId();
+ if(body.action==='start') return res.json(await startVisit(body,profile));
+ if(!['events','anonymous-events'].includes(body.action)||typeof body.sessionId!=='string'||!/^[0-9a-f-]{36}$/i.test(body.sessionId)||typeof req.headers['x-visit-token']!=='string'||!/^[\w-]{43}$/.test(req.headers['x-visit-token'])) fail(400,'Invalid visit');
+ if(!Array.isArray(body.events)||!body.events.length||body.events.length>50) fail(400,'Invalid events');
+ for(const e of body.events) {
+  if(!e||!/^[0-9a-f-]{36}$/i.test(e.eventId)||!Number.isInteger(e.sequence)||e.sequence<1||!['transition','quick_view'].includes(e.type)||typeof e.nodeId!=='string'||e.nodeId.length>100||typeof e.fromNodeId!=='string'||e.fromNodeId.length>100|| (e.optionId!==undefined&&(typeof e.optionId!=='string'||e.optionId.length>100))||Object.keys(e).some(k=>!['eventId','sequence','type','fromNodeId','nodeId','optionId'].includes(k))) fail(400,'Invalid event fields');
+ }
+ const {data,error}=await supabaseClient().rpc(body.action==='anonymous-events'?'invitation_ingest_anonymous_events':'invitation_ingest_events',{p_session:body.sessionId,p_profile:profile,p_token_hash:hashVisitToken(req.headers['x-visit-token']),p_events:body.events});
+ if(error) fail(error.code==='42501'?403:error.code==='40001'||/sequence conflict|event conflict/.test(error.message)?409:400,'Event batch rejected');
+ return res.json(data);
+});

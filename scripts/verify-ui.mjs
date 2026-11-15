@@ -236,6 +236,19 @@ try {
  await expect(page.locator('.skip-button')).toHaveCount(0);
  const flow=await (await page.request.get(new URL('/src/data/conversation.vi.json',page.url()).toString())).json();
  const profile=await (await page.request.get(new URL('/src/data/profile.json',page.url()).toString())).json();
+  const timingPage=await browser.newPage({reducedMotion:'no-preference'});
+  await timingPage.goto(process.env.UI_BASE_URL || 'http://127.0.0.1:8000');
+  const question=timingPage.locator('.dialogue-text');
+  const options=timingPage.locator('.choice-list');
+  await expect(question).toHaveAttribute('aria-busy','true');
+  await expect(options).toHaveClass(/choice-list--pending/);
+  assert.deepEqual(await options.evaluate(node=>({visibility:getComputedStyle(node).visibility,inert:node.inert,ariaHidden:node.getAttribute('aria-hidden')})),{visibility:'hidden',inert:true,ariaHidden:'true'});
+  await expect(question).not.toHaveAttribute('aria-busy','true',{timeout:5000});
+  await expect(options).not.toHaveClass(/choice-list--pending/);
+  await expect(options).toBeVisible();
+  for(const control of await options.locator('button').all()) await expect(control).toBeVisible();
+  await timingPage.close();
+  console.log('PASS choices reveal together after the question finishes typing');
  // A separate completed-viewer fixture tests abort during an entitled replay.
  await page.evaluate(({flow,profile})=>localStorage.setItem(`graduation:v3:${profile.id}:default`,JSON.stringify({version:3,profileId:profile.id,recipientKey:'default',flowRevision:flow.contentRevision,currentNodeId:flow.completionNodeId,phase:'completed',invitationOpened:true,experienceCompleted:true,lastPostChoice:'yes'})),{flow,profile});
  await page.reload();
