@@ -1,6 +1,30 @@
 import { chromium, expect } from '@playwright/test';
 import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
 const browser=await chromium.launch({channel:process.platform==='win32'?'msedge':'chromium',headless:true});
+async function reachInvitation(page) {
+ for(let guard=0;guard<100;guard++) {
+  if(await page.locator('.invitation-card').count()) return;
+  if(await page.locator('.choice-button').count()) await page.locator('.choice-button').first().click();
+  else if(await page.locator('.continue-button').count()) {await page.waitForTimeout(190);await page.locator('.continue-button').click();}
+  else if(await page.locator('.open-button').count()) await page.locator('.open-button').click();
+  await page.waitForTimeout(35);
+ }
+ throw Error('Invitation not reached');
+}
+async function finishExperience(page) {
+ const referenceHeight=await page.locator('.dialogue-panel').evaluate(n=>n.getBoundingClientRect().height);
+ for(let guard=0;guard<80;guard++) {
+  const completed=await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('graduation:v3:')&&JSON.parse(localStorage[k]).phase==='completed'));
+  if(completed) return;
+  const height=await page.locator('.dialogue-panel').evaluate(n=>n.getBoundingClientRect().height);
+  assert.ok(Math.abs(height-referenceHeight)<=1,`post dialogue frame changed: ${referenceHeight} -> ${height}`);
+  if(await page.locator('.choice-button').count()) await page.locator('.choice-button').first().click();
+  else if(await page.locator('.continue-button').count()) {await page.waitForTimeout(190);await page.locator('.continue-button').click();}
+  await page.waitForTimeout(35);
+ }
+ throw Error('Completion not reached');
+}
 async function assertInvitationViewportFill(page) {
  const layout=await page.evaluate(()=>{
   const bounds=document.querySelector('.invitation-page').getBoundingClientRect();
@@ -25,7 +49,7 @@ async function assertInvitationViewportFill(page) {
  assert.match(layout.appBackgroundImage,/linear-gradient/i,'app background should use the same darkened scene instead of a flat strip');
 }
 try {
- for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:568}]) {
+ for(const viewport of [{width:1440,height:900},{width:1366,height:768},{width:390,height:844},{width:320,height:568},{width:844,height:390},{width:390,height:1000}]) {
   const page=await browser.newPage({viewport,reducedMotion:'reduce'}); const errors=[];page.on('pageerror',e=>errors.push(e.message));
   let apiCalls=0;
   await page.route('**/api/dialogue/route',async route=>{apiCalls++;await route.fulfill({json:{responseNodeId:'invitation'}});});
@@ -52,7 +76,8 @@ try {
   await page.getByLabel('Câu trả lời của bạn').fill('hi');
   await page.getByRole('button',{name:'Gửi',exact:true}).click();
   await page.getByText('Tui đọc được tin nhắn của bạn rồi nè!',{exact:false}).waitFor();
-  await page.getByRole('button',{name:'Bỏ qua hội thoại'}).click();
+  await expect(page.getByRole('button',{name:'Bỏ qua hội thoại'})).toHaveCount(0);
+  await reachInvitation(page);
   await page.locator('.invitation-card').waitFor();
   await assertInvitationViewportFill(page);
   await expect(page).toHaveTitle(profile.tabTitle);
@@ -64,7 +89,89 @@ try {
    assert.ok(geometry.centerDelta<=1,`single ceremony should be centered; offset=${geometry.centerDelta}px`);
    assert.ok(Math.abs(geometry.width-geometry.listWidth)<=1,`single ceremony should fill the card content width; card=${geometry.width}px list=${geometry.listWidth}px`);
   }
-  await page.getByRole('button',{name:'Xem lại hội thoại'}).click();
+  await page.locator('.card-actions button').click();
+  await expect(page.locator('.experience-toolbar button')).toHaveCount(3);
+  const toolbarLabels = await page.locator('.experience-toolbar button').evaluateAll(nodes => nodes.map(n=>n.getAttribute('aria-label')));
+  assert.deepEqual(toolbarLabels,['Home','Thiệp mời','Bãi giữ xe']);
+  assert.ok(await page.locator('.toolbar-label').evaluateAll(nodes=>nodes.every(n=>n.getBoundingClientRect().width<=1)),'toolbar captions must be visually hidden');
+  const beforeQuick = await page.locator('#app').getAttribute('data-node-id');
+  const panelBeforeQuick = await page.locator('.dialogue-panel').elementHandle();
+  await page.getByRole('button',{name:'Thiệp mời',exact:true}).click();
+  await expect(page.locator('.invitation-card')).toBeVisible();
+  const mapLink=page.locator('.location-link').filter({hasText:'Hội trường'}).first();
+  await mapLink.click();
+  await expect(page.locator('.map-image-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.map-image-dialog')).not.toBeVisible();
+  await expect(page.locator('.invitation-card')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.invitation-card')).toHaveCount(0);
+  assert.equal(await page.locator('#app').getAttribute('data-node-id'),beforeQuick);
+  assert.equal(await page.evaluate(panel=>document.querySelector('.dialogue-panel')===panel,panelBeforeQuick),true);
+  await expect(page.getByRole('button',{name:'Thiệp mời',exact:true})).toBeFocused();
+  await page.getByRole('button',{name:'Bãi giữ xe',exact:true}).click();
+  await expect(page.locator('.parking-location')).toHaveCount(3);
+  await expect(page.locator('.parking-location').first()).toContainText('2.000 đ');
+  await expect(page.locator('.parking-location').last()).toContainText('Chưa có thông tin');
+  await expect(page.locator('.parking-location a')).toHaveCount(3);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button',{name:'Bãi giữ xe',exact:true})).toBeFocused();
+  assert.equal(await page.locator('#app').getAttribute('data-node-id'),beforeQuick);
+  await page.waitForTimeout(190); await page.locator('.continue-button').click();
+  await expect(page.locator('.choice-button')).toHaveCount(3);
+  await expect(page.locator('input, textarea')).toHaveCount(0);
+  const toolbarGeometry=await page.locator('.experience-toolbar').evaluate(toolbar=>{
+   const a=toolbar.getBoundingClientRect(),b=document.querySelector('.dialogue-panel').getBoundingClientRect();
+   return {top:a.top,right:a.right,bottom:a.bottom,panelTop:b.top,buttons:[...toolbar.children].map(n=>({width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height}))};
+  });
+  assert.ok(toolbarGeometry.right<=viewport.width && toolbarGeometry.bottom<=toolbarGeometry.panelTop,'toolbar must stay above dialogue');
+  assert.ok(toolbarGeometry.buttons.every(b=>b.width>=44&&b.height>=44));
+  assert.ok(toolbarGeometry.buttons.every(b=>Math.abs(b.width-b.height)<1),'toolbar buttons must be square');
+  const iconSizes=await page.locator('.toolbar-icon-viewport').evaluateAll(async viewports=>Promise.all(viewports.map(async viewport=>{
+   const img=viewport.querySelector('img'); await img.decode();
+   const a=viewport.getBoundingClientRect(),b=img.getBoundingClientRect();
+   const canvas=document.createElement('canvas'); canvas.width=36; canvas.height=36;
+   const context=canvas.getContext('2d'); context.drawImage(img,b.x-a.x,b.y-a.y,b.width,b.height);
+   const data=context.getImageData(0,0,36,36).data;
+   let left=36,right=-1,top=36,bottom=-1;
+   for(let y=0;y<36;y++)for(let x=0;x<36;x++)if(data[(y*36+x)*4+3]>=32){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
+   return {extent:Math.max(right-left+1,bottom-top+1),centerX:(left+right)/2,centerY:(top+bottom)/2};
+  })));
+  assert.ok(iconSizes.every(icon=>icon.extent>=35&&Math.abs(icon.centerX-17.5)<=1&&Math.abs(icon.centerY-17.5)<=1),'visible icon artwork should fill the same size and remain centered');
+  if (process.env.SAVE_V3_PREVIEWS === '1' && [1440,390].includes(viewport.width) && viewport.height!==1000) {
+   await mkdir('docs/phase-17-v3-integration-qa/previews',{recursive:true});
+   await page.screenshot({path:`docs/phase-17-v3-integration-qa/previews/${profile.id}-${viewport.width}-post.png`,fullPage:true});
+  }
+  const callsBeforePost=apiCalls;
+  await finishExperience(page);
+  assert.equal(apiCalls,callsBeforePost,'post RSVP must not call JEV');
+  await expect(page.locator('.continue-button')).toHaveCount(0);
+  if(viewport.width===1440) {
+   const flow=await (await page.request.get(new URL('/src/data/conversation.vi.json',baseUrl).toString())).json();
+   for(const choiceId of ['maybe','no']) {
+    await page.getByRole('button',{name:'Home',exact:true}).click();
+    await reachInvitation(page);
+    await page.locator('.card-actions button').click();
+    await page.waitForTimeout(190); await page.locator('.continue-button').click();
+    const question=flow.nodes.find(n=>n.sceneId==='post_invitation_rsvp');
+    const option=question.options.find(o=>o.id===choiceId);
+    await page.getByRole('button',{name:option.label,exact:true}).click();
+    assert.equal(await page.locator('#app').getAttribute('data-node-id'),option.next);
+    await expect(page.locator('.dialogue-text')).toHaveText(flow.nodes.find(n=>n.id===option.next).text);
+    await finishExperience(page);
+    assert.equal(apiCalls,callsBeforePost);
+   }
+  }
+  await page.reload();
+  await expect(page.locator('.experience-toolbar')).toBeVisible();
+  await expect(page.locator('.continue-button')).toHaveCount(0);
+  await page.getByRole('button',{name:'Home',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Bỏ qua hội thoại'})).toHaveCount(0);
+  const replayNode=await page.locator('#app').getAttribute('data-node-id');
+  await page.getByRole('button',{name:'Thiệp mời',exact:true}).click();
+  await expect(page.locator('.invitation-card')).toBeVisible();
+  await page.locator('.card-actions button').click();
+  assert.equal(await page.locator('#app').getAttribute('data-node-id'),replayNode);
   assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('invitation-active')),false,'replaying dialogue should restore the normal root background');
   assert.equal(await page.locator('#app').evaluate(app=>app.classList.contains('invitation-active')),false,'replaying dialogue should restore the normal app background');
   assert.doesNotMatch(await page.locator('#app').evaluate(app=>getComputedStyle(app).backgroundImage),/linear-gradient/i,'replaying dialogue should restore the normal app background');
@@ -122,5 +229,45 @@ try {
  }
  const page=await browser.newPage({reducedMotion:'reduce'});
  await page.route('**/api/dialogue/route',async r=>{await new Promise(resolve=>setTimeout(resolve,300));try{await r.fulfill({json:{responseNodeId:'greet_custom_tease'}});}catch{}});
- await page.goto((process.env.UI_BASE_URL || 'http://127.0.0.1:8000'));await page.getByLabel('Câu trả lời của bạn').fill('test');await page.getByRole('button',{name:'Gửi',exact:true}).click();await page.getByRole('button',{name:'Bỏ qua hội thoại'}).click();await page.waitForTimeout(500);assert.equal(await page.locator('.invitation-card').count(),1);console.log('PASS skip during pending request ignores late result');
+ await page.goto((process.env.UI_BASE_URL || 'http://127.0.0.1:8000')+'/#invitation');
+ await expect(page.locator('.choice-list')).toBeVisible();
+ await expect(page.locator('.invitation-card')).toHaveCount(0);
+ await expect(page.locator('.skip-button')).toHaveCount(0);
+ const flow=await (await page.request.get(new URL('/src/data/conversation.vi.json',page.url()).toString())).json();
+ const profile=await (await page.request.get(new URL('/src/data/profile.json',page.url()).toString())).json();
+ // A separate completed-viewer fixture tests abort during an entitled replay.
+ await page.evaluate(({flow,profile})=>localStorage.setItem(`graduation:v3:${profile.id}:default`,JSON.stringify({version:3,profileId:profile.id,recipientKey:'default',flowRevision:flow.contentRevision,currentNodeId:flow.completionNodeId,phase:'completed',invitationOpened:true,experienceCompleted:true,lastPostChoice:'yes'})),{flow,profile});
+ await page.reload();
+ await page.getByRole('button',{name:'Home',exact:true}).click();
+ await page.getByLabel('Câu trả lời của bạn').fill('test');
+ await page.getByRole('button',{name:'Gửi',exact:true}).click();
+ await page.getByRole('button',{name:'Thiệp mời',exact:true}).click();
+ await page.waitForTimeout(500);
+ await expect(page.locator('.invitation-card')).toHaveCount(1);
+ await page.keyboard.press('Escape');
+ await page.getByRole('button',{name:'Home',exact:true}).click();
+ await page.getByLabel('Câu trả lời của bạn').fill('test overlay');
+ await page.getByRole('button',{name:'Gửi',exact:true}).click();
+ await page.getByRole('button',{name:'Thiệp mời',exact:true}).click();
+ await page.waitForTimeout(500);
+ await page.keyboard.press('Escape');
+ await expect(page.getByLabel('Câu trả lời của bạn')).toBeEnabled();
+ assert.equal(await page.locator('#app').getAttribute('data-node-id'),flow.startNodeId);
+ await page.close();
+ console.log('PASS first visit hash gate, icon-only replay quick view and pending request cancellation');
+ for(const failAnimation of [false,true]) {
+  const animated=await browser.newPage({reducedMotion:'no-preference'});
+  const errors=[]; animated.on('pageerror',e=>errors.push(e.message));
+  await animated.addInitScript(({flow,profile,failAnimation})=>{
+   localStorage.setItem(`graduation:v3:${profile.id}:default`,JSON.stringify({version:3,profileId:profile.id,recipientKey:'default',flowRevision:flow.contentRevision,currentNodeId:flow.invitationNodeId,phase:'invitation_story',invitationOpened:false,experienceCompleted:false,lastPostChoice:null}));
+   if(failAnimation) Element.prototype.animate=()=>{throw Error('animation unavailable');};
+  },{flow,profile,failAnimation});
+  await animated.goto(process.env.UI_BASE_URL || 'http://127.0.0.1:8000');
+  await animated.locator('.card-actions button').evaluate(button=>{button.click();button.click();});
+  await expect(animated.locator('.experience-toolbar button')).toHaveCount(3);
+  assert.equal(await animated.locator('#app').getAttribute('data-node-id'),flow.postInvitationStartNodeId);
+  assert.deepEqual(errors,[]);
+  await animated.close();
+ }
+ console.log('PASS animation success/failure and double click advance once');
 } finally {await browser.close();}

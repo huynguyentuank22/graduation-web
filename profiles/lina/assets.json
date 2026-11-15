@@ -24,5 +24,8 @@
   "PT-L-PLAYFUL": "/public/assets/portraits/portrait_lina_playful.png",
   "PT-L-HAPPY-ALTERNATE": "/public/assets/portraits/portrait_lina_happy_alternate.png",
   "PT-L-SHEEPISH": "/public/assets/portraits/portrait_lina_sheepish.png",
-  "PT-L-THOUGHTFUL": "/public/assets/portraits/portrait_lina_thoughtful.png"
+  "PT-L-THOUGHTFUL": "/public/assets/portraits/portrait_lina_thoughtful.png",
+  "NAV-HOME-SOURCE": "/public/assets/ui/nav_home_icon_source.png",
+  "NAV-PARKING-SOURCE": "/public/assets/ui/nav_parking_icon_source.png",
+  "NAV-INVITATION-SOURCE": "/public/assets/props/envelope_closed_source.png"
 }

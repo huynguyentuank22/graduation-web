@@ -2,6 +2,7 @@ import { routeInput } from './dialogue/routing.js';
 import { normalizeMessage } from './dialogue/input.js';
 import { createDialogueEngine } from './dialogue/engine.js';
 import { inspectDialogue } from './dialogue/validate.js';
+import { createProgress } from './experience/progress.js';
 
 const app = document.querySelector('#app');
 const fetchJson = async path => {
@@ -65,22 +66,27 @@ const formatDate = value => new Intl.DateTimeFormat('vi-VN', {
 }).format(new Date(`${value}T00:00:00Z`));
 
 try {
-  const [flow, event, characters, assets, ui, responseBanks, profile] = await Promise.all([
+  const [flow, event, characters, assets, ui, responseBanks, profile, parking] = await Promise.all([
     fetchJson('./src/data/conversation.vi.json'),
     fetchJson('./src/data/event.json'),
     fetchJson('./src/data/characters.json'),
     fetchJson('./src/data/assets.json'),
     fetchJson('./src/data/ui.vi.json'),
     fetchJson('./src/data/response-bank.vi.json'),
-    fetchJson('./src/data/profile.json')
+    fetchJson('./src/data/profile.json'),
+    fetchJson('./src/data/parking.vi.json')
   ]);
   if (typeof profile.tabTitle === 'string' && profile.tabTitle.trim()) document.title = profile.tabTitle;
   const report = inspectDialogue(flow, characters, responseBanks.banks);
   if (report.errors.length) throw new Error(report.errors.join('; '));
   if (report.warnings.length) console.warn('Cảnh báo hội thoại:', report.warnings);
+  let storage;
+  try { storage = window.localStorage; } catch { /* In-memory progress works without storage. */ }
+  const progress = createProgress(flow, profile.id, storage);
   const engine = createDialogueEngine(flow, {
     banks: responseBanks.banks,
-    initialNodeId: location.hash === '#invitation' ? flow.invitationNodeId : flow.startNodeId
+    initialNodeId: progress.get().currentNodeId,
+    canSkip: progress.canSkip
   });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let typeTimer = null;
@@ -92,6 +98,8 @@ try {
   let pendingRequest = null;
   let activeScene = null;
   let dialoguePanel = null;
+  let overlay = null;
+  let transitioning = false;
 
   function clearTimers() {
     pendingRequest?.abort();
@@ -104,14 +112,14 @@ try {
     completeText = null;
   }
   function navigate(action) {
+    if (transitioning || overlay) return;
     clearTimers();
     action();
     render();
   }
-  function showInvitation() {
-    navigate(() => engine.skip());
-  }
   function replay() {
+    initialDialoguePanel = null;
+    app.style.removeProperty('--dialogue-panel-min-height');
     navigate(() => engine.replay());
   }
   function useHash(invitation) {
@@ -119,9 +127,111 @@ try {
     if ((location.hash === '#invitation') !== invitation) history.replaceState(null, '', target);
   }
 
-  function renderInvitation(node) {
+  function renderToolbar(scene) {
+    scene.querySelector('.topbar')?.remove();
+    const topbar = el('div', '', 'topbar');
+    if (progress.toolbarVisible()) {
+      const toolbar = el('nav', '', 'experience-toolbar');
+      for (const [key, asset, action] of [
+        ['home', 'NAV-HOME-SOURCE', replay],
+        ['invitation', 'NAV-INVITATION-SOURCE', () => openQuickInvitation()],
+        ['parking', 'NAV-PARKING-SOURCE', () => openParking()]
+      ]) {
+        const control = button('', action, 'toolbar-button');
+        control.title = ui[key]; control.setAttribute('aria-label', ui[key]);
+        const viewport = el('span', '', 'toolbar-icon-viewport');
+        appendImage(viewport, assets[asset], '', 'toolbar-icon');
+        const crop = ui.navigationIconCrops?.[key];
+        const icon = viewport.querySelector('img');
+        if (crop && icon) {
+          const [x, y, width, height] = crop.bounds;
+          const size = Math.max(width, height);
+          Object.assign(icon.style, {
+            width: `${crop.canvas[0] / size * 100}%`, height: `${crop.canvas[1] / size * 100}%`,
+            left: `${((size - width) / 2 - x) / size * 100}%`,
+            top: `${((size - height) / 2 - y) / size * 100}%`
+          });
+        }
+        control.append(viewport);
+        const fallback = el('span', ui[key], 'toolbar-label');
+        control.append(fallback);
+        if (icon) icon.addEventListener('error', () => { fallback.classList.remove('toolbar-label'); });
+        else fallback.classList.remove('toolbar-label');
+        toolbar.append(control);
+      }
+      topbar.append(toolbar);
+    }
+    scene.prepend(topbar);
+  }
+  function openParking() {
+    if (overlay || transitioning) return;
+    settlePendingForOverlay(ui.parking);
+    completeText?.();
+    const origin = document.activeElement;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'parking-dialog'; dialog.setAttribute('aria-label', ui.parking);
+    dialog.append(el('h2', ui.parking), el('p', parking.intro));
+    if (!parking.locations.length) dialog.append(el('p', parking.emptyState));
+    for (const location of parking.locations) {
+      const item = el('article', '', 'parking-location');
+      item.append(el('h3', location.name), el('p', location.address));
+      for (const [label, value] of [
+        [parking.labels.vehicleTypes, location.vehicleTypes],
+        [parking.labels.hours, location.hours],
+        [parking.labels.price, Number.isFinite(location.priceVnd) ? `${new Intl.NumberFormat('vi-VN').format(location.priceVnd)} đ` : parking.labels.unknownPrice]
+      ]) {
+        if (!value) continue;
+        const row = el('p');
+        row.append(el('strong', `${label}: `), document.createTextNode(value));
+        item.append(row);
+      }
+      if (location.notes) item.append(el('p', location.notes));
+      if (location.mapsUrl && /^https:\/\//.test(location.mapsUrl)) {
+        const link = el('a', parking.labels.maps, 'text-link'); link.href = location.mapsUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.setAttribute('aria-label', `${parking.labels.maps}: ${location.name}`); item.append(link);
+      }
+      dialog.append(item);
+    }
+    dialog.append(button(ui.close, () => dialog.close(), 'primary-button'));
+    dialog.addEventListener('close', () => { overlay = null; dialog.remove(); origin?.focus(); });
+    overlay = dialog; app.append(dialog); dialog.showModal();
+  }
+  function openQuickInvitation() {
+    if (overlay || transitioning) return;
+    settlePendingForOverlay(ui.invitation);
+    completeText?.();
+    renderInvitation(flow.nodes.find(n => n.id === flow.invitationNodeId), true);
+  }
+  function settlePendingForOverlay(label) {
+    if (!pendingRequest) return;
+    // Inline input temporarily enters an input node while its choice remains visible.
+    // Cancel to that visible choice so closing an overlay never leaves a disabled form.
+    navigate(() => engine.back());
+    [...app.querySelectorAll('.toolbar-button')].find(control => control.title === label)?.focus();
+  }
+  async function continueStory(control, card) {
+    if (transitioning) return;
+    transitioning = true; control.disabled = true;
+    try {
+      if (!reducedMotion.matches && document.visibilityState === 'visible') {
+        const bounds = card.getBoundingClientRect();
+        const x = window.innerWidth - 88 - (bounds.x + bounds.width / 2);
+        const y = 38 - (bounds.y + bounds.height / 2);
+        const animation = card.animate([
+          { transform: card.style.transform, opacity: 1 },
+          { transform: `translate(-50%, -50%) translate(${x}px, ${y}px) scale(.025)`, opacity: 0 }
+        ], { duration: 380, easing: 'ease-in', fill: 'forwards' });
+        await Promise.race([animation.finished.catch(() => {}), new Promise(resolve => setTimeout(resolve, 500))]);
+      }
+    } catch { /* Animation is optional; graph advancement must still finish. */ }
+    finally {
+      transitioning = false;
+      navigate(() => engine.advance());
+      app.querySelector('.choice-button, .continue-button, .toolbar-button')?.focus();
+    }
+  }
+  function renderInvitation(node, quickView = false) {
     if (node.eventId !== event.id) throw new Error(`eventId không khớp: ${node.eventId}`);
-    useHash(true);
+    if (!quickView) useHash(true);
     if (assets['BG-01']) {
       document.documentElement.style.setProperty('--invitation-backdrop-image', `url("${assets['BG-01']}")`);
       document.documentElement.classList.add('invitation-active');
@@ -129,6 +239,12 @@ try {
       app.style.setProperty('background', `linear-gradient(#17151dcc, #17151dcc), url("${assets['BG-01']}") center / cover no-repeat fixed`);
     }
     const page = el('section', '', 'invitation-page');
+    const origin = document.activeElement;
+    if (quickView) {
+      page.setAttribute('role', 'dialog'); page.setAttribute('aria-modal', 'true'); page.setAttribute('aria-label', ui.invitation);
+      overlay = page;
+      if (activeScene) activeScene.inert = true;
+    }
     if (assets['BG-01']) page.style.backgroundImage = `url("${assets['BG-01']}")`;
     const card = el('article', '', 'invitation-card');
     const mapDialog = assets['INV-08-MAP'] ? document.createElement('dialog') : null;
@@ -266,7 +382,26 @@ try {
     }
     card.append(el('p', event.note, 'closing-note'));
     const actions = el('div', '', 'card-actions');
-    actions.append(button(ui.replay, replay, 'primary-button'));
+    const closeQuick = () => {
+      invitationObserver?.disconnect(); invitationObserver = null;
+      overlay = null; page.remove();
+      if (activeScene) activeScene.inert = false;
+      document.documentElement.classList.remove('invitation-active');
+      app.classList.remove('invitation-active'); app.style.removeProperty('background');
+      origin?.focus();
+    };
+    const continueButton = button(quickView ? ui.closeInvitation : ui.continue, () => quickView ? closeQuick() : continueStory(continueButton, card), 'primary-button');
+    actions.append(continueButton);
+    if (quickView) page.addEventListener('keydown', e => {
+      if (mapDialog?.open) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeQuick(); }
+      if (e.key === 'Tab') {
+        const controls = [...page.querySelectorAll('button, a[href]')].filter(n => !n.closest('dialog'));
+        const first = controls[0], last = controls.at(-1);
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
     card.append(actions);
     page.append(card);
     if (mapDialog) page.append(mapDialog);
@@ -280,9 +415,15 @@ try {
     invitationObserver.observe(card);
     fitCard();
     document.fonts.ready.then(() => { if (card.isConnected) fitCard(); });
+    continueButton.focus();
   }
 
   function renderDialogue(node, scene) {
+    if (node.type === 'end' && !node.speakerId) {
+      const previous = [...engine.history()].reverse().map(id => flow.nodes.find(n => n.id === id)).find(n => n?.speakerId && n?.text)
+        ?? flow.nodes.find(n => n.next === node.id && n.speakerId);
+      node = { ...previous, ...node, text: node.text ?? previous?.text };
+    }
     const text = (node.text ?? node.prompt).replace(/\{\{ceremonies\.([\w-]+)\.(date|guestArrivalTime|ceremonyStartTime)\}\}/g, (_, id, field) => {
       const ceremony = event.ceremonies.find(item => item.id === id);
       const value = ceremony?.[field];
@@ -419,6 +560,8 @@ try {
         e.preventDefault(); buttons[(index + (e.key === 'ArrowDown' ? 1 : buttons.length - 1)) % buttons.length].focus();
       });
       content.append(options);
+    } else if (node.type === 'end') {
+      line.textContent = text;
     } else {
       const next = button('', () => {
         if (isTyping && completeText) { completeText(); return; }
@@ -472,6 +615,8 @@ try {
     clearTimers();
     const node = engine.current();
     if (!node) throw new Error('Không tìm thấy node hiện tại');
+    progress.checkpoint(node, engine.selections().post_invitation_rsvp);
+    app.dataset.nodeId = node.id;
     if (node.type === 'invitation') {
       activeScene = null;
       app.replaceChildren();
@@ -486,12 +631,10 @@ try {
     if (!activeScene?.isConnected) {
       activeScene = el('section', '', 'scene');
       if (assets['BG-01']) activeScene.style.backgroundImage = `url("${assets['BG-01']}")`;
-      const topbar = el('div', '', 'topbar');
-      topbar.append(button(ui.skip, showInvitation, 'skip-button'));
-      activeScene.append(topbar);
       app.replaceChildren(activeScene);
     }
     const scene = activeScene;
+    renderToolbar(scene);
     scene.querySelector('.reveal')?.remove();
     if (node.type === 'reveal') {
       scene.querySelector('.dialogue-panel')?.remove();
@@ -508,9 +651,10 @@ try {
   }
 
   window.addEventListener('hashchange', () => {
-    if (location.hash === '#invitation' && engine.current().type !== 'invitation') showInvitation();
+    useHash(engine.current().type === 'invitation');
   });
   window.addEventListener('keydown', event => {
+    if (overlay || transitioning || app.querySelector('dialog[open]')) return;
     if (event.key !== 'Enter' && event.key !== ' ') return;
     if (event.target instanceof HTMLElement && event.target.closest('button, a, input, textarea, select, [contenteditable]')) return;
     const node = engine.current();

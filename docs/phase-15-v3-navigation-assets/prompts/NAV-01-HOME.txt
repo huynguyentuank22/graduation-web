@@ -1,0 +1,9 @@
+Create ONE original pixel-art home icon for a cozy rustic graduation invitation RPG interface.
+
+A compact, instantly readable little house: a simple chestnut wooden pitched roof, warm tan walls, one dark doorway and at most one tiny window. Front-facing, balanced silhouette, no perspective floor. Dark plum-brown outline, restrained upper-left tan highlights and darker lower-right edges. Limited warm muted palette, solid opaque colors inside the house, matte finish. Match a wooden dialogue interface and a warm parchment invitation.
+
+This is a small toolbar symbol, not a detailed building illustration. Use chunky square pixel clusters, a clear roof shape and very few details so it stays recognizable after cleanup to 24x24 pixels. Center the complete house on a square canvas. Let the visible artwork occupy roughly 80 percent of both canvas dimensions, leaving a small even transparent margin. No surrounding button, frame, badge or tile; the clickable button will be drawn separately in HTML/CSS.
+
+Actual transparent alpha outside the icon. No checkerboard drawn into the image, colored backdrop, ground, grass, trees, scenery, people, text, letters, numbers, logo or watermark. No blur, smooth gradients, anti-aliasing, grain noise, glow or soft drop shadow. Do not imitate or copy an existing game's icon.
+
+Output ONE isolated PNG named nav_home_icon_source.png. Use a supported square output size. This is a source draft for later pixel-editor cleanup to 24x24; do not pad a tiny icon into a huge mostly empty canvas.

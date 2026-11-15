@@ -1,0 +1,11 @@
+Create ONE original pixel-art motorcycle parking icon for a cozy rustic graduation invitation RPG interface.
+
+A compact side-view scooter or small motorbike with two clearly separated dark wheels, a short seat and a simple handlebar. Add one very small plain location-pin silhouette behind the rear half of the scooter, visually joined into a single compact icon. The scooter must remain the main readable shape; the pin is only a secondary cue. No parking sign or letter P.
+
+Match the attached approved Home icon's pixel density, outline thickness, palette, lighting, detail level and apparent size. If no reference is attached, use medium chestnut brown, warm tan, dark plum-brown outlines and a restrained muted rose accent. Subtle upper-left highlights and darker lower-right edges. Limited solid colors, matte finish and chunky square pixel clusters. Avoid mechanical detail that disappears at small size.
+
+This is a small toolbar symbol, not a vehicle illustration or a parking map. It must remain recognizable after cleanup to 24x24 pixels. Center the complete combined silhouette on a square canvas. Let its longest visible dimension occupy roughly 80 percent of the canvas, with even margins; keep the scooter's natural proportions. No surrounding button, frame, badge or tile; the clickable button will be drawn separately in HTML/CSS.
+
+Actual transparent alpha outside the icon; colored parts fully opaque. No checkerboard drawn into the image, backdrop, road, ground, building, extra vehicles, rider, people, text, letters, numbers, place names, logos or watermark. No blur, smooth gradients, anti-aliasing, grain noise, glow or soft drop shadow. Do not imitate or copy an existing game's icon.
+
+Output ONE isolated PNG named nav_parking_icon_source.png. Use a supported square output size. This is a source draft for later pixel-editor cleanup to 24x24; do not pad a tiny icon into a huge mostly empty canvas.

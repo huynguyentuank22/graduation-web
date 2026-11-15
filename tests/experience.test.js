@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readProfileData } from '../server/profile.js';
+import { createProgress } from '../src/experience/progress.js';
+import { createDialogueEngine } from '../src/dialogue/engine.js';
+import { inspectDialogue } from '../src/dialogue/validate.js';
+
+const memory = () => { const data=new Map(); return { getItem:k=>data.get(k)??null, setItem:(k,v)=>data.set(k,v) }; };
+for (const profile of ['huy','lina']) {
+  const flow=readProfileData('conversation.vi.json',profile);
+  const characters=readProfileData('characters.json',profile);
+  const {banks}=readProfileData('response-bank.vi.json',profile);
+  test(`${profile}: all post answers converge, complete only at end and persist replay entitlement`,()=>{
+    for(const choice of ['yes','maybe','no']) {
+      const storage=memory(), progress=createProgress(flow,profile,storage);
+      const engine=createDialogueEngine(flow,{banks,initialNodeId:flow.invitationNodeId,canSkip:progress.canSkip});
+      assert.equal(engine.skip(),false);
+      progress.checkpoint(engine.current()); assert.equal(progress.toolbarVisible(),false);
+      engine.advance(); progress.checkpoint(engine.current()); assert.equal(progress.toolbarVisible(),true);
+      while(engine.current().type==='dialogue') engine.advance();
+      assert.deepEqual(engine.current().options.map(o=>o.id),['yes','maybe','no']);
+      engine.choose(choice); progress.checkpoint(engine.current(),choice);
+      assert.equal(engine.current().portraitMood,{yes:'happy',maybe:'thoughtful',no:'empathetic'}[choice]);
+      for(let guard=0;engine.current().type!=='end';guard++) {
+        assert.ok(guard<30); assert.equal(progress.canSkip(),false);
+        engine.advance(); progress.checkpoint(engine.current());
+      }
+      assert.equal(engine.advance(),false); assert.equal(progress.canSkip(),true);
+      const restored=createProgress(flow,profile,storage);
+      assert.equal(restored.get().currentNodeId,flow.completionNodeId);
+      assert.equal(restored.get().lastPostChoice,choice);
+      engine.replay(); progress.checkpoint(engine.current()); assert.equal(progress.canSkip(),true);
+      assert.equal(engine.skip(),true);
+      const other=createProgress(flow,profile==='huy'?'lina':'huy',storage); assert.equal(other.canSkip(),false);
+    }
+  });
+  test(`${profile}: revision, broken storage and input restore fail safely`,()=>{
+    const storage=memory(), p=createProgress(flow,profile,storage);
+    p.checkpoint(flow.nodes.find(n=>n.type==='input'));
+    assert.equal(flow.nodes.find(n=>n.id===createProgress(flow,profile,storage).get().currentNodeId).type,'choice');
+    p.checkpoint(flow.nodes.find(n=>n.id===flow.completionNodeId));
+    assert.equal(createProgress({...flow,contentRevision:'new'},profile,storage).canSkip(),false);
+    const key=`graduation:v3:${profile}:default`;
+    const saved=JSON.parse(storage.getItem(key));
+    for(const patch of [{currentNodeId:'deleted'}, {phase:'pre_dialogue'}, {experienceCompleted:false}, {profileId:'foreign'}, {version:2}]) {
+      storage.setItem(key,JSON.stringify({...saved,...patch}));
+      assert.equal(createProgress(flow,profile,storage).get().currentNodeId,flow.startNodeId);
+    }
+    storage.setItem(key,'broken json'); assert.equal(createProgress(flow,profile,storage).canSkip(),false);
+    const broken={getItem(){throw Error('denied');},setItem(){throw Error('full');}};
+    const fallback=createProgress(flow,profile,broken); assert.doesNotThrow(()=>fallback.checkpoint(flow.nodes[0]));
+  });
+  test(`${profile}: validator accepts inserted post nodes, rejects milestone bypass and malformed RSVP`,()=>{
+    const extended=structuredClone(flow), entry=extended.nodes.find(n=>n.id===flow.postInvitationStartNodeId);
+    extended.nodes.push({...entry,id:'inserted',next:entry.next}); entry.next='inserted';
+    assert.deepEqual(inspectDialogue(extended,characters,banks).errors,[]);
+    const bad=structuredClone(flow); bad.nodes.find(n=>n.id===bad.startNodeId).options[0].next=bad.postInvitationStartNodeId;
+    assert.ok(inspectDialogue(bad,characters,banks).errors.some(e=>e.includes('bypasses')));
+    const malformed=structuredClone(flow); malformed.nodes.find(n=>n.sceneId==='post_invitation_rsvp').options.pop();
+    assert.ok(inspectDialogue(malformed,characters,banks).errors.length);
+    malformed.nodes.find(n=>n.sceneId==='post_invitation_rsvp').options={};
+    assert.ok(inspectDialogue(malformed,characters,banks).errors.length);
+    const parking=readProfileData('parking.vi.json',profile);
+    assert.equal(parking.locations.length,3);
+    assert.deepEqual(parking.locations.map(p=>p.priceVnd),[2000,2000,null]);
+    assert.equal(new Set(parking.locations.map(p=>p.id)).size,3);
+    assert.ok(parking.locations.every(p=>p.mapsUrl.startsWith('https://maps.app.goo.gl/') && p.source==='owner-provided' && p.verifiedAt===null));
+  });
+}

@@ -42,7 +42,7 @@ Các vị trí và hành vi dưới đây được đọc từ nhánh `main` khi
 
 - Người xem cảm giác được **đối thoại với Huy**, không chỉ click Next để đọc kịch bản đã viết sẵn.
 - Cách trả lời có thể thân thiện, trêu đùa hoặc đáng yêu; phản ứng của Huy phải **khác nhau về nội dung và biểu cảm**.
-- Đường chính vẫn ngắn, lịch sự, tự nhiên; người xem có thể **Bỏ qua hội thoại**, mở thiệp và **Xem lại hội thoại**.
+- Điều hướng hiện hành theo SPEC-v3: lần đầu đi qua graph, thiệp có **Tiếp tục**, Home phát lại; **Bỏ qua hội thoại** chỉ mở sau khi hoàn tất V3. Các mô tả replay/terminal V2 còn lại là baseline lịch sử.
 - Dùng UI khung gỗ / parchment, lựa chọn dạng RPG giống ảnh mẫu, **không sao chép sprite/UI thương mại**.
 
 ### 2.2 Quy tắc giọng nhân vật

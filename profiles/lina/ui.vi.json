@@ -15,5 +15,48 @@
   "send": "Gửi",
   "backChoices": "Quay lại lựa chọn",
   "invalidInput": "Bạn nhập từ 1 đến 200 ký tự nha!",
-  "thinking": "Lina đang nghĩ xem trả lời sao..."
+  "thinking": "Lina đang nghĩ xem trả lời sao...",
+  "home": "Home",
+  "invitation": "Thiệp mời",
+  "parking": "Bãi giữ xe",
+  "close": "Đóng",
+  "closeInvitation": "Đóng thiệp",
+  "navigationIconCrops": {
+    "home": {
+      "canvas": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        127,
+        137,
+        1001,
+        979
+      ]
+    },
+    "invitation": {
+      "canvas": [
+        1448,
+        1086
+      ],
+      "bounds": [
+        257,
+        226,
+        898,
+        652
+      ]
+    },
+    "parking": {
+      "canvas": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        189,
+        292,
+        838,
+        739
+      ]
+    }
+  }
 }

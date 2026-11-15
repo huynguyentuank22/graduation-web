@@ -1,4 +1,4 @@
-const nodeTypes = new Set(['dialogue', 'choice', 'reveal', 'invitation', 'input']);
+const nodeTypes = new Set(['dialogue', 'choice', 'reveal', 'invitation', 'input', 'end']);
 
 export function inspectDialogue(flow, characters = {}, banks = {}) {
   const errors = [];
@@ -19,6 +19,12 @@ export function inspectDialogue(flow, characters = {}, banks = {}) {
     if (!byId.has(flow[key])) errors.push(`${key} không tồn tại: ${flow[key]}`);
   }
   if (byId.get(flow.invitationNodeId)?.type !== 'invitation') errors.push('invitationNodeId phải trỏ tới node invitation');
+  if (flow.schemaVersion === '3.0') {
+    for (const key of ['postInvitationStartNodeId', 'completionNodeId']) if (!byId.has(flow[key])) errors.push(`${key}: missing milestone`);
+    if (!flow.contentRevision) errors.push('Missing contentRevision');
+    if (byId.get(flow.completionNodeId)?.type !== 'end') errors.push('completionNodeId must be end');
+    if (byId.get(flow.invitationNodeId)?.next !== flow.postInvitationStartNodeId) errors.push('invitation must lead to post invitation start');
+  }
 
   for (const node of flow.nodes) {
     if (!node?.id) continue;
@@ -27,10 +33,15 @@ export function inspectDialogue(flow, characters = {}, banks = {}) {
       if (!characters[node.speakerId]) errors.push(`${node.id}: speakerId không tồn tại: ${node.speakerId}`);
       if (typeof node.text !== 'string' || !node.text.trim()) errors.push(`${node.id}: text rỗng`);
     }
-    if (node.type === 'dialogue' || node.type === 'reveal') {
+    if (node.type === 'dialogue' || node.type === 'reveal' || (node.type === 'invitation' && flow.completionNodeId)) {
       if (!byId.has(node.next)) errors.push(`${node.id}: next không tồn tại: ${node.next}`);
     }
     if (node.type === 'choice') {
+      if (node.sceneId === 'post_invitation_rsvp') {
+        const options = Array.isArray(node.options) ? node.options : [];
+        const ids = options.map(o => o?.id).sort();
+        if (ids.join(',') !== 'maybe,no,yes' || options.some(o => byId.get(o?.next)?.type !== 'dialogue')) errors.push(`${node.id}: RSVP must have yes/maybe/no dialogue replies`);
+      }
       if (!Array.isArray(node.options) || node.options.length === 0) errors.push(`${node.id}: options phải là mảng không rỗng`);
       else {
         const optionIds = new Set();
@@ -59,6 +70,12 @@ export function inspectDialogue(flow, characters = {}, banks = {}) {
       }
     }
     if (node.type === 'invitation'  && !node.eventId) errors.push(`${node.id}: thiếu eventId`);
+    if (node.type === 'end' && (node.next || node.options)) errors.push(`${node.id}: end must be terminal`);
+    for (const text of [node.text, node.prompt, ...(Array.isArray(node.options) ? node.options : []).map(o => o?.label)]) {
+      if (typeof text !== 'string') continue;
+      for (const token of text.matchAll(/\{\{([^}]+)\}\}/g)) if (!/^ceremonies\.[\w-]+\.(date|guestArrivalTime|ceremonyStartTime)$/.test(token[1])) errors.push(`${node.id}: unsupported token ${token[1]}`);
+    }
+    if (node.speakerId && characters[node.speakerId] && !characters[node.speakerId].portraits?.[node.portraitMood]) warnings.push(`${node.id}: mood falls back to neutral`);
   }
 
   const visited = new Set();
@@ -68,7 +85,7 @@ export function inspectDialogue(flow, characters = {}, banks = {}) {
     visited.add(id);
     active.add(id);
     const node = byId.get(id);
-    const targets = node.type === 'input' ? [...(banks[node.responseBankId]?.allowedResponseNodeIds ?? []), node.fallbackNext] : node.type === 'choice' ? (node.options ?? []).map(option => option?.next) : node.next ? [node.next] : [];
+    const targets = node.type === 'input' ? [...(banks[node.responseBankId]?.allowedResponseNodeIds ?? []), node.fallbackNext] : node.type === 'choice' ? (Array.isArray(node.options) ? node.options : []).map(option => option?.next) : node.next ? [node.next] : [];
     for (const target of targets) {
       if (active.has(target)) warnings.push(`Chu kỳ có thể ngoài ý muốn: ${id} → ${target}`);
       else visit(target);
@@ -77,16 +94,28 @@ export function inspectDialogue(flow, characters = {}, banks = {}) {
   }
   visit(flow.startNodeId);
   for (const id of byId.keys()) if (!visited.has(id)) warnings.push(`Node không thể đến từ startNodeId: ${id}`);
-  const reaches = new Set([flow.invitationNodeId]);
+  const reaches = new Set([flow.completionNodeId ?? flow.invitationNodeId]);
   let changed = true;
   while (changed) {
     changed = false;
     for (const node of flow.nodes) {
-      const targets = node.type === 'choice' ? (node.options ?? []).map(o => o.next) : node.type === 'input' ? [...(banks[node.responseBankId]?.allowedResponseNodeIds ?? []), node.fallbackNext] : node.next ? [node.next] : [];
+      const targets = node.type === 'choice' ? (Array.isArray(node.options) ? node.options : []).map(o => o?.next) : node.type === 'input' ? [...(banks[node.responseBankId]?.allowedResponseNodeIds ?? []), node.fallbackNext] : node.next ? [node.next] : [];
       if (targets.length && targets.every(id => reaches.has(id)) && !reaches.has(node.id)) { reaches.add(node.id); changed = true; }
     }
   }
-  for (const id of visited) if (!reaches.has(id)) errors.push(`${id}: no guaranteed path to invitation`);
+  for (const id of visited) if (!reaches.has(id)) errors.push(`${id}: no guaranteed path to ${flow.completionNodeId ? 'completion' : 'invitation'}`);
+  if (flow.completionNodeId) {
+    const pre = new Set();
+    const walk = id => {
+      if (id === flow.invitationNodeId || pre.has(id) || !byId.has(id)) return;
+      pre.add(id);
+      const n = byId.get(id);
+      const targets = n.type === 'choice' ? (Array.isArray(n.options) ? n.options : []).map(o => o?.next) : n.type === 'input' ? [...(banks[n.responseBankId]?.allowedResponseNodeIds ?? []), n.fallbackNext] : n.next ? [n.next] : [];
+      if (!targets.length || id === flow.postInvitationStartNodeId || id === flow.completionNodeId) errors.push(`${id}: pre dialogue bypasses invitation`);
+      for (const target of targets) walk(target);
+    };
+    walk(flow.startNodeId);
+  }
   return { errors, warnings };
 }
 

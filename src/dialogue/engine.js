@@ -1,4 +1,4 @@
-export function createDialogueEngine(flow, { banks = {}, initialNodeId = flow.startNodeId } = {}) {
+export function createDialogueEngine(flow, { banks = {}, initialNodeId = flow.startNodeId, canSkip = () => !flow.completionNodeId } = {}) {
   const nodes = new Map(flow.nodes.map(n => [n.id, n]));
   if (!nodes.has(initialNodeId)) throw new Error('Unknown initial node');
   let currentId = initialNodeId;
@@ -9,11 +9,11 @@ export function createDialogueEngine(flow, { banks = {}, initialNodeId = flow.st
   return {
     current: () => nodes.get(currentId), history: () => [...history], selectedChoice: () => selected,
     selections: () => ({ ...selections }),
-    advance() { const n = nodes.get(currentId); if (!['dialogue', 'reveal'].includes(n.type)) return false; go(n.next); return true; },
+    advance() { const n = nodes.get(currentId); if (!['dialogue', 'reveal', 'invitation'].includes(n.type) || !n.next) return false; go(n.next); return true; },
     choose(id) { const n = nodes.get(currentId); if (n.type !== 'choice') return false; const o = n.options.find(o => o.id === id); if (!o) return false; selected = id; selections[n.sceneId ?? n.id] = id; go(o.next); return true; },
     back() { const n = nodes.get(currentId); if (n.type !== 'input') return false; go(n.back); return true; },
     resolveCustomResponse(id) { const n = nodes.get(currentId); if (n.type !== 'input') return false; const b = banks[n.responseBankId]; go(b?.allowedResponseNodeIds.includes(id) ? id : n.fallbackNext); return true; },
-    skip() { go(flow.invitationNodeId); },
+    skip() { if (!canSkip()) return false; go(flow.invitationNodeId); return true; },
     replay() { currentId = flow.startNodeId; selected = null; for (const k of Object.keys(selections)) delete selections[k]; history.length = 0; history.push(currentId); }
   };
 }

@@ -46,6 +46,19 @@ button:disabled { cursor: default; opacity: .8; }
 .scene::before { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 42%, #23342c45 100%); pointer-events: none; }
 .scene > * { position: relative; z-index: 1; }
 .topbar { width: min(100%, 960px); display: flex; justify-content: flex-end; }
+.experience-toolbar { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); display: flex; gap: 8px; z-index: 5; }
+.toolbar-button { width: 44px; height: 44px; min-width: 44px; min-height: 44px; flex: 0 0 44px; display: grid; place-items: center; padding: 2px; background: #f6e8c9; color: #3b3040; border: 2px solid #785043; box-shadow: 2px 2px #3b3040; }
+.toolbar-icon-viewport { position: relative; display: block; width: 36px; height: 36px; overflow: hidden; }
+.toolbar-icon { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.toolbar-label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.invitation-page { z-index: 10; }
+.parking-dialog { max-width: min(600px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: auto; color: #3b3040; background: #fff5db; border: 6px solid #785043; padding: 24px; }
+.parking-dialog::backdrop { background: #17151dcc; }
+.parking-location { border-top: 2px solid #b98159; margin-top: 20px; padding-top: 12px; }
+.parking-location h3 { margin: 0 0 8px; font-size: 1.1rem; }
+.parking-location p { margin: 6px 0; overflow-wrap: anywhere; }
+.parking-location a { display: inline-block; min-height: 44px; padding-block: 10px; }
+.scene:has(.experience-toolbar) { padding-top: max(94px, calc(env(safe-area-inset-top) + 82px)); }
 .skip-button, .primary-button {
   min-height: 44px; border: 3px solid #3b3040; border-radius: 5px;
   background: #e7b36a; color: #30252f; box-shadow: 3px 3px 0 #3b3040; font-weight: 700;

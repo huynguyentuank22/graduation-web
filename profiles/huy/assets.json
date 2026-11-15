@@ -25,5 +25,8 @@
   "PT-H-THOUGHTFUL": "/public/assets/portraits/portrait_huy_thoughtful.png",
   "DLG-01-SOURCE": "/public/assets/ui/dialogue_character_panel_source.png",
   "DLG-02-SOURCE": "/public/assets/ui/dialogue_portrait_frame_source.png",
-  "DLG-03-SOURCE": "/public/assets/ui/dialogue_nameplate_source.png"
+  "DLG-03-SOURCE": "/public/assets/ui/dialogue_nameplate_source.png",
+  "NAV-HOME-SOURCE": "/public/assets/ui/nav_home_icon_source.png",
+  "NAV-PARKING-SOURCE": "/public/assets/ui/nav_parking_icon_source.png",
+  "NAV-INVITATION-SOURCE": "/public/assets/props/envelope_closed_source.png"
 }

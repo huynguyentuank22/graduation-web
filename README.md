@@ -82,6 +82,8 @@ Hai project Vercel dùng chung repository nhưng có `INVITATION_PROFILE` và se
 
 ## Tài liệu và asset
 
+- [SPEC V3](docs/SPEC-v3.md), [phase 12–17](docs/V3-IMPLEMENTATION.md) và [kết quả kiểm tra](docs/phase-17-v3-integration-qa/RESULTS.md): hành trình sau thiệp, lưu tiến trình và toolbar chỉ có icon Home/Thiệp/Bãi xe. Không có nút Bỏ qua; icon Thiệp mở xem nhanh khi replay. Parking có ba điểm do chủ thiệp cung cấp; personalization chưa bật. Các thay đổi V3 đang ở local.
+
 - [SPEC](docs/SPEC.md), [SPEC V2](docs/SPEC-v2.md): yêu cầu sản phẩm và hội thoại.
 - [V2 Implementation](docs/V2-IMPLEMENTATION.md): bằng chứng kiểm tra và phần còn mở.
 - [Nguồn sự kiện](docs/EVENT-SOURCES.md): thông tin và nguồn lịch lễ.

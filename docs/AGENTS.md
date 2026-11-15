@@ -2,6 +2,8 @@
 
 `SPEC.md` là nguồn sự thật về sản phẩm. Mỗi thư mục `phase-*` có:
 
+Với phạm vi V3, đọc thêm [SPEC-v3.md](SPEC-v3.md) và [V3-IMPLEMENTATION.md](V3-IMPLEMENTATION.md). SPEC-v3 ưu tiên hơn V1/V2 tại skip, invitation terminal, nút cuối thiệp, điều hướng và vòng đời người xem; các yêu cầu không mâu thuẫn vẫn kế thừa. Ngày 15/11/2026, người dùng giao triển khai các phase V3 và cho phép xóa hai file ảnh tên cũ sau khi đưa vào thư mục chuẩn. Phase 16 cá nhân hóa là tùy chọn; hiện dùng copy profile hoàn chỉnh và recipientKey default. Push/deploy cần yêu cầu riêng. Không coi checklist ngoài phạm vi V3 là lệnh triển khai.
+
 - `TASKS.md`: việc cần làm và điều kiện hoàn thành, không mặc định đã được duyệt.
 - `PLANS.md`: thứ tự thực hiện và phụ thuộc.
 - `RULES.md`: ràng buộc riêng của phase, bổ sung cho SPEC.

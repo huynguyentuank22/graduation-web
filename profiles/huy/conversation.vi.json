@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "2.0",
+  "schemaVersion": "3.0",
   "flowId": "graduation-invitation-2026",
   "startNodeId": "greeting",
   "invitationNodeId": "invitation",
@@ -386,7 +386,131 @@
     {
       "id": "invitation",
       "type": "invitation",
-      "eventId": "graduation-2026"
+      "eventId": "graduation-2026",
+      "next": "post_intro_1"
+    },
+    {
+      "id": "post_intro_1",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "neutral",
+      "text": "Vậy là bạn đã ngó qua chiếc thiệp nhỏ của tui rồi đó!",
+      "next": "post_rsvp_question"
+    },
+    {
+      "id": "post_rsvp_question",
+      "type": "choice",
+      "sceneId": "post_invitation_rsvp",
+      "speakerId": "huy",
+      "portraitMood": "happy",
+      "text": "Bạn ghé chụp ảnh với tui được không nè?",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Có nha, tui sẽ đến!",
+          "next": "post_rsvp_yes"
+        },
+        {
+          "id": "maybe",
+          "label": "Tui còn phân vân.",
+          "next": "post_rsvp_maybe"
+        },
+        {
+          "id": "no",
+          "label": "Tui không đến được rồi.",
+          "next": "post_rsvp_no"
+        }
+      ]
+    },
+    {
+      "id": "post_rsvp_yes",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "happy",
+      "text": "Quá tuyệt vời luôn! Tui sẽ mong chờ được gặp bạn hôm đó lắm luôn! Nhớ lưu lại lịch hẹn của tụi mình nha!",
+      "next": "post_toolbar_intro"
+    },
+    {
+      "id": "post_rsvp_maybe",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "thoughtful",
+      "text": "Không sao đâu nha! Bạn cứ xem lịch thật kỹ nhen. Khi nào chốt được thì báo tui một tiếng, tui rất vui nếu bạn đến được!",
+      "next": "post_toolbar_intro"
+    },
+    {
+      "id": "post_rsvp_no",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "empathetic",
+      "text": "Hơi tiếc một xíu nhưng tui hiểu mà! Cảm ơn bạn đã dành thời gian xem thiệp của tui nha.",
+      "next": "post_rsvp_no_continued"
+    },
+    {
+      "id": "post_toolbar_intro",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "neutral",
+      "text": "À mà nè, tui đã để sẵn ba nút nhỏ ở góc trên bên phải rồi đó, để bạn tiện xem lại thông tin khi cần nha!",
+      "next": "post_toolbar_home"
+    },
+    {
+      "id": "post_toolbar_home",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "neutral",
+      "text": "Nút Home giúp bạn bắt đầu lại cuộc trò chuyện. Nếu muốn trả lời lại chuyện tham dự, bạn cứ vào đây nha!",
+      "next": "post_toolbar_invitation"
+    },
+    {
+      "id": "post_toolbar_invitation",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "happy",
+      "text": "Nút Thiệp mời để mở lại chiếc thiệp bất cứ lúc nào, không cần chơi lại từ đầu. Trong đó còn có link Google Maps và sơ đồ trường nữa nè!",
+      "next": "post_toolbar_parking"
+    },
+    {
+      "id": "post_toolbar_parking",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "thoughtful",
+      "text": "Nút Bãi giữ xe sẽ có danh sách chỗ gửi xe tham khảo. Nếu trường có nhận giữ xe hôm đó thì bạn có thể ưu tiên theo hướng dẫn của trường nha.",
+      "next": "post_toolbar_parking_continued"
+    },
+    {
+      "id": "post_thanks",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "happy",
+      "text": "Vậy nhen! Cảm ơn bạn đã dành thời gian nghe tui kể chuyện vui hôm nay. Mong là tui cũng sớm được nghe tin vui từ bạn nữa chứ, hihi!",
+      "next": "experience_complete"
+    },
+    {
+      "id": "experience_complete",
+      "type": "end",
+      "speakerId": "huy",
+      "portraitMood": "happy",
+      "text": "Vậy nhen! Cảm ơn bạn đã dành thời gian nghe tui kể chuyện vui hôm nay. Mong là tui cũng sớm được nghe tin vui từ bạn nữa chứ, hihi!"
+    },
+    {
+      "id": "post_rsvp_no_continued",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "empathetic",
+      "text": "Biết đâu mình có dịp gặp nhau và chụp bù một chiếc ảnh thật xinh! Nếu đổi ý thì báo tui nhen.",
+      "next": "post_toolbar_intro"
+    },
+    {
+      "id": "post_toolbar_parking_continued",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "thoughtful",
+      "text": "Đi chung nhóm để giảm số xe cũng tiện hơn!",
+      "next": "post_thanks"
     }
-  ]
+  ],
+  "contentRevision": "2026-11-v3-1",
+  "postInvitationStartNodeId": "post_intro_1",
+  "completionNodeId": "experience_complete"
 }

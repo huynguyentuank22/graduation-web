@@ -12,7 +12,11 @@ const characters = json('../profiles/huy/characters.json');
 const { banks } = json('../profiles/huy/response-bank.vi.json');
 const engine = () => createDialogueEngine(flow, { banks });
 const advanceToChoice = e => { let guard = 0; while (['dialogue','reveal'].includes(e.current().type)) { assert.ok(++guard < 100); e.advance(); } };
-test('graph and banks validate', () => assert.deepEqual(inspectDialogue(flow,characters,banks), { errors: [], warnings: [] }));
+test('graph and banks validate with explicit mood fallbacks', () => {
+  const report = inspectDialogue(flow,characters,banks);
+  assert.deepEqual(report.errors, []);
+  assert.ok(report.warnings.every(w => w.includes('mood falls back to neutral')));
+});
 test('all 8 fixed combinations converge and keep separate selections', () => {
   let count=0;
   for (const a of ['friendly','coffee']) for (const b of ['congrats','deadline']) for (const c of ['yes','maybe']) {
@@ -31,9 +35,10 @@ test('each input accepts only its bank and falls back for foreign IDs', () => {
     assert.equal(e.current().next,bank.responseNextOverrides?.[e.current().id] ?? bank.bridgeNodeId);
   }
 });
-test('custom back, skip, replay and direct hash entry', () => {
+test('custom back and replay work; skip needs controller entitlement', () => {
   const e=engine(); e.choose('custom'); assert.equal(e.current().type,'input'); e.back(); assert.equal(e.current().id,'greeting');
-  e.choose('custom'); e.skip(); assert.equal(e.current().id,'invitation'); e.replay(); assert.deepEqual(e.history(),['greeting']); assert.deepEqual(e.selections(),{});
+  e.choose('custom'); assert.equal(e.skip(),false); assert.equal(e.current().type,'input'); e.replay(); assert.deepEqual(e.history(),['greeting']); assert.deepEqual(e.selections(),{});
+  const allowed=createDialogueEngine(flow,{banks,canSkip:()=>true}); assert.equal(allowed.skip(),true); assert.equal(allowed.current().id,flow.invitationNodeId);
   assert.equal(createDialogueEngine(flow,{banks,initialNodeId:'invitation'}).current().type,'invitation');
 });
 test('twenty inserted nodes need no UI or engine changes', () => {

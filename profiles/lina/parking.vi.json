@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0",
+  "intro": "Thông tin bãi giữ xe do chủ thiệp cung cấp. Giờ và giá là tham khảo, có thể thay đổi; hãy kiểm tra trực tiếp khi đến.",
+  "emptyState": "Danh sách bãi giữ xe đang được cập nhật.",
+  "labels": {
+    "vehicleTypes": "Loại xe",
+    "hours": "Giờ tham khảo",
+    "price": "Giá tham khảo",
+    "unknownPrice": "Chưa có thông tin",
+    "maps": "Mở Google Maps"
+  },
+  "locations": [
+    {
+      "id": "hcmut-gate-1",
+      "name": "Bãi giữ xe trong HCMUT — Cổng 1",
+      "address": "268 Lý Thường Kiệt, Diên Hồng, TP.HCM, Việt Nam",
+      "mapsUrl": "https://maps.app.goo.gl/jwv2E38qZYcXESRT9",
+      "vehicleTypes": "Xe máy",
+      "hours": "06:00–21:00",
+      "priceVnd": 2000,
+      "notes": "Hay hết chỗ",
+      "source": "owner-provided",
+      "verifiedAt": null
+    },
+    {
+      "id": "hcmut-gate-3",
+      "name": "Bãi giữ xe trong HCMUT — Cổng 3",
+      "address": "142 Tô Hiến Thành, Diên Hồng, Hồ Chí Minh 72506, Việt Nam",
+      "mapsUrl": "https://maps.app.goo.gl/ys6x56o5CU1cC2R66",
+      "vehicleTypes": "Xe máy",
+      "hours": "06:00–21:00",
+      "priceVnd": 2000,
+      "notes": "Chật chỗ",
+      "source": "owner-provided",
+      "verifiedAt": null
+    },
+    {
+      "id": "to-hien-thanh-332",
+      "name": "Bãi giữ xe ô tô / xe máy 332 Tô Hiến Thành",
+      "address": "332 Tô Hiến Thành, Diên Hồng, TP.HCM, Việt Nam",
+      "mapsUrl": "https://maps.app.goo.gl/SZK2d27mf9TFgiHD7",
+      "vehicleTypes": "Ô tô, xe máy",
+      "hours": "24/24",
+      "priceVnd": null,
+      "notes": "Tư nhân, rộng rãi",
+      "source": "owner-provided",
+      "verifiedAt": null
+    }
+  ]
+}

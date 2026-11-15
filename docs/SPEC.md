@@ -2,6 +2,8 @@
 
 # SPEC.md — Pixel Graduation Invitation
 
+> **Hành vi V3 hiện hành (15/11/2026):** Hội thoại trước thiệp được giữ; thiệp có **Tiếp tục** để vào hội thoại sau thiệp. Không có nút Bỏ qua. Toolbar chỉ có icon Home / Thiệp mời / Bãi giữ xe, hiện sau story Continue và giữ khi Home phát lại; xem nhanh thiệp và parking giữ nguyên node. Lựa chọn tham dự gần nhất chỉ lưu local. Các storyboard V1 bên dưới là baseline lịch sử; hành vi điều hướng hiện hành theo [SPEC-v3.md](SPEC-v3.md).
+
 > **Cập nhật 12/11/2026 — ưu tiên hơn phần mô tả một ngày bên dưới:** Huy cho biết sẽ dự **hai lễ**. [Thông báo chính thức của Trường Đại học Bách khoa](https://hcmut.edu.vn/tintuc/thong-bao-to-chuc-le-tot-nghiep-thang-11-nam-2026) ghi lễ cấp Trường ngày **27/11/2026**, đón khách từ **07:00**, chương trình từ **07:30**, kết thúc dự kiến **09:35**; lễ của **Khoa Khoa học và Kỹ thuật Máy tính** ngày **28/11/2026, 14:30–17:30**. Cả hai ghi **Hội trường A5**. Lịch được trường ghi là **dự kiến**. Thiệp v1 phải hỗ trợ danh sách nhiều buổi lễ trong `event.json`, không coi ngày 27 là ngày duy nhất. Thông tin liên hệ do chủ thiệp cung cấp và nằm trong `profiles/huy/event.json`. Ảnh AI hiện tại được duyệt làm placeholder prototype, bản native/9-slice production bàn giao họa sĩ sau.
 > **Xác nhận của Huy:** Thiệp hiển thị cả hai lễ; khách có thể đến buổi nào thuận tiện, Huy đều có mặt để đón tiếp. Đây không phải hai lựa chọn RSVP và không lưu xác nhận tham dự.
 > **Địa chỉ có nguồn:** [Tài liệu chính thức của trường](https://fme.hcmut.edu.vn/wp-content/uploads/2025/11/2025.11.14_323_TB-DHBK-CTSV_To-chuc-tuan-SHCD-dinh-ky-dot-2-nam-hoc-2025-2026.signed.pdf) ghi Hội trường A5 thuộc Cơ sở 1; trang trường hiện ghi Cơ sở 1 ở **268 Lý Thường Kiệt, Phường Diên Hồng, TP. Hồ Chí Minh**. Liên kết Google Maps gắn trực tiếp vào phần địa chỉ và dẫn tới **Cơ sở 1**, không khẳng định ghim nằm chính xác tại cửa Hội trường A5. Cần kiểm tra lại trước khi phát hành nếu nhà trường đổi địa điểm.
@@ -28,7 +30,7 @@ Build a responsive, lightweight graduation invitation website with a cozy, origi
 1. **No hardcoded limit** on number of dialogue nodes, branches, portraits, or screens.
 2. Display logic is **separate** from conversation content, event details, and asset paths.
 3. Both choice branches rejoin the main invitation flow in the initial version.
-4. **Invitation remains accessible** even when the user skips the dialogue.
+4. **Invitation remains accessible** through the graph and toolbar quick view after story Continue; no Skip button.
 5. Do not put dialogue text, dates, addresses, or buttons into PNG assets.
 6. Do not assume the user's choice equals a confirmed RSVP. It is a conversational answer unless a later explicit RSVP feature is implemented.
 7. Do not invent the exact ceremony time, room, or address. Use marked placeholders until approved.
@@ -90,7 +92,8 @@ Supported node types in v1:
 | `dialogue` | One spoken message | `speakerId`, `text`, `portraitMood`, `next` | Continue to `next` |
 | `choice` | A question with selectable answers | `speakerId`, `text`, `options[]` | Selected option's `next` |
 | `reveal` | Visual envelope transition | `effect`, `next` | Continue to `next` after click / effect |
-| `invitation` | Invitation view | `eventId` | Terminal for this path |
+| `invitation` | Invitation view | `eventId`, `next` | Continue to post-invitation dialogue (V3) |
+| `end` | Experience completion | Optional closing copy | Terminal; persists completion (V3) |
 
 Not required yet, but design to support later without rewrite: `scene`, `pause`, `condition`, `set_variable`, `external_link`, locale-specific content. Add these only when requested; **do not overengineer v1**.
 
@@ -554,8 +557,8 @@ Icon mũ tốt nghiệp INV-02 hiển thị ở kích thước 50×50 CSS px tr�
 - [ ] Intro conversation shows two different speakers and their respective portraits.
 - [ ] Typewriter first click finishes a line; next click advances.
 - [ ] Both RSVP-style **conversation answers** reach the correct different reply and merge into the same envelope reveal.
-- [ ] “Bỏ qua” always opens the invitation directly.
-- [ ] “Mở thiệp mời” reliably reveals invitation; “Xem lại” restarts conversation.
+- [ ] No “Bỏ qua” button; toolbar invitation opens quickView during replay and closes to the same node. First visit cannot bypass using URL/hash.
+- [ ] “Mở thiệp mời” reveals invitation; Continue advances to post dialogue; Home restarts conversation.
 - [ ] No accidental RSVP persistence or misleading “Đã xác nhận tham dự” message.
 - [ ] Desktop and smartphone portrait layouts work, invitation can scroll, no text clipped.
 - [ ] All controls usable by mouse, touch, and keyboard; reduced-motion preference respected.
