@@ -8,28 +8,31 @@
       "id": "school",
       "title": "Lễ cấp Trường",
       "date": "2026-11-27",
-      "guestArrivalTime": "07:00",
-      "ceremonyStartTime": "07:30",
-      "endTime": "09:35",
+      "guestArrivalTime": "null",
+      "ceremonyStartTime": "09:35",
+      "endTime": "18:00",
       "venueName": "Hội trường A5",
-      "address": "Cơ sở 1, 268 Lý Thường Kiệt, Phường Diên Hồng, TP. Hồ Chí Minh",
+      "address": "ĐH Bách khoa - cơ sở 1, 268 Lý Thường Kiệt, Phường Diên Hồng, TP. Hồ Chí Minh",
       "googleMapsUrl": "https://www.google.com/maps/place/Ho+Chi+Minh+City+University+of+Technology/@10.7771353,106.6600527,16.23z/data=!4m12!1m6!3m5!1s0x31752ec3c161a3fb:0xef77cd47a1cc691e!2sHo+Chi+Minh+City+University+of+Technology!8m2!3d10.7733743!4d106.6606193!3m4!1s0x31752ec3c161a3fb:0xef77cd47a1cc691e!8m2!3d10.7733743!4d106.6606193",
       "status": "tentative"
     },
     {
       "id": "faculty",
-      "title": "Lễ cấp Khoa Khoa học và Kỹ thuật Máy tính",
+      "title": "Lễ cấp Khoa KH & KTMT",
       "date": "2026-11-28",
       "guestArrivalTime": null,
-      "ceremonyStartTime": "14:30",
-      "endTime": "17:30",
+      "ceremonyStartTime": "9:30",
+      "endTime": "13:30",
       "venueName": "Hội trường A5",
-      "address": "Cơ sở 1, 268 Lý Thường Kiệt, Phường Diên Hồng, TP. Hồ Chí Minh",
+      "address": "ĐH Bách khoa - cơ sở 1, 268 Lý Thường Kiệt, Phường Diên Hồng, TP. Hồ Chí Minh",
       "googleMapsUrl": "https://www.google.com/maps/place/Ho+Chi+Minh+City+University+of+Technology/@10.7771353,106.6600527,16.23z/data=!4m12!1m6!3m5!1s0x31752ec3c161a3fb:0xef77cd47a1cc691e!2sHo+Chi+Minh+City+University+of+Technology!8m2!3d10.7733743!4d106.6606193!3m4!1s0x31752ec3c161a3fb:0xef77cd47a1cc691e!8m2!3d10.7733743!4d106.6606193",
       "status": "tentative"
     }
   ],
-  "contactName": null,
+  "contacts": [
+    { "name": "Huy", "phone": "0343133860" },
+    { "name": "Minh (Trợ lý)", "phone": "0768328124" }
+  ],
   "contactUrl": null,
   "sourceUrl": "https://hcmut.edu.vn/tintuc/thong-bao-to-chuc-le-tot-nghiep-thang-11-nam-2026",
   "note": "Rất mong được gặp bạn trong dịp đặc biệt này!"

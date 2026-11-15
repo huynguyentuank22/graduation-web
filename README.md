@@ -18,7 +18,15 @@ $env:INVITATION_PROFILE = 'lina'
 npm start
 ```
 
-Khởi động lại server khi đổi profile hoặc sửa module server. `npm start` đọc cấu hình local từ `.env`. Xem [config.env.example](config.env.example). Không mở `index.html` qua `file://` vì ứng dụng tải dữ liệu bằng `fetch`.
+Nếu port `8000` đang được dùng, chọn port khác bằng biến `PORT`, ví dụ:
+
+```powershell
+$env:INVITATION_PROFILE = 'lina'
+$env:PORT = '8001'
+npm start
+```
+
+Mở `http://127.0.0.1:8001`. Khởi động lại server khi đổi profile hoặc sửa module server. `npm start` đọc cấu hình local từ `.env`. Xem [config.env.example](config.env.example). Không mở `index.html` qua `file://` vì ứng dụng tải dữ liệu bằng `fetch`.
 
 ## Cấu trúc repo
 

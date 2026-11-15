@@ -2,9 +2,9 @@
 
 # SPEC.md — Pixel Graduation Invitation
 
-> **Cập nhật 12/11/2026 — ưu tiên hơn phần mô tả một ngày bên dưới:** Huy cho biết sẽ dự **hai lễ**. [Thông báo chính thức của Trường Đại học Bách khoa](https://hcmut.edu.vn/tintuc/thong-bao-to-chuc-le-tot-nghiep-thang-11-nam-2026) ghi lễ cấp Trường ngày **27/11/2026**, đón khách từ **07:00**, chương trình từ **07:30**, kết thúc dự kiến **09:35**; lễ của **Khoa Khoa học và Kỹ thuật Máy tính** ngày **28/11/2026, 14:30–17:30**. Cả hai ghi **Hội trường A5**. Lịch được trường ghi là **dự kiến**. Thiệp v1 phải hỗ trợ danh sách nhiều buổi lễ trong `event.json`, không coi ngày 27 là ngày duy nhất. Thông tin liên hệ chưa được cung cấp. Ảnh AI hiện tại được duyệt làm placeholder prototype, bản native/9-slice production bàn giao họa sĩ sau.
+> **Cập nhật 12/11/2026 — ưu tiên hơn phần mô tả một ngày bên dưới:** Huy cho biết sẽ dự **hai lễ**. [Thông báo chính thức của Trường Đại học Bách khoa](https://hcmut.edu.vn/tintuc/thong-bao-to-chuc-le-tot-nghiep-thang-11-nam-2026) ghi lễ cấp Trường ngày **27/11/2026**, đón khách từ **07:00**, chương trình từ **07:30**, kết thúc dự kiến **09:35**; lễ của **Khoa Khoa học và Kỹ thuật Máy tính** ngày **28/11/2026, 14:30–17:30**. Cả hai ghi **Hội trường A5**. Lịch được trường ghi là **dự kiến**. Thiệp v1 phải hỗ trợ danh sách nhiều buổi lễ trong `event.json`, không coi ngày 27 là ngày duy nhất. Thông tin liên hệ do chủ thiệp cung cấp và nằm trong `profiles/huy/event.json`. Ảnh AI hiện tại được duyệt làm placeholder prototype, bản native/9-slice production bàn giao họa sĩ sau.
 > **Xác nhận của Huy:** Thiệp hiển thị cả hai lễ; khách có thể đến buổi nào thuận tiện, Huy đều có mặt để đón tiếp. Đây không phải hai lựa chọn RSVP và không lưu xác nhận tham dự.
-> **Địa chỉ có nguồn:** [Tài liệu chính thức của trường](https://fme.hcmut.edu.vn/wp-content/uploads/2025/11/2025.11.14_323_TB-DHBK-CTSV_To-chuc-tuan-SHCD-dinh-ky-dot-2-nam-hoc-2025-2026.signed.pdf) ghi Hội trường A5 thuộc Cơ sở 1; trang trường hiện ghi Cơ sở 1 ở **268 Lý Thường Kiệt, Phường Diên Hồng, TP. Hồ Chí Minh**. Nút Maps dẫn tới **Cơ sở 1** theo liên kết của trang trường, không khẳng định ghim nằm chính xác tại cửa Hội trường A5. Cần kiểm tra lại trước khi phát hành nếu nhà trường đổi địa điểm.
+> **Địa chỉ có nguồn:** [Tài liệu chính thức của trường](https://fme.hcmut.edu.vn/wp-content/uploads/2025/11/2025.11.14_323_TB-DHBK-CTSV_To-chuc-tuan-SHCD-dinh-ky-dot-2-nam-hoc-2025-2026.signed.pdf) ghi Hội trường A5 thuộc Cơ sở 1; trang trường hiện ghi Cơ sở 1 ở **268 Lý Thường Kiệt, Phường Diên Hồng, TP. Hồ Chí Minh**. Liên kết Google Maps gắn trực tiếp vào phần địa chỉ và dẫn tới **Cơ sở 1**, không khẳng định ghim nằm chính xác tại cửa Hội trường A5. Cần kiểm tra lại trước khi phát hành nếu nhà trường đổi địa điểm.
 
 > **Version:** 1.0.0  
 > **Status:** Product flow approved, assets pending production  
@@ -250,13 +250,13 @@ Save the following as `src/data/conversation.vi.json`. Wording can be copyedited
     { "id": "school", "title": "Lễ cấp Trường", "date": "2026-11-27", "guestArrivalTime": "07:00", "ceremonyStartTime": "07:30", "endTime": "09:35", "venueName": "Hội trường A5", "status": "tentative" },
     { "id": "faculty", "title": "Lễ cấp Khoa Khoa học và Kỹ thuật Máy tính", "date": "2026-11-28", "guestArrivalTime": null, "ceremonyStartTime": "14:30", "endTime": "17:30", "venueName": "Hội trường A5", "status": "tentative" }
   ],
-  "contactName": null,
+  "contacts": [],
   "contactUrl": null,
   "note": "Rất mong được gặp bạn trong dịp đặc biệt này!"
 }
 ```
 
-Ví dụ rút gọn ở trên; file thực tế còn chứa địa chỉ Cơ sở 1, Maps link lấy từ trang trường và `sourceUrl`. `null` nghĩa là **chưa xác nhận**, không phải giá trị để suy đoán. Các trường thiếu phải được bỏ qua hoặc ghi rõ đang chờ xác nhận. Kiểm tra lịch dự kiến lần cuối trước khi phát hành.
+Ví dụ rút gọn ở trên; file thực tế còn chứa địa chỉ Cơ sở 1, Maps link lấy từ trang trường và `sourceUrl` để lưu nguồn kiểm chứng. `sourceUrl` không hiển thị thành liên kết trên thiệp. `null` nghĩa là **chưa xác nhận**, không phải giá trị để suy đoán. Các trường thiếu phải được bỏ qua hoặc ghi rõ đang chờ xác nhận. Kiểm tra lịch dự kiến lần cuối trước khi phát hành.
 
 ### 2.5 Characters and asset mapping
 
@@ -507,6 +507,12 @@ These are the **16 core assets** from the approved asset list. Sizes below refer
 > **SPECIFIC PROMPT:** Small pixel-art four-point warm-gold sparkle sprite for a subtle envelope opening effect. Crisp symmetric cluster of pixel squares, **16×16 native pixels**, transparent background, no blur, no gradient, no text. A single frame; animation handled by code.
 
 ### 5.7 Invitation prompts
+
+Tên tab trình duyệt lấy từ metadata riêng của profile: `graduation - Hy` hoặc `graduation - Lina`. Favicon của cả hai profile dùng asset mũ tốt nghiệp INV-02.
+
+Icon mũ tốt nghiệp INV-02 hiển thị ở kích thước 50×50 CSS px trước khi card tự scale theo viewport. Icon thông tin trên thiệp (lịch, giờ, địa điểm và điện thoại) dùng chung ô canh lề 36×36 CSS px trước khi scale toàn thiệp. Tỷ lệ hình vẽ bên trong từng PNG được cân chỉnh riêng để phần icon nhìn thấy có diện tích tương đương dù bản thân các hình có dáng khác nhau; việc này không đổi khoảng cách giữa icon và chữ. Mảng `contacts` trong event của từng profile chứa tên và số liên hệ; mỗi số hợp lệ là liên kết gọi `tel:`. Nhãn “Liên hệ khi tới” lấy từ khóa `contacts` trong `ui.vi.json`. Với địa điểm đã có, nhãn, tên hội trường và địa chỉ nằm trong cùng khối; ngắt dòng ngay trước địa chỉ bên trong cùng phần tử địa điểm, không tạo dòng chi tiết hay khung riêng. Tâm icon ghim căn giữa theo dòng đầu “Địa điểm”, không căn theo toàn bộ phần chữ nhiều dòng. Hội trường mở sơ đồ nội bộ `public/assets/invitation/hcmut-map.jpg` qua khóa `INV-08-MAP` trong manifest, địa chỉ mở liên kết `googleMapsUrl` trong tab mới; cả hai dùng cùng icon mở liên kết cỡ 1.1em, nét 1.75px. Không hiển thị link “Bản đồ Cơ sở 1” tách dòng. Với một buổi lễ, địa điểm và liên hệ nằm trong cùng khung chi tiết, canh trái theo các dòng icon. Nếu nhiều buổi dùng chung địa điểm, địa chỉ và bản đồ, chỉ ngày/giờ nằm trong từng khung; thông tin chung và liên hệ xuất hiện một lần phía dưới các khung, canh trái. Địa điểm khác nhau vẫn hiển thị trong từng khung.
+
+**Bổ sung được yêu cầu 15/11/2026:** Chuẩn bị icon INV-06 đồng hồ cho dòng giờ và INV-07 điện thoại cho dòng liên hệ khi khách tới. Tên và số được cung cấp lưu thành mảng `contacts` riêng trong event từng profile; mỗi số hiển thị bằng HTML và liên kết `tel:`. Profile chưa có số hợp lệ thì ẩn cả dòng. Prompt và checklist nằm tại [phase-03-invitation-assets/CONTACT-AND-TIME.md](phase-03-invitation-assets/CONTACT-AND-TIME.md); icon đã tích hợp, kích thước native vẫn chờ nghiệm thu.
 
 #### INV-01 — `invitation_card_frame.png` (64×64 9-slice source)
 

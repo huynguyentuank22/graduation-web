@@ -7,6 +7,9 @@ import { createDialogueEngine } from '../src/dialogue/engine.js';
 
 for (const profile of ['huy', 'lina']) test(`${profile}: graph, assets, event and all fixed paths are isolated`, () => {
   assert.equal(profileDirectory(profile).pathname.endsWith(`/profiles/${profile}/`), true);
+  const metadata = readProfileData('profile.json', profile);
+  assert.equal(metadata.tabTitle, profile === 'huy' ? 'graduation - Hy' : 'graduation - Lina');
+  assert.ok(Object.values(readProfileData('assets.json', profile)).includes('/public/assets/invitation/graduation_cap_icon_source.png'));
   const flow = readProfileData('conversation.vi.json', profile);
   const characters = readProfileData('characters.json', profile);
   const { banks } = readProfileData('response-bank.vi.json', profile);
@@ -29,8 +32,10 @@ for (const profile of ['huy', 'lina']) test(`${profile}: graph, assets, event an
     assert.equal(event.graduateName, 'Võ Trần Thị Mỹ Vân');
     assert.equal(event.ceremonies.length, 1);
     assert.equal(event.ceremonies[0].id, 'faculty');
+    assert.equal(event.ceremonies[0].title, 'Lễ tốt nghiệp Khoa Quản lý Công nghiệp');
     assert.equal(event.ceremonies[0].date, '2026-11-27');
-    assert.equal(event.ceremonies[0].ceremonyStartTime, '12:30');
+    assert.equal(event.ceremonies[0].ceremonyStartTime, '14:30');
+    assert.equal(event.ceremonies[0].endTime, '18:00');
     assert.equal(characters.lina.portraits.empathetic, 'PT-L-EMPATHETIC');
     assert.equal(characters.lina.portraits.happy, 'PT-LINA-SOURCE');
     assert.equal(characters.lina.portraits.playful, 'PT-L-PLAYFUL');

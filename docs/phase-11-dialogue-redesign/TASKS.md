@@ -25,6 +25,10 @@
 
 - [x] Sửa responsive: nền/vách cột phải stretch theo cột trái, chỉ portrait giữ vuông; bỏ vùng nền hở dưới cột phải khi nội dung xuống dòng.
 
+- [x] Mobile: bỏ chiều cao cố định trùng với `inset: 0` ở lớp thiệp, đồng bộ nền gốc với nền sân trường để không lộ dải màu giấy khi viewport động co lại.
+
+- [x] Thiệp có một lễ (Lina) thu gọn cả khung ngoài; khung lễ lấp đầy vùng nội dung, giữ khoảng cách hai khung theo padding ở mọi scale. Thiệp nhiều lễ giữ lưới hai cột.
+
 - [x] Đảo phụ thuộc chiều cao: cột chữ quyết định panel; portrait co theo chiều cao có sẵn, không làm cột trái dư chỗ.
 
 - [x] Nhận Clean Rustic Parchment Frame.png làm nguồn DLG-02; kiểm tra 1254x1254 RGBA, góc alpha 0 / giữa 253; chưa tích hợp hoặc xác minh native/slice.

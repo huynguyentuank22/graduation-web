@@ -15,7 +15,7 @@ await cp(path.join(root, 'public'), path.join(output, 'public'), { recursive: tr
 const profile = process.env.INVITATION_PROFILE || 'huy';
 const dataDirectory = profileDirectory(profile);
 await mkdir(path.join(output, 'src', 'data'), { recursive: true });
-for (const name of ['event.json', 'characters.json', 'assets.json', 'ui.vi.json', 'conversation.vi.json', 'response-bank.vi.json']) {
+for (const name of ['profile.json', 'event.json', 'characters.json', 'assets.json', 'ui.vi.json', 'conversation.vi.json', 'response-bank.vi.json']) {
   await cp(new URL(name, dataDirectory), path.join(output, 'src', 'data', name));
 }
 const assetsPath = path.join(output, 'src', 'data', 'assets.json');
@@ -31,5 +31,7 @@ if (profile === 'huy') {
 await writeFile(assetsPath, `${JSON.stringify(assets, null, 2)}\n`);
 const htmlPath = path.join(output, 'index.html');
 const html = await readFile(htmlPath, 'utf8');
-await writeFile(htmlPath, html.replace(/<title>.*?<\/title>/, `<title>Thiệp mời tốt nghiệp · ${readProfileData('event.json', profile).graduateName}</title>`));
+const tabTitle = readProfileData('profile.json', profile).tabTitle;
+if (typeof tabTitle !== 'string' || !tabTitle.trim()) throw new Error(`Missing tabTitle for profile: ${profile}`);
+await writeFile(htmlPath, html.replace(/<title>.*?<\/title>/, `<title>${tabTitle}</title>`));
 console.log(`Built ${profile} static site into ${path.relative(root, output)}`);

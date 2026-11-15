@@ -365,7 +365,7 @@
       "type": "dialogue",
       "speakerId": "lina",
       "portraitMood": "happy",
-      "text": "Tui chỉ có lễ cấp Khoa thôi, diễn ra ngày {{ceremonies.faculty.date}} nè.",
+      "text": "Tui có lễ cấp Khoa, diễn ra ngày {{ceremonies.faculty.date}} nè.",
       "next": "invite_question"
     },
     {

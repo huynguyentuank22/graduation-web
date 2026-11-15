@@ -6,7 +6,7 @@
 
 ## Thông tin dùng tạm
 
-Xem `profile.json` để biết các trường cần chỉnh. Theo xác nhận mới nhất, thiệp Lina chỉ hiển thị một lễ cấp Khoa Quản lý Công nghiệp: **27/11/2026, 12:30–14:30 tại Hội trường A5**, lịch dự kiến theo [thông báo trường](https://hcmut.edu.vn/tintuc/thong-bao-to-chuc-le-tot-nghiep-thang-11-nam-2026). Lễ cấp Trường không thuộc lịch của Lina. Lời mời và bản đồ cơ sở vẫn dùng lại từ Huy; Lina chưa xác nhận có mặt tại lễ. Liên hệ vẫn để null.
+Xem `profile.json` để biết các trường cần chỉnh. Theo dữ liệu Lina vừa cập nhật, thiệp hiển thị một lễ tốt nghiệp cấp Khoa Quản lý Công nghiệp: **27/11/2026, 14:30–18:00 tại Hội trường A5**. Lễ cấp Trường không thuộc lịch của Lina. Lời mời và bản đồ cơ sở vẫn dùng lại từ Huy; Lina chưa xác nhận có mặt tại lễ. Liên hệ vẫn để null.
 
 Hội thoại và bank vẫn dùng câu chuyện cà phê/deadline của Huy. Các mood cùng dùng ảnh Lina.png; không dùng biểu cảm Huy.
 

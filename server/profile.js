@@ -5,6 +5,6 @@ export function profileDirectory(profile = process.env.INVITATION_PROFILE || 'hu
   return new URL(`../profiles/${profile}/`, import.meta.url);
 }
 export function readProfileData(name, profile) {
-  if (!['event.json', 'characters.json', 'assets.json', 'ui.vi.json', 'conversation.vi.json', 'response-bank.vi.json'].includes(name)) throw new Error('Unknown profile data file');
+  if (!['profile.json', 'event.json', 'characters.json', 'assets.json', 'ui.vi.json', 'conversation.vi.json', 'response-bank.vi.json'].includes(name)) throw new Error('Unknown profile data file');
   return JSON.parse(readFileSync(new URL(name, profileDirectory(profile)), 'utf8'));
 }

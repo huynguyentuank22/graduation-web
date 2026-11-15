@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import handler from '../api/dialogue/route.js';
 const root=process.cwd();
+const port=Number(process.env.PORT||8000);
+if(!Number.isInteger(port)||port<1||port>65535) throw new Error('PORT must be an integer from 1 to 65535');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.woff2':'font/woff2'};
 http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
@@ -19,4 +21,4 @@ http.createServer(async(req,res)=>{
   const file=path.resolve(root,'.'+decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname));
   if(!file.startsWith(root+path.sep)||/(^|[/\\])\./.test(path.relative(root,file))||!['index.html','src','public'].includes(path.relative(root,file).split(path.sep)[0])){res.writeHead(404);res.end();return;}
   try {const data=await readFile(file);res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');res.end(data);}catch{res.writeHead(404);res.end();}
-}).listen(8000,'127.0.0.1',()=>console.log('Local site: http://127.0.0.1:8000'));
+}).listen(port,'127.0.0.1',()=>console.log(`Local site: http://127.0.0.1:${port}`));

@@ -237,7 +237,7 @@ Không có màn giới thiệu hai lễ riêng; lịch được nêu trong một
 2. “Một buổi cấp Trường ngày {{ceremonies.school.date}}, và một buổi cấp Khoa ngày {{ceremonies.faculty.date}}.”
 3. “Bạn ghé chung vui với tui được không nè?”
 
-> Ngày phải được format theo `vi-VN` từ `event.json` (ở hiện tại là 27/11 và 28/11/2026). Nếu tình trạng vẫn `tentative`, thông tin thiệp và ghi chú theo trạng thái phải được giữ; không để kịch bản thay cho thông báo chính thức.
+> Ngày phải được format theo `vi-VN` từ `event.json` (ở hiện tại là 27/11 và 28/11/2026). Giữ trạng thái `tentative`, giờ đón khách và `sourceUrl` để kiểm chứng trong dữ liệu; không hiển thị `sourceUrl` thành liên kết trên thiệp. Theo yêu cầu nội dung mới, thiệp không hiển thị ghi chú “Lịch theo thông báo của trường, có thể thay đổi” hoặc giờ đón khách như “Đón khách từ 07:00”.
 
 | Option ID | Người xem chọn | Huy đáp | Mood đề xuất |
 |---|---|---|---|
@@ -427,7 +427,7 @@ Return only machine-readable JSON: {"responseNodeId":"<ONE_ALLOWED_ID>"}.
 
 1. Background campus hiện có (`BG-01`) giữ nguyên.
 2. **Chỉ portrait Huy** (`huy.portraits[node.portraitMood]`). Không render `viewer` portrait ở bất kỳ scene nào.
-3. Portrait desktop nằm trong cột co theo chiều cao nội dung khung, căn đáy và giữ tỷ lệ; mobile hẹp xếp portrait trên nội dung. Lời Huy ở choice không giữ min-height cho nhiều dòng, khoảng cách tới options khoảng 0.55rem.
+3. Portrait desktop nằm trong cột co theo chiều cao khung và giữ tỷ lệ; mobile hẹp xếp portrait trên nội dung. Các node dialogue/choice trong cùng profile dùng chiều cao khung tối thiểu chung, đo theo node cao nhất ở viewport hiện tại trước khi render; khung không co sau khi chọn option. Input tự nhập được tính trong choice, không tính input node định tuyến như một màn riêng.
 4. Nameplate “Huy” và dialogue frame gỗ hiện có; câu hỏi / câu trả lời Huy được render bằng text động.
 4. Khi node `choice`, một panel lựa chọn kiểu RPG xuất hiện với **2 button soạn sẵn + ô nhập trực tiếp và nút Gửi**. Có cursor pixel ở lựa chọn được focus/hover.
 5. Khi nhấn một option cố định, có thể nháy highlight hoặc hiện câu vừa chọn ở hàng riêng **không có avatar**, rồi Huy phản hồi bằng mood của nhánh đó.
@@ -744,7 +744,7 @@ Production/preview chỉ cần TYPESAFE_API_KEY server-side. Redis là tùy ch�
 
 Theo yêu cầu mới, chuẩn bị bộ dữ liệu riêng tại `profiles/lina/` cho **Lina — Võ Trần Thị Mỹ Vân, Khoa Quản lý Công nghiệp**, domain dự kiến `grad.myvanvotran.id.vn`. Bộ dữ liệu gồm event, conversation, response-bank, characters, assets, ui và metadata `profile.json`.
 
-Lina xác nhận thiệp chỉ có **một lễ cấp Khoa Quản lý Công nghiệp**; lễ cấp Trường không thuộc lịch của Lina. Lịch Khoa đã đối chiếu [thông báo trường](https://hcmut.edu.vn/tintuc/thong-bao-to-chuc-le-tot-nghiep-thang-11-nam-2026) ngày 13/11/2026: **27/11/2026, 12:30–14:30, Hội trường A5**, lịch dự kiến. Lời mời và một phần hội thoại/bank vẫn dùng tạm từ Huy; Lina chưa xác nhận có mặt tại lễ. Metadata ghi rõ các mục cần chỉnh trước phát hành. Dùng chân dung Lina.png cho mọi mood khi chưa có biến thể riêng.
+Lina xác nhận thiệp chỉ có **một lễ tốt nghiệp cấp Khoa Quản lý Công nghiệp**; lễ cấp Trường không thuộc lịch của Lina. Theo dữ liệu Lina vừa cập nhật, lịch là **27/11/2026, 14:30–18:00, Hội trường A5**. Lời mời và một phần hội thoại/bank vẫn dùng tạm từ Huy; Lina chưa xác nhận có mặt tại lễ. Metadata ghi rõ các mục cần chỉnh trước phát hành. Dùng chân dung Lina.png cho mọi mood khi chưa có biến thể riêng.
 
 Dùng chung code với profile do server/build chọn bằng INVITATION_PROFILE=huy|lina, mặc định huy. Huy dùng profiles/huy; Lina dùng profiles/lina. Build xuất đúng dữ liệu vào src/data của dist, giữ ảnh nhân vật tương ứng và đặt title theo tên người tốt nghiệp. Renderer dùng speakerId, validator đối chiếu speaker của input và response; API tự chọn bank cùng profile, client không được chọn profile tùy ý. Local dev dùng cùng biến môi trường. Project Vercel riêng lina-graduation, domain grad.myvanvotran.id.vn; dùng chung repo GitHub. Các phần nội dung Huy trong đặc tả tiếp tục áp dụng cho profile Huy, không bắt buộc tên Huy trong runtime dùng chung.
 
@@ -754,7 +754,7 @@ Phạm vi hiện tại chỉ tạo JSON mẫu `recipients.vi.json` tại profile
 
 ## Bản thử giao diện hội thoại Phase 11 (14/11/2026)
 
-Theo yêu cầu làm thử, renderer local dùng text trái / portrait khung phải trên desktop, tên dưới portrait; vùng nhân vật desktop gọn, cao bằng cột chữ, chỉ portrait giữ vuông; cột phải clamp(220px,25vw,280px), tablet 200px và màn ngang thấp 190px; portrait vuông nằm ở hàng chính, nameplate dưới ảnh rộng 5:1 và khoảng trống được giới hạn bằng padding/gap; mobile dưới 600px giữ header nhỏ. Option thành dòng menu nền gỗ nâu vàng, viền vuông sáng trên/trái và bóng tối dưới/phải bằng CSS; hover/focus sáng hơn, nhấn lún 2px, cursor trái; giữ hai option + input/Gửi ngay tại chỗ ; bỏ chú thích dưới ô nhập theo yêu cầu người dùng. Dialogue thường dùng chevron có nhãn Tiếp tục thay nút chữ lớn; click đoạn thoại đang gõ hiện hết, click sau đó chuyển next; choice chỉ hoàn thành chữ và không tự next. Giữ nguyên graph, Jev, asset/font, lịch và thiệp cuối. Đây là prototype chưa push/deploy, chưa phải thay đổi production.
+Theo yêu cầu làm thử, renderer local dùng text trái / portrait khung phải trên desktop, tên dưới portrait; vùng nhân vật desktop gọn, cao bằng cột chữ, chỉ portrait giữ vuông; cột phải clamp(220px,25vw,280px), tablet 200px và màn ngang thấp 190px; portrait vuông nằm ở hàng chính, nameplate dưới ảnh rộng 5:1 và khoảng trống được giới hạn bằng padding/gap; mobile dưới 600px giữ header nhỏ. Option thành dòng menu nền gỗ nâu vàng, viền vuông sáng trên/trái và bóng tối dưới/phải bằng CSS; hover/focus sáng hơn, nhấn lún 2px, cursor trái; giữ hai option + input/Gửi ngay tại chỗ ; bỏ chú thích dưới ô nhập theo yêu cầu người dùng. Dialogue thường dùng chevron có nhãn Tiếp tục thay nút chữ lớn; click đoạn thoại đang gõ hiện hết, click sau đó chuyển next; choice chỉ hoàn thành chữ và không tự next. Giữ nguyên graph, Jev, asset/font và dữ liệu sự kiện; theo yêu cầu nội dung sau đó, thiệp cuối ẩn dòng ghi chú lịch dự kiến và giờ đón khách. Nếu profile chỉ có một lễ, toàn bộ thiệp ngoài thu gọn còn 700px trên desktop (500px trên mobile); khung lễ lấp đầy vùng nội dung bên trong để giữ padding đều khi scale. Tiêu đề và tên dùng chung clamp với thiệp nhiều lễ: tăng theo viewport và dừng ở mức tối đa; bề rộng thiệp một lễ đủ chứa tiêu đề tháng 11/2026 trên một dòng ở desktop. Nhiều lễ tiếp tục dùng hai cột. Nền gốc tối cùng màu sân trường và lớp thiệp phủ theo toàn bộ viewport để không lộ dải nền giấy ở cạnh dưới trên mobile. Đây là prototype local, chưa phải thay đổi production.
 
 ### DLG-01: hợp đồng viền và nền
 
@@ -762,9 +762,9 @@ Khung dialogue dùng ảnh border-only (phần giữa và ngoài viền alpha 0)
 
 Art bổ sung Phase 11 hiện chỉ gồm nền khung nhân vật 1:1, khung portrait 1:1 và bảng tên 5:1. Giữ khung thoại ngoài, option CSS và các asset còn lại. Không yêu cầu giống game 100%, không gen lại toàn bộ; native/grid/alpha/slice được kiểm tra trên file sau gen. Bộ prompt cũ cho outer-frame và option states đã bỏ.
 
-### Chiều cao khung theo nội dung (bổ sung 14/11)
+### Chiều cao khung hội thoại ổn định (bổ sung 15/11)
 
-Ở layout hai cột, chiều cao panel do cột chữ/options/input quyết định. Cột nhân vật dùng size containment để không ép tăng chiều cao; portrait tự co theo chiều cao còn lại (container height trừ bảng tên 36px và gap 8px), giữ vuông và contain toàn ảnh. Bảng tên không kéo cao theo chiều rộng. Nền/vách ngăn vẫn cao bằng cột chữ. Mobile bỏ containment và giữ header 88px. Không dùng scale transform cho chữ hoặc giảm vùng chạm để nhét layout.
+Trước khi hiện node đầu tiên, renderer đo các node dialogue/choice nhìn thấy được bằng CSS thật của profile và viewport; đặt min-height chung theo node cao nhất, tính lại khi viewport đổi. Input node chỉ phục vụ định tuyến; ô tự nhập đã nằm trong choice. Vì vậy khung giữ nguyên cỡ qua câu hỏi, lựa chọn và câu trả lời; nếu nội dung runtime vượt mức đo, khung vẫn nở để không cắt chữ. Ở layout hai cột, cột nhân vật không ép tăng chiều cao; portrait tự co theo chiều cao còn lại (container height trừ bảng tên 36px và gap 8px), giữ vuông và contain toàn ảnh. Bảng tên không kéo cao theo chiều rộng. Nền/vách ngăn vẫn cao bằng cột chữ. Mobile bỏ containment và giữ header 88px. Không dùng scale transform cho chữ hoặc giảm vùng chạm để nhét layout.
 
 Phase 11 ghép art local: DLG-01/02/03-SOURCE trong manifest của mỗi profile lần lượt là nền nhân vật, khung portrait và bảng tên tại public/assets/ui. Giữ ảnh gốc; CSS crop padding bảng tên theo bounds alpha>=128 (42,224)–(1941,566). Đây là prototype skin stretch, chưa gọi là 9-slice/native production đã chuẩn hóa.
 

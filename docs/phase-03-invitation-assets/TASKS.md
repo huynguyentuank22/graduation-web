@@ -1,5 +1,19 @@
 # Phase 03 — Tasks
 
+## Browser tab identity
+
+- [x] Use graduation-cap asset INV-02 as favicon for both profiles.
+- [x] Keep profile-specific tab titles in `profile.json`: `graduation - Hy` and `graduation - Lina`; apply in local dev and static builds.
+
+## Bổ sung icon giờ và liên hệ (15/11/2026)
+
+- [x] Chuẩn bị prompt INV-06 đồng hồ và INV-07 điện thoại; cách tích hợp tại [CONTACT-AND-TIME.md](CONTACT-AND-TIME.md).
+- [x] Nhận `clock_icon_source.png`, tích hợp INV-06-SOURCE trước dòng thời gian cho Huy/Lina; chưa nghiệm thu native.
+- [x] Nhận `phone_icon_source.png`, tích hợp dòng gọi tùy chọn; icon thông tin tăng 28 lên 36 CSS px.
+- [x] Thêm hai liên hệ do chủ thiệp cung cấp cho mỗi profile, renderer tạo link `tel:` cho từng số.
+- [x] Nhận ảnh, số liên hệ từng profile và triển khai theo checklist bổ sung.
+- [ ] Kiểm tra fit thiệp sau khi thêm hai liên hệ cho mỗi profile.
+
 - [ ] Tạo/chốt FX-01/02 cùng canvas 64×48, chuyển trạng thái không giật.
 - [x] Nhận thiết kế FX-01 tại `public/assets/props/envelope_closed_source.png` (1448×1086, nền ngoài trong suốt) để dùng tạm cho prototype.
 - [x] Tạo bản nháp FX-02 dựa trên FX-01 và đối chiếu canvas/vị trí phần thân.

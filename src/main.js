@@ -34,19 +34,47 @@ const appendImage = (parent, path, alt, className) => {
   const result = image(path, alt, className);
   if (result) parent.append(result);
 };
+const linkCue = (kind) => {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 16 16');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.75');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.classList.add('link-cue');
+  const add = (tag, attributes) => {
+    const shape = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(attributes)) shape.setAttribute(name, value);
+    svg.append(shape);
+  };
+  if (kind === 'image') {
+    add('rect', { x: '1.5', y: '2.5', width: '13', height: '11', rx: '1' });
+    add('circle', { cx: '5', cy: '6', r: '1.2' });
+    add('path', { d: 'M2.5 12 6.5 8 9 10.5 11 8.5 14 12' });
+  } else {
+    add('path', { d: 'M9 2h5v5M14 2 7 9' });
+    add('path', { d: 'M12 9v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h4' });
+  }
+  return svg;
+};
 const formatDate = value => new Intl.DateTimeFormat('vi-VN', {
   weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
 }).format(new Date(`${value}T00:00:00Z`));
 
 try {
-  const [flow, event, characters, assets, ui, responseBanks] = await Promise.all([
+  const [flow, event, characters, assets, ui, responseBanks, profile] = await Promise.all([
     fetchJson('./src/data/conversation.vi.json'),
     fetchJson('./src/data/event.json'),
     fetchJson('./src/data/characters.json'),
     fetchJson('./src/data/assets.json'),
     fetchJson('./src/data/ui.vi.json'),
-    fetchJson('./src/data/response-bank.vi.json')
+    fetchJson('./src/data/response-bank.vi.json'),
+    fetchJson('./src/data/profile.json')
   ]);
+  if (typeof profile.tabTitle === 'string' && profile.tabTitle.trim()) document.title = profile.tabTitle;
   const report = inspectDialogue(flow, characters, responseBanks.banks);
   if (report.errors.length) throw new Error(report.errors.join('; '));
   if (report.warnings.length) console.warn('Cảnh báo hội thoại:', report.warnings);
@@ -92,10 +120,27 @@ try {
   function renderInvitation(node) {
     if (node.eventId !== event.id) throw new Error(`eventId không khớp: ${node.eventId}`);
     useHash(true);
-    document.title = `${event.ceremonyTitle} · ${event.graduateName}`;
     const page = el('section', '', 'invitation-page');
     if (assets['BG-01']) page.style.backgroundImage = `url("${assets['BG-01']}")`;
     const card = el('article', '', 'invitation-card');
+    const mapDialog = assets['INV-08-MAP'] ? document.createElement('dialog') : null;
+    let mapDialogImage = null;
+    if (mapDialog) {
+      mapDialog.className = 'map-image-dialog';
+      mapDialog.setAttribute('aria-label', ui.mapImageAlt);
+      const dialogContent = el('div', '', 'map-image-dialog-content');
+      const closeButton = button('×', () => mapDialog.close(), 'map-image-dialog-close');
+      closeButton.setAttribute('aria-label', ui.closeMap);
+      closeButton.title = ui.closeMap;
+      dialogContent.append(closeButton);
+      mapDialogImage = image(assets['INV-08-MAP'], ui.mapImageAlt, 'map-image-dialog-image');
+      if (mapDialogImage) dialogContent.append(mapDialogImage);
+      mapDialog.append(dialogContent);
+      mapDialog.addEventListener('click', (event) => {
+        if (event.target === mapDialog) mapDialog.close();
+      });
+    }
+    if (event.ceremonies.length === 1) card.classList.add('single-ceremony-card');
     appendImage(card, assets['INV-02-SOURCE'], '', 'cap-icon decorative');
     card.append(el('p', ui.invitationEyebrow, 'eyebrow'));
     card.append(el('h1', event.ceremonyTitle));
@@ -103,50 +148,120 @@ try {
     card.append(el('p', event.institution, 'institution'));
     card.append(el('p', ui.chooseCeremony, 'invitation-intro'));
 
+    const contacts = (Array.isArray(event.contacts) ? event.contacts : [])
+      .map((contact) => {
+        const phone = typeof contact.phone === 'string' ? contact.phone.trim() : '';
+        const dialPhone = phone.replace(/[\s().-]/g, '');
+        return { name: typeof contact.name === 'string' ? contact.name.trim() : '', phone, dialPhone };
+      })
+      .filter(({ dialPhone }) => /^\+?\d+$/.test(dialPhone));
+    const firstCeremony = event.ceremonies[0];
+    const hasSharedLocation = event.ceremonies.length > 1
+      && Boolean(firstCeremony.venueName || firstCeremony.address || firstCeremony.googleMapsUrl)
+      && event.ceremonies.every((ceremony) => ceremony.venueName === firstCeremony.venueName
+        && ceremony.address === firstCeremony.address
+        && ceremony.googleMapsUrl === firstCeremony.googleMapsUrl);
+    const appendLocationDetails = (target, ceremony) => {
+      if (ceremony.venueName || ceremony.address) {
+        const locationLine = el('div', '', 'detail-line location-line');
+        appendImage(locationLine, assets['INV-04-SOURCE'], '', 'detail-icon detail-icon--location decorative');
+        const locationCopy = el('span', '', 'location-copy');
+        locationCopy.append(document.createTextNode(`${ui.venue}: `));
+        if (ceremony.venueName) {
+          if (assets['INV-08-MAP']) {
+            const venueLink = el('a', ceremony.venueName, 'text-link location-link');
+            venueLink.href = assets['INV-08-MAP'];
+            venueLink.setAttribute('aria-haspopup', 'dialog');
+            venueLink.append(linkCue('external'));
+            venueLink.addEventListener('click', (clickEvent) => {
+              if (mapDialog?.isConnected && mapDialogImage?.isConnected && typeof mapDialog.showModal === 'function') {
+                clickEvent.preventDefault();
+                mapDialog.showModal();
+              }
+            });
+            locationCopy.append(venueLink);
+          } else {
+            locationCopy.append(document.createTextNode(ceremony.venueName));
+          }
+        }
+        if (ceremony.address) {
+          if (ceremony.venueName) {
+            locationCopy.append(document.createTextNode(','));
+            locationCopy.append(document.createElement('br'));
+          }
+          if (ceremony.googleMapsUrl) {
+            const addressLink = el('a', ceremony.address, 'text-link location-link');
+            addressLink.href = ceremony.googleMapsUrl;
+            addressLink.target = '_blank';
+            addressLink.rel = 'noopener noreferrer';
+            addressLink.append(linkCue('external'));
+            locationCopy.append(addressLink);
+          } else {
+            locationCopy.append(document.createTextNode(ceremony.address));
+          }
+        } else {
+          locationCopy.append(document.createTextNode(', ' + ui.pendingAddress));
+        }
+        locationLine.append(locationCopy);
+        target.append(locationLine);
+      } else {
+        target.append(el('p', ui.pendingAddress, 'pending-detail'));
+      }
+    };
+    const appendContacts = (target) => {
+      if (!contacts.length) return;
+      const contactLine = el('div', '', 'detail-line contact-line');
+      appendImage(contactLine, assets['INV-07-SOURCE'], '', 'detail-icon detail-icon--phone decorative');
+      const contactCopy = el('div', '', 'contact-copy');
+      contactCopy.append(el('strong', ui.contacts + ':'));
+      const contactList = el('div', '', 'contact-list');
+      for (const contact of contacts) {
+        const entry = el('span', '', 'contact-entry');
+        if (contact.name) entry.append(el('span', contact.name + ':'));
+        const phoneLink = el('a', contact.phone, 'text-link phone-link');
+        phoneLink.href = 'tel:' + contact.dialPhone;
+        entry.append(phoneLink);
+        contactList.append(entry);
+      }
+      contactCopy.append(contactList);
+      contactLine.append(contactCopy);
+      target.append(contactLine);
+    };
     const list = el('div', '', 'ceremony-list');
-    for (const ceremony of event.ceremonies) {
+    if (event.ceremonies.length === 1) list.classList.add('single-ceremony');
+    for (const [ceremonyIndex, ceremony] of event.ceremonies.entries()) {
       const item = el('section', '', 'ceremony');
       item.append(el('h2', ceremony.title));
       const dateLine = el('div', '', 'detail-line');
-      appendImage(dateLine, assets['INV-03-SOURCE'], '', 'detail-icon decorative');
+      appendImage(dateLine, assets['INV-03-SOURCE'], '', 'detail-icon detail-icon--calendar decorative');
       dateLine.append(el('strong', formatDate(ceremony.date)));
       item.append(dateLine);
-      if (ceremony.guestArrivalTime) item.append(el('p', `${ui.arrival} ${ceremony.guestArrivalTime}`));
       if (ceremony.ceremonyStartTime) {
         const time = ceremony.endTime ? `${ceremony.ceremonyStartTime}–${ceremony.endTime}` : ceremony.ceremonyStartTime;
-        item.append(el('p', `${ui.time}: ${time}`));
+        const timeLine = el('div', '', 'detail-line');
+        appendImage(timeLine, assets['INV-06-SOURCE'], '', 'detail-icon detail-icon--clock decorative');
+        timeLine.append(el('span', `${ui.time}: ${time}`));
+        item.append(timeLine);
       }
-      if (ceremony.venueName) {
-        const venueLine = el('div', '', 'detail-line');
-        appendImage(venueLine, assets['INV-04-SOURCE'], '', 'detail-icon decorative');
-        venueLine.append(el('span', `${ui.venue}: ${ceremony.venueName}`));
-        item.append(venueLine);
+      if (!hasSharedLocation) {
+        appendLocationDetails(item, ceremony);
+        if (ceremonyIndex === event.ceremonies.length - 1) appendContacts(item);
       }
-      if (ceremony.address) item.append(el('p', ceremony.address));
-      else item.append(el('p', ui.pendingAddress, 'pending-detail'));
-      if (ceremony.googleMapsUrl) {
-        const map = el('a', ui.map, 'text-link');
-        map.href = ceremony.googleMapsUrl;
-        map.target = '_blank';
-        map.rel = 'noopener noreferrer';
-        item.append(map);
-      }
-      if (ceremony.status === 'tentative') item.append(el('p', ui.tentative, 'tentative'));
       list.append(item);
     }
     card.append(list);
+    if (hasSharedLocation) {
+      const sharedDetails = el('div', '', 'shared-event-details');
+      appendLocationDetails(sharedDetails, firstCeremony);
+      appendContacts(sharedDetails);
+      card.append(sharedDetails);
+    }
     card.append(el('p', event.note, 'closing-note'));
     const actions = el('div', '', 'card-actions');
     actions.append(button(ui.replay, replay, 'primary-button'));
-    if (event.sourceUrl) {
-      const source = el('a', ui.source, 'source-link');
-      source.href = event.sourceUrl;
-      source.target = '_blank';
-      source.rel = 'noopener noreferrer';
-      actions.append(source);
-    }
     card.append(actions);
     page.append(card);
+    if (mapDialog) page.append(mapDialog);
     app.append(page);
     const fitCard = () => {
       const scale = Math.min(1, (page.clientWidth - 24) / card.offsetWidth, (page.clientHeight - 24) / card.offsetHeight);
@@ -310,6 +425,21 @@ try {
     scene.append(reveal);
   }
 
+  let initialDialoguePanel = null;
+  function updateDialoguePanelHeight() {
+    if (!initialDialoguePanel) return;
+    const scene = app.querySelector('.scene');
+    if (!scene) return;
+    const reference = initialDialoguePanel.cloneNode(true);
+    reference.style.minHeight = '0';
+    reference.style.position = 'absolute';
+    reference.style.visibility = 'hidden';
+    reference.style.pointerEvents = 'none';
+    scene.append(reference);
+    app.style.setProperty('--dialogue-panel-min-height', `${reference.getBoundingClientRect().height}px`);
+    reference.remove();
+  }
+
   function render() {
     invitationObserver?.disconnect();
     invitationObserver = null;
@@ -319,7 +449,6 @@ try {
     app.replaceChildren();
     if (node.type === 'invitation') { renderInvitation(node); return; }
     useHash(false);
-    document.title = `Thiệp mời tốt nghiệp · ${event.graduateName}`;
     const scene = el('section', '', 'scene');
     if (assets['BG-01']) scene.style.backgroundImage = `url("${assets['BG-01']}")`;
     const topbar = el('div', '', 'topbar');
@@ -328,6 +457,12 @@ try {
     if (node.type === 'reveal') renderReveal(node, scene);
     else renderDialogue(node, scene);
     app.append(scene);
+    const panel = scene.querySelector('.dialogue-panel');
+    if (panel && !initialDialoguePanel) {
+      initialDialoguePanel = panel.cloneNode(true);
+      initialDialoguePanel.querySelector('.dialogue-text').textContent = node.text ?? node.prompt;
+      updateDialoguePanelHeight();
+    }
   }
 
   window.addEventListener('hashchange', () => {
@@ -342,6 +477,13 @@ try {
       event.preventDefault();
       app.querySelector(node.type === 'reveal' ? '.open-button' : '.continue-button')?.click();
     }
+  });
+  await document.fonts.load('400 20px DeArPix');
+  await document.fonts.ready;
+  let resizeFrame = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(updateDialoguePanelHeight);
   });
   render();
 } catch (error) {

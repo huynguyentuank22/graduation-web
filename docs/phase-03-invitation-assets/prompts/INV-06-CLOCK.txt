@@ -1,0 +1,3 @@
+Create one small pixel-art clock icon for a cozy graduation invitation website. A simple round cream clock face, chestnut-brown rim, dark brown hands and a few clear tick marks. Warm muted colors, subtle upper-left highlight, crisp square pixels. Friendly rustic RPG style, readable at a small size.
+
+One centered icon, square canvas, transparent background. No numerals, text, scenery, glow or blur. Use the generator's supported square resolution; the later production target is 24x24 pixels. The hands are decorative and do not represent the event time. Suggested filename: clock_icon_source.png.

@@ -20,7 +20,7 @@
   font-family: DeArPix, Tiny5, ui-sans-serif, system-ui, sans-serif;
   font-size: 20px;
   color: #3b3040;
-  background: #e5dccb;
+  background: #23342c;
   font-synthesis: none;
 }
 * { box-sizing: border-box; }
@@ -29,7 +29,7 @@ button, a { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .8; }
 :focus-visible { outline: 3px solid #215da6; outline-offset: 4px; }
-#app { min-height: 100vh; }
+#app { min-height: 100vh; min-height: 100dvh; background: #23342c; }
 .load-error { max-width: 40rem; margin: 4rem auto; padding: 2rem; background: #f6e8c9; border: 3px solid #785043; }
 .scene {
   min-height: 100vh;
@@ -61,7 +61,7 @@ button:disabled { cursor: default; opacity: .8; }
 .reveal.opening .envelope-closed { opacity: 0; }
 .reveal.opening .envelope-open { opacity: 1; }
 .open-button { font-size: 1.1rem; }
-.invitation-page { position: fixed; inset: 0; height: 100dvh; overflow: hidden; background: #23342c center / cover no-repeat; }
+.invitation-page { position: fixed; inset: 0; overflow: hidden; background: #23342c center / cover no-repeat; }
 .invitation-page::before { content: ''; position: absolute; inset: 0; background: #17151dcc; pointer-events: none; }
 .invitation-card {
   position: absolute;
@@ -77,34 +77,60 @@ button:disabled { cursor: default; opacity: .8; }
   filter: drop-shadow(8px 10px 0 #3b3040);
   text-align: center;
 }
-.cap-icon { width: 42px; height: 42px; object-fit: contain; image-rendering: pixelated; }
+.cap-icon { width: 50px; height: 50px; object-fit: contain; image-rendering: pixelated; }
 .eyebrow { margin: .4rem 0; color: #785043; font-weight: 700; letter-spacing: .03em; }
 .invitation-card h1 { font-size: clamp(1.6rem, 4vw, 2.5rem); margin: .3rem 0; line-height: 1.2; }
 .graduate-name { margin: .5rem 0; font-size: clamp(1.55rem, 4vw, 2.3rem); font-weight: 800; color: #6d4241; }
 .institution { margin: .2rem 0 1.4rem; }
 .invitation-intro { max-width: 35rem; margin: 0 auto 1.5rem; line-height: 1.5; font-weight: 600; }
 .ceremony-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; text-align: left; }
+.ceremony-list.single-ceremony { grid-template-columns: minmax(0, 1fr); }
+.invitation-card.single-ceremony-card { width: 700px; }
 .ceremony { border: 3px solid #785043; background: #fff5dbd9; padding: 1rem; box-shadow: 4px 4px 0 #b98159; }
 .ceremony h2 { font-size: 1.2rem; margin: 0 0 1rem; line-height: 1.3; }
 .ceremony p { margin: .6rem 0; line-height: 1.45; }
 .detail-line { display: flex; align-items: center; gap: .4rem; margin: .6rem 0; line-height: 1.4; }
-.detail-icon { flex: 0 0 28px; width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; }
-.tentative, .pending-detail { font-size: .9rem; color: #634a47; }
-.tentative { font-style: normal; }
+.detail-icon { flex: 0 0 36px; width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; transform: scale(var(--detail-art-scale, 1)); transform-origin: center; }
+.detail-icon--calendar { --detail-art-scale: 1.49; }
+.detail-icon--location { --detail-art-scale: 1.75; transform-origin: center top; }
+.detail-icon--clock { --detail-art-scale: 1.01; }
+.detail-icon--phone { --detail-art-scale: 1.23; }
+.shared-event-details { margin-top: .75rem; text-align: left; }
+.shared-event-details p { margin: .6rem 0; line-height: 1.45; }
+.location-copy { min-width: 0; }
+.location-line { align-items: flex-start; }
+.location-line > .detail-icon { margin-top: -4px; transform-origin: center; }
+.location-link { white-space: normal; }
+.link-cue { display: inline-block; width: 1.1em; height: 1.1em; margin-left: .18em; vertical-align: -.12em; }
+.map-image-dialog { width: fit-content; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 14px; border: 4px solid #785043; background: #fff5db; color: #4b2f2a; box-shadow: 6px 8px 0 #342332; }
+.map-image-dialog::backdrop { background: rgb(26 19 27 / .78); }
+.map-image-dialog-content { position: relative; display: grid; justify-items: center; }
+.map-image-dialog-image { display: block; width: auto; height: auto; max-width: min(90vw, 1000px); max-height: calc(90dvh - 40px); object-fit: contain; }
+.map-image-dialog-close { position: absolute; z-index: 1; top: 6px; right: 6px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 3px solid #785043; background: #fff5db; color: #4b2f2a; font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.contact-line { align-items: flex-start; flex-wrap: nowrap; }
+.contact-copy { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem; min-width: 0; }
+.contact-copy > strong { flex: 0 0 auto; }
+.contact-list { display: flex; flex: 1 1 220px; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 0 .6rem; min-width: 0; max-width: 100%; }
+.contact-entry { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 0 .25rem; white-space: nowrap; }
+.phone-link { display: inline; }
+.pending-detail { font-size: .9rem; color: #634a47; }
 .closing-note { margin: 1.8rem 0 1rem; font-weight: 700; }
 .card-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 1rem; }
-.source-link, .text-link { color: #633b40; text-underline-offset: .2em; }
+.text-link { color: #633b40; text-underline-offset: .2em; }
 @media (max-width: 650px) {
   .scene { gap: 1rem; padding: .7rem; background-position: center; }
 
   .invitation-page { padding: .7rem; }
-  .invitation-card { width: 500px; padding: 16px 22px; border-width: 14px; border-image-width: 14px; }
+  .invitation-card, .invitation-card.single-ceremony-card { width: 500px; padding: 16px 22px; border-width: 14px; border-image-width: 14px; }
   .ceremony-list { grid-template-columns: 1fr; }
   .invitation-card .institution { margin-bottom: .5rem; }
   .invitation-intro { margin-bottom: .6rem; line-height: 1.25; }
   .ceremony { padding: .55rem .7rem; }
   .ceremony h2 { margin-bottom: .4rem; }
   .ceremony p, .ceremony .detail-line { margin: .3rem 0; line-height: 1.25; }
+  .shared-event-details p, .shared-event-details .detail-line { margin: .3rem 0; line-height: 1.25; }
+  .location-line > .detail-icon { margin-top: -5.5px; }
+  .shared-event-details { margin-top: .55rem; }
   .closing-note { margin: .6rem 0; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -116,6 +142,7 @@ button:disabled { cursor: default; opacity: .8; }
 .topbar { width: min(100%, 1120px); }
 .dialogue-panel {
   width: min(100%, 1120px);
+  min-height: var(--dialogue-panel-min-height, auto);
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(220px, 25vw, 280px);
   align-items: stretch;
@@ -139,8 +166,8 @@ button:disabled { cursor: default; opacity: .8; }
 .nameplate { width: 100%; height: 36px; flex: 0 0 36px; min-height: 0; display: flex; justify-content: center; align-items: center; padding: 6px 12px; font-size: 22px; background: #efd19b center / 100% 100% no-repeat; }
 /* Crop the nameplate's transparent source padding in CSS: visible box x42 y224 w1899 h342. */
 .nameplate-source { background-color: transparent; background-size: 104.42% 231.87%; background-position: 50% 49.67%; padding: 6px 18px; }
-.continue-button { position: absolute; bottom: 8px; right: 12px; min-width: 44px; min-height: 44px; border: 0; background: transparent; box-shadow: none; padding: 10px; }
-.next-icon { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
+.continue-button { position: absolute; bottom: 8px; right: 12px; min-width: 44px; min-height: 44px; border: 0; background: transparent; box-shadow: none; padding: 2px; }
+.next-icon { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; }
 .choice-list { display: flex; flex-direction: column; align-items: stretch; gap: 9px; }
 .choice-button {
  display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center;

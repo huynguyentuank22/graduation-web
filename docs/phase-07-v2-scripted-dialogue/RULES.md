@@ -6,7 +6,7 @@
 - Chỉ portrait người mời của profile hiện hành xuất hiện (Huy mặc định, Lina khi chọn profile Lina); không render viewer. Không xóa ảnh nguồn vật lý.
 - Không giới hạn số node/options theo index hay hardcode hai option trong renderer.
 - Ngày giờ dùng event.json và template; không sửa event.json, không nhân đôi giá trị vào lời thoại.
-- Khi cần giải quyết khác biệt với lời thoại v1 (ví dụ tên lễ trong câu mời), dùng canonical v2 mục 4.3 cho nâng cấp này; giữ nguyên trạng thái tentative và nguồn ở thiệp.
+- Khi cần giải quyết khác biệt với lời thoại v1 (ví dụ tên lễ trong câu mời), dùng canonical v2 mục 4.3 cho nâng cấp này; giữ trạng thái tentative và `sourceUrl` để kiểm chứng trong `event.json`, không render nguồn thành liên kết trên thiệp.
 - Custom chưa tích hợp JEV dùng fallback của đúng cảnh; không giả lập là model đã xử lý tin nhắn.
 - Không đổi thiệp cuối: nền campus phủ tối, fit viewport hiện tại, đủ hai lễ và Maps. Cuộn panel hội thoại khi cần không áp dụng sang màn thiệp.
 - Không triển khai backend, sửa secrets hoặc deploy production trong phase tài liệu/Phase A nếu chưa được giao.

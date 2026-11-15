@@ -1,0 +1,3 @@
+Create one small pixel-art telephone icon for a cozy graduation invitation website. A simple classic telephone handset tilted diagonally, chestnut-brown body, dark brown outline and a subtle warm tan highlight on the upper left. Warm muted colors, crisp square pixels. Friendly rustic RPG style, readable at a small size and matching a cream-and-wood clock icon.
+
+One centered icon, square canvas, transparent background. No phone number, text, speech bubble, device screen, scenery, glow or blur. Use the generator's supported square resolution; the later production target is 24x24 pixels. Suggested filename: phone_icon_source.png.
