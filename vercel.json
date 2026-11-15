@@ -4,6 +4,9 @@
   "buildCommand": "npm test && npm run build",
   "outputDirectory": "dist",
   "functions": {
+    "api/invitation-context.js": {
+      "maxDuration": 10
+    },
     "api/dialogue/route.js": {
       "includeFiles": "profiles/{huy,lina}/*.json",
       "maxDuration": 10

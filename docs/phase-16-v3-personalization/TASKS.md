@@ -1,13 +1,11 @@
-# Phase 16 — Cá nhân hóa xưng hô (tùy chọn)
+# Phase 16 — Điều phối hội thoại theo người nhận
 
-Trạng thái: **hoãn nhánh tùy chọn trong đợt triển khai V3 này**; dùng copy đầy đủ theo profile và recipientKey default. Dữ liệu người nhận hiện là mẫu, chưa public hoặc nối runtime. Nguồn: [SPEC-v3 §3.5, §5.2, §11](../SPEC-v3.md).
+Trạng thái: đã triển khai local ngày 15/11/2026 qua [phase 18–20](../PERSONALIZATION-IMPLEMENTATION.md). Runtime đọc ?to theo registry riêng; [kết quả và giới hạn](../phase-20-personalized-links-qa/RESULTS.md).
 
-- [ ] Khi được giao, chốt phạm vi recipient link và các trường được phép public; dữ liệu recipients hiện tại là mẫu.
-- [ ] Resolve mã to qua danh mục hợp lệ của profile; thiếu/sai mã hoặc entry mẫu không được phát hành thì fallback defaults.
-- [ ] Ánh xạ năm token SPEC từ self/address/recipientSelf/recipientAddress/name; tone chọn template riêng friends/seniors/teachers.
-- [ ] Soạn và duyệt copy theo tone, không chỉ thay đại từ để giả định phép lịch sự; fallback không lộ token.
-- [ ] Nối dữ liệu runtime và build/dev cho hai profile; không phát hành danh bạ cá nhân không cần thiết.
-- [ ] Đồng bộ recipientKey đã resolve với namespace progress phase 13; không gán tiến trình người này sang mã khác.
-- [ ] Test tên chứa markup, token thiếu, tone lạ, mã sai, entry mẫu, cùng mã khác profile; luôn render textContent/escape.
+- [x] Đối chiếu workbook đã cập nhật và ghi nguồn senior/junior/friend + Xưng hô; không dùng Cay hoi thoai làm default mới.
+- [x] Soạn tasks/rules/plans phase 18–20 và quy tắc biểu cảm sẵn có; đã import nội dung runtime.
+- [x] Hoàn tất local phase 18: dữ liệu ba nhóm, registry, mapping theo vai và các sai khác source được rà.
+- [x] Hoàn tất local phase 19: ?to chọn đúng kịch bản/đại từ, no-to dùng friend, state/JEV và build/dev cách ly profile/người nhận.
+- [x] Hoàn tất local phase 20: QA sáu tổ hợp, dữ liệu đầu ra và bảng link riêng của chủ thiệp; production/thiết bị thật chưa nghiệm thu.
 
-Điều kiện bàn giao: copy/tone và data exposure được rà soát; nếu hoãn phase này, V3 vẫn chạy với text hoàn chỉnh theo profile và recipientKey default.
+Không coi checklist là lệnh code, publish danh bạ, gửi link hoặc deploy. Các JSON recipients mẫu cũ chưa được xem là dữ liệu nguồn cho yêu cầu mới.

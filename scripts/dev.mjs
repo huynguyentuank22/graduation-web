@@ -3,12 +3,17 @@ import { readProfileData } from '../server/profile.js';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import handler from '../api/dialogue/route.js';
+import contextHandler from '../api/invitation-context.js';
 const root=process.cwd();
 const port=Number(process.env.PORT||8000);
 if(!Number.isInteger(port)||port<1||port>65535) throw new Error('PORT must be an integer from 1 to 65535');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.woff2':'font/woff2'};
 http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
+  if(url.pathname==='/api/invitation-context') {
+    res.status=n=>{res.statusCode=n;return res;};res.json=data=>{res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify(data));};
+    contextHandler(req,res);return;
+  }
   if(url.pathname==='/api/dialogue/route') {
     let body='';
     for await(const chunk of req) {body+=chunk;if(Buffer.byteLength(body)>4096){res.writeHead(413);res.end();return;}}

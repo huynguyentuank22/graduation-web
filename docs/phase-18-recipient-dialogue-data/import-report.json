@@ -1,0 +1,2262 @@
+{
+  "sourceSha256": "423b5ccd59b62654ebb9a7a4f2b1aa27d2f5b58985dfacd037f36986d7f24aa9",
+  "moodMappings": {
+    "neutral": "neutral",
+    "happy": "happy",
+    "warm": "neutral",
+    "excited": "happy",
+    "playful": "playful",
+    "sheepish": "sheepish",
+    "thoughtful": "thoughtful",
+    "empathetic": "empathetic"
+  },
+  "profiles": {
+    "huy": 58,
+    "lina": 64
+  },
+  "provenance": {
+    "huy/friend": [
+      {
+        "nodeId": "greeting",
+        "field": "text",
+        "source": "friend!A8",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "text",
+        "source": "friend!A22",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "text",
+        "source": "friend!A36",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "greet_friendly",
+        "field": "text",
+        "source": "friend!F8",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_coffee",
+        "field": "text",
+        "source": "friend!F9",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "greet_custom_friendly",
+        "field": "text",
+        "source": "friend!F10",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_tease",
+        "field": "text",
+        "source": "friend!F11",
+        "sourceMood": "sheepish",
+        "resolvedMood": "sheepish"
+      },
+      {
+        "nodeId": "greet_custom_sweet",
+        "field": "text",
+        "source": "friend!F12",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_busy",
+        "field": "text",
+        "source": "friend!F13",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "greet_custom_sarcastic",
+        "field": "text",
+        "source": "friend!F14",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "greet_custom_question",
+        "field": "text",
+        "source": "friend!F15",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_other",
+        "field": "text",
+        "source": "friend!F16",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "greet_custom_fallback",
+        "field": "text",
+        "source": "friend!F17",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_congrats",
+        "field": "text",
+        "source": "friend!F22",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "grad_deadline",
+        "field": "text",
+        "source": "friend!F23",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_congrats",
+        "field": "text",
+        "source": "friend!F24",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_deadline",
+        "field": "text",
+        "source": "friend!F25",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "grad_custom_treat",
+        "field": "text",
+        "source": "friend!F26",
+        "sourceMood": "sheepish",
+        "resolvedMood": "sheepish"
+      },
+      {
+        "nodeId": "grad_custom_surprised",
+        "field": "text",
+        "source": "friend!F27",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "grad_custom_encourage",
+        "field": "text",
+        "source": "friend!F28",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_question",
+        "field": "text",
+        "source": "friend!F29",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "grad_custom_other",
+        "field": "text",
+        "source": "friend!F30",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_fallback",
+        "field": "text",
+        "source": "friend!F31",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_yes",
+        "field": "text",
+        "source": "friend!F36",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_maybe",
+        "field": "text",
+        "source": "friend!F37",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_yes",
+        "field": "text",
+        "source": "friend!F38",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_maybe",
+        "field": "text",
+        "source": "friend!F39",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "invite_custom_no",
+        "field": "text",
+        "source": "friend!F40",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "invite_custom_far",
+        "field": "text",
+        "source": "friend!F41",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_day",
+        "field": "text",
+        "source": "friend!F42",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_late",
+        "field": "text",
+        "source": "friend!F43",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_other",
+        "field": "text",
+        "source": "friend!F44",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_fallback",
+        "field": "text",
+        "source": "friend!F45",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_yes",
+        "field": "text",
+        "source": "friend!F54",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "post_rsvp_maybe",
+        "field": "text",
+        "source": "friend!F55",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "post_rsvp_no",
+        "field": "text",
+        "source": "friend!F56",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "greeting",
+        "field": "options.friendly.label",
+        "source": "friend!D8"
+      },
+      {
+        "nodeId": "greeting",
+        "field": "options.coffee.label",
+        "source": "friend!D9"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "options.congrats.label",
+        "source": "friend!D22"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "options.deadline.label",
+        "source": "friend!D23"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "options.yes.label",
+        "source": "friend!D36"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "options.maybe.label",
+        "source": "friend!D37"
+      },
+      {
+        "nodeId": "invite_bridge_1",
+        "field": "text",
+        "source": "friend!I22",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "envelope_intro_1",
+        "field": "text",
+        "source": "friend!I36",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_intro_2",
+        "field": "text",
+        "source": "friend!event.json (dynamic schedule)",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "post_intro_1",
+        "field": "text",
+        "source": "friend!A54",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "text",
+        "source": "friend!A54",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.yes.label",
+        "source": "friend!D54",
+        "correction": null
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.maybe.label",
+        "source": "friend!D55",
+        "correction": null
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.no.label",
+        "source": "friend!D56",
+        "correction": null
+      },
+      {
+        "nodeId": "post_toolbar_intro",
+        "field": "text",
+        "source": "friend!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_home",
+        "field": "text",
+        "source": "friend!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_invitation",
+        "field": "text",
+        "source": "friend!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_parking",
+        "field": "text",
+        "source": "friend!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_thanks",
+        "field": "text",
+        "source": "friend!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      }
+    ],
+    "huy/senior": [
+      {
+        "nodeId": "greeting",
+        "field": "text",
+        "source": "senior!A8",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "text",
+        "source": "senior!A22",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "text",
+        "source": "senior!A36",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "greet_friendly",
+        "field": "text",
+        "source": "senior!F8",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_coffee",
+        "field": "text",
+        "source": "senior!F9",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "greet_custom_friendly",
+        "field": "text",
+        "source": "senior!F10",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_tease",
+        "field": "text",
+        "source": "senior!F11",
+        "sourceMood": "sheepish",
+        "resolvedMood": "sheepish"
+      },
+      {
+        "nodeId": "greet_custom_sweet",
+        "field": "text",
+        "source": "senior!F12",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_busy",
+        "field": "text",
+        "source": "senior!F13",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "greet_custom_sarcastic",
+        "field": "text",
+        "source": "senior!F14",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "greet_custom_question",
+        "field": "text",
+        "source": "senior!F15",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_other",
+        "field": "text",
+        "source": "senior!F16",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "greet_custom_fallback",
+        "field": "text",
+        "source": "senior!F17",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_congrats",
+        "field": "text",
+        "source": "senior!F22",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "grad_deadline",
+        "field": "text",
+        "source": "senior!F23",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_congrats",
+        "field": "text",
+        "source": "senior!F24",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_deadline",
+        "field": "text",
+        "source": "senior!F25",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "grad_custom_treat",
+        "field": "text",
+        "source": "senior!F26",
+        "sourceMood": "sheepish",
+        "resolvedMood": "sheepish"
+      },
+      {
+        "nodeId": "grad_custom_surprised",
+        "field": "text",
+        "source": "senior!F27",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "grad_custom_encourage",
+        "field": "text",
+        "source": "senior!F28",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_question",
+        "field": "text",
+        "source": "senior!F29",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "grad_custom_other",
+        "field": "text",
+        "source": "senior!F30",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_fallback",
+        "field": "text",
+        "source": "senior!F31",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_yes",
+        "field": "text",
+        "source": "senior!F36",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_maybe",
+        "field": "text",
+        "source": "senior!F37",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_yes",
+        "field": "text",
+        "source": "senior!F38",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_maybe",
+        "field": "text",
+        "source": "senior!F39",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "invite_custom_no",
+        "field": "text",
+        "source": "senior!F40",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "invite_custom_far",
+        "field": "text",
+        "source": "senior!F41",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_day",
+        "field": "text",
+        "source": "senior!F42",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_late",
+        "field": "text",
+        "source": "senior!F43",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_other",
+        "field": "text",
+        "source": "senior!F44",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_fallback",
+        "field": "text",
+        "source": "senior!F45",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_yes",
+        "field": "text",
+        "source": "senior!F54",
+        "sourceMood": "excited",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "post_rsvp_maybe",
+        "field": "text",
+        "source": "senior!F55",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "post_rsvp_no",
+        "field": "text",
+        "source": "senior!F56",
+        "sourceMood": "empathetic",
+        "resolvedMood": "empathetic"
+      },
+      {
+        "nodeId": "greeting",
+        "field": "options.friendly.label",
+        "source": "senior!D8"
+      },
+      {
+        "nodeId": "greeting",
+        "field": "options.coffee.label",
+        "source": "senior!D9"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "options.congrats.label",
+        "source": "senior!D22"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "options.deadline.label",
+        "source": "senior!D23"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "options.yes.label",
+        "source": "senior!D36"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "options.maybe.label",
+        "source": "senior!D37"
+      },
+      {
+        "nodeId": "invite_bridge_1",
+        "field": "text",
+        "source": "senior!I22",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "envelope_intro_1",
+        "field": "text",
+        "source": "senior!I36",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_intro_2",
+        "field": "text",
+        "source": "senior!event.json (dynamic schedule)",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "post_intro_1",
+        "field": "text",
+        "source": "senior!A54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "text",
+        "source": "senior!A54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.yes.label",
+        "source": "senior!D54",
+        "correction": null
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.maybe.label",
+        "source": "senior!D55",
+        "correction": null
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.no.label",
+        "source": "senior!D56",
+        "correction": null
+      },
+      {
+        "nodeId": "post_toolbar_intro",
+        "field": "text",
+        "source": "senior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_home",
+        "field": "text",
+        "source": "senior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_invitation",
+        "field": "text",
+        "source": "senior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_parking",
+        "field": "text",
+        "source": "senior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_thanks",
+        "field": "text",
+        "source": "senior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      }
+    ],
+    "huy/junior": [
+      {
+        "nodeId": "greeting",
+        "field": "text",
+        "source": "junior!A8",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "text",
+        "source": "junior!A22",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "text",
+        "source": "junior!A36",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "greet_friendly",
+        "field": "text",
+        "source": "junior!F8",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_coffee",
+        "field": "text",
+        "source": "junior!F9",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "greet_custom_friendly",
+        "field": "text",
+        "source": "junior!F10",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_tease",
+        "field": "text",
+        "source": "junior!F11",
+        "sourceMood": "sheepish",
+        "resolvedMood": "sheepish"
+      },
+      {
+        "nodeId": "greet_custom_sweet",
+        "field": "text",
+        "source": "junior!F12",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_busy",
+        "field": "text",
+        "source": "junior!F13",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "greet_custom_sarcastic",
+        "field": "text",
+        "source": "junior!F14",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "greet_custom_question",
+        "field": "text",
+        "source": "junior!F15",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_other",
+        "field": "text",
+        "source": "junior!F16",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "greet_custom_fallback",
+        "field": "text",
+        "source": "junior!F17",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_congrats",
+        "field": "text",
+        "source": "junior!F22",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "grad_deadline",
+        "field": "text",
+        "source": "junior!F23",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_congrats",
+        "field": "text",
+        "source": "junior!F24",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_deadline",
+        "field": "text",
+        "source": "junior!F25",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "grad_custom_treat",
+        "field": "text",
+        "source": "junior!F26",
+        "sourceMood": "sheepish",
+        "resolvedMood": "sheepish"
+      },
+      {
+        "nodeId": "grad_custom_surprised",
+        "field": "text",
+        "source": "junior!F27",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "grad_custom_encourage",
+        "field": "text",
+        "source": "junior!F28",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_question",
+        "field": "text",
+        "source": "junior!F29",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "grad_custom_other",
+        "field": "text",
+        "source": "junior!F30",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_fallback",
+        "field": "text",
+        "source": "junior!F31",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_yes",
+        "field": "text",
+        "source": "junior!F36",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_maybe",
+        "field": "text",
+        "source": "junior!F37",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_yes",
+        "field": "text",
+        "source": "junior!F38",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_maybe",
+        "field": "text",
+        "source": "junior!F39",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "invite_custom_no",
+        "field": "text",
+        "source": "junior!F40",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "invite_custom_far",
+        "field": "text",
+        "source": "junior!F41",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_day",
+        "field": "text",
+        "source": "junior!F42",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_late",
+        "field": "text",
+        "source": "junior!F43",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_other",
+        "field": "text",
+        "source": "junior!F44",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_fallback",
+        "field": "text",
+        "source": "junior!F45",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_yes",
+        "field": "text",
+        "source": "junior!F54",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "post_rsvp_maybe",
+        "field": "text",
+        "source": "junior!F55",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "post_rsvp_no",
+        "field": "text",
+        "source": "junior!F56",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "greeting",
+        "field": "options.friendly.label",
+        "source": "junior!D8"
+      },
+      {
+        "nodeId": "greeting",
+        "field": "options.coffee.label",
+        "source": "junior!D9"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "options.congrats.label",
+        "source": "junior!D22"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "options.deadline.label",
+        "source": "junior!D23"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "options.yes.label",
+        "source": "junior!D36"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "options.maybe.label",
+        "source": "junior!D37"
+      },
+      {
+        "nodeId": "invite_bridge_1",
+        "field": "text",
+        "source": "junior!I22",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "envelope_intro_1",
+        "field": "text",
+        "source": "junior!I36",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_intro_2",
+        "field": "text",
+        "source": "junior!event.json (dynamic schedule)",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "post_intro_1",
+        "field": "text",
+        "source": "junior!A54",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "text",
+        "source": "junior!A54",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.yes.label",
+        "source": "junior!D54",
+        "correction": "junior confirm subject uses recipient.self"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.maybe.label",
+        "source": "junior!D55",
+        "correction": "junior confirm subject uses recipient.self"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.no.label",
+        "source": "junior!D56",
+        "correction": "junior confirm subject uses recipient.self"
+      },
+      {
+        "nodeId": "post_toolbar_intro",
+        "field": "text",
+        "source": "junior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_home",
+        "field": "text",
+        "source": "junior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_invitation",
+        "field": "text",
+        "source": "junior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_parking",
+        "field": "text",
+        "source": "junior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_thanks",
+        "field": "text",
+        "source": "junior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      }
+    ],
+    "lina/friend": [
+      {
+        "nodeId": "greeting",
+        "field": "text",
+        "source": "friend!A8",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "text",
+        "source": "friend!A22",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "text",
+        "source": "friend!A36",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "greet_friendly",
+        "field": "text",
+        "source": "friend!F8",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_coffee",
+        "field": "text",
+        "source": "friend!F9",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "greet_custom_friendly",
+        "field": "text",
+        "source": "friend!F10",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_tease",
+        "field": "text",
+        "source": "friend!F11",
+        "sourceMood": "sheepish",
+        "resolvedMood": "sheepish"
+      },
+      {
+        "nodeId": "greet_custom_sweet",
+        "field": "text",
+        "source": "friend!F12",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_busy",
+        "field": "text",
+        "source": "friend!F13",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "greet_custom_sarcastic",
+        "field": "text",
+        "source": "friend!F14",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "greet_custom_question",
+        "field": "text",
+        "source": "friend!F15",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_other",
+        "field": "text",
+        "source": "friend!F16",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "greet_custom_fallback",
+        "field": "text",
+        "source": "friend!F17",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_congrats",
+        "field": "text",
+        "source": "friend!F22",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "grad_deadline",
+        "field": "text",
+        "source": "friend!F23",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_congrats",
+        "field": "text",
+        "source": "friend!F24",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_deadline",
+        "field": "text",
+        "source": "friend!F25",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "grad_custom_treat",
+        "field": "text",
+        "source": "friend!F26",
+        "sourceMood": "sheepish",
+        "resolvedMood": "sheepish"
+      },
+      {
+        "nodeId": "grad_custom_surprised",
+        "field": "text",
+        "source": "friend!F27",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "grad_custom_encourage",
+        "field": "text",
+        "source": "friend!F28",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_question",
+        "field": "text",
+        "source": "friend!F29",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "grad_custom_other",
+        "field": "text",
+        "source": "friend!F30",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_fallback",
+        "field": "text",
+        "source": "friend!F31",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_yes",
+        "field": "text",
+        "source": "friend!F36",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_maybe",
+        "field": "text",
+        "source": "friend!F37",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_yes",
+        "field": "text",
+        "source": "friend!F38",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_maybe",
+        "field": "text",
+        "source": "friend!F39",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "invite_custom_no",
+        "field": "text",
+        "source": "friend!F40",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "invite_custom_far",
+        "field": "text",
+        "source": "friend!F41",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_day",
+        "field": "text",
+        "source": "friend!F42",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_late",
+        "field": "text",
+        "source": "friend!F43",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_other",
+        "field": "text",
+        "source": "friend!F44",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_fallback",
+        "field": "text",
+        "source": "friend!F45",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_yes",
+        "field": "text",
+        "source": "friend!F54",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "post_rsvp_maybe",
+        "field": "text",
+        "source": "friend!F55",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "post_rsvp_no",
+        "field": "text",
+        "source": "friend!F56",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "greeting",
+        "field": "options.friendly.label",
+        "source": "friend!D8"
+      },
+      {
+        "nodeId": "greeting",
+        "field": "options.coffee.label",
+        "source": "friend!D9"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "options.congrats.label",
+        "source": "friend!D22"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "options.deadline.label",
+        "source": "friend!D23"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "options.yes.label",
+        "source": "friend!D36"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "options.maybe.label",
+        "source": "friend!D37"
+      },
+      {
+        "nodeId": "invite_bridge_1",
+        "field": "text",
+        "source": "friend!I22",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "envelope_intro_1",
+        "field": "text",
+        "source": "friend!I36",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_intro_2",
+        "field": "text",
+        "source": "friend!event.json (dynamic schedule)",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "post_intro_1",
+        "field": "text",
+        "source": "friend!A54",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "text",
+        "source": "friend!A54",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.yes.label",
+        "source": "friend!D54",
+        "correction": null
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.maybe.label",
+        "source": "friend!D55",
+        "correction": null
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.no.label",
+        "source": "friend!D56",
+        "correction": null
+      },
+      {
+        "nodeId": "post_toolbar_intro",
+        "field": "text",
+        "source": "friend!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_home",
+        "field": "text",
+        "source": "friend!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_invitation",
+        "field": "text",
+        "source": "friend!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_parking",
+        "field": "text",
+        "source": "friend!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_thanks",
+        "field": "text",
+        "source": "friend!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      }
+    ],
+    "lina/senior": [
+      {
+        "nodeId": "greeting",
+        "field": "text",
+        "source": "senior!A8",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "text",
+        "source": "senior!A22",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "text",
+        "source": "senior!A36",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "greet_friendly",
+        "field": "text",
+        "source": "senior!F8",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_coffee",
+        "field": "text",
+        "source": "senior!F9",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "greet_custom_friendly",
+        "field": "text",
+        "source": "senior!F10",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_tease",
+        "field": "text",
+        "source": "senior!F11",
+        "sourceMood": "sheepish",
+        "resolvedMood": "sheepish"
+      },
+      {
+        "nodeId": "greet_custom_sweet",
+        "field": "text",
+        "source": "senior!F12",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_busy",
+        "field": "text",
+        "source": "senior!F13",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "greet_custom_sarcastic",
+        "field": "text",
+        "source": "senior!F14",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "greet_custom_question",
+        "field": "text",
+        "source": "senior!F15",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_other",
+        "field": "text",
+        "source": "senior!F16",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "greet_custom_fallback",
+        "field": "text",
+        "source": "senior!F17",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_congrats",
+        "field": "text",
+        "source": "senior!F22",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "grad_deadline",
+        "field": "text",
+        "source": "senior!F23",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_congrats",
+        "field": "text",
+        "source": "senior!F24",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_deadline",
+        "field": "text",
+        "source": "senior!F25",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "grad_custom_treat",
+        "field": "text",
+        "source": "senior!F26",
+        "sourceMood": "sheepish",
+        "resolvedMood": "sheepish"
+      },
+      {
+        "nodeId": "grad_custom_surprised",
+        "field": "text",
+        "source": "senior!F27",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "grad_custom_encourage",
+        "field": "text",
+        "source": "senior!F28",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_question",
+        "field": "text",
+        "source": "senior!F29",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "grad_custom_other",
+        "field": "text",
+        "source": "senior!F30",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_fallback",
+        "field": "text",
+        "source": "senior!F31",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_yes",
+        "field": "text",
+        "source": "senior!F36",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_maybe",
+        "field": "text",
+        "source": "senior!F37",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_yes",
+        "field": "text",
+        "source": "senior!F38",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_maybe",
+        "field": "text",
+        "source": "senior!F39",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "invite_custom_no",
+        "field": "text",
+        "source": "senior!F40",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "invite_custom_far",
+        "field": "text",
+        "source": "senior!F41",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_day",
+        "field": "text",
+        "source": "senior!F42",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_late",
+        "field": "text",
+        "source": "senior!F43",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_other",
+        "field": "text",
+        "source": "senior!F44",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_fallback",
+        "field": "text",
+        "source": "senior!F45",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_yes",
+        "field": "text",
+        "source": "senior!F54",
+        "sourceMood": "excited",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "post_rsvp_maybe",
+        "field": "text",
+        "source": "senior!F55",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "post_rsvp_no",
+        "field": "text",
+        "source": "senior!F56",
+        "sourceMood": "empathetic",
+        "resolvedMood": "empathetic"
+      },
+      {
+        "nodeId": "greeting",
+        "field": "options.friendly.label",
+        "source": "senior!D8"
+      },
+      {
+        "nodeId": "greeting",
+        "field": "options.coffee.label",
+        "source": "senior!D9"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "options.congrats.label",
+        "source": "senior!D22"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "options.deadline.label",
+        "source": "senior!D23"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "options.yes.label",
+        "source": "senior!D36"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "options.maybe.label",
+        "source": "senior!D37"
+      },
+      {
+        "nodeId": "invite_bridge_1",
+        "field": "text",
+        "source": "senior!I22",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "envelope_intro_1",
+        "field": "text",
+        "source": "senior!I36",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_intro_2",
+        "field": "text",
+        "source": "senior!event.json (dynamic schedule)",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "post_intro_1",
+        "field": "text",
+        "source": "senior!A54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "text",
+        "source": "senior!A54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.yes.label",
+        "source": "senior!D54",
+        "correction": null
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.maybe.label",
+        "source": "senior!D55",
+        "correction": null
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.no.label",
+        "source": "senior!D56",
+        "correction": null
+      },
+      {
+        "nodeId": "post_toolbar_intro",
+        "field": "text",
+        "source": "senior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_home",
+        "field": "text",
+        "source": "senior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_invitation",
+        "field": "text",
+        "source": "senior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_parking",
+        "field": "text",
+        "source": "senior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_thanks",
+        "field": "text",
+        "source": "senior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      }
+    ],
+    "lina/junior": [
+      {
+        "nodeId": "greeting",
+        "field": "text",
+        "source": "junior!A8",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "text",
+        "source": "junior!A22",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "text",
+        "source": "junior!A36",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "greet_friendly",
+        "field": "text",
+        "source": "junior!F8",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_coffee",
+        "field": "text",
+        "source": "junior!F9",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "greet_custom_friendly",
+        "field": "text",
+        "source": "junior!F10",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_tease",
+        "field": "text",
+        "source": "junior!F11",
+        "sourceMood": "sheepish",
+        "resolvedMood": "sheepish"
+      },
+      {
+        "nodeId": "greet_custom_sweet",
+        "field": "text",
+        "source": "junior!F12",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_busy",
+        "field": "text",
+        "source": "junior!F13",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "greet_custom_sarcastic",
+        "field": "text",
+        "source": "junior!F14",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "greet_custom_question",
+        "field": "text",
+        "source": "junior!F15",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "greet_custom_other",
+        "field": "text",
+        "source": "junior!F16",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "greet_custom_fallback",
+        "field": "text",
+        "source": "junior!F17",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_congrats",
+        "field": "text",
+        "source": "junior!F22",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "grad_deadline",
+        "field": "text",
+        "source": "junior!F23",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_congrats",
+        "field": "text",
+        "source": "junior!F24",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_deadline",
+        "field": "text",
+        "source": "junior!F25",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "grad_custom_treat",
+        "field": "text",
+        "source": "junior!F26",
+        "sourceMood": "sheepish",
+        "resolvedMood": "sheepish"
+      },
+      {
+        "nodeId": "grad_custom_surprised",
+        "field": "text",
+        "source": "junior!F27",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "grad_custom_encourage",
+        "field": "text",
+        "source": "junior!F28",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_question",
+        "field": "text",
+        "source": "junior!F29",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "grad_custom_other",
+        "field": "text",
+        "source": "junior!F30",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "grad_custom_fallback",
+        "field": "text",
+        "source": "junior!F31",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_yes",
+        "field": "text",
+        "source": "junior!F36",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_maybe",
+        "field": "text",
+        "source": "junior!F37",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_yes",
+        "field": "text",
+        "source": "junior!F38",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_maybe",
+        "field": "text",
+        "source": "junior!F39",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "invite_custom_no",
+        "field": "text",
+        "source": "junior!F40",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "invite_custom_far",
+        "field": "text",
+        "source": "junior!F41",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_day",
+        "field": "text",
+        "source": "junior!F42",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_late",
+        "field": "text",
+        "source": "junior!F43",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_custom_other",
+        "field": "text",
+        "source": "junior!F44",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "invite_custom_fallback",
+        "field": "text",
+        "source": "junior!F45",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_yes",
+        "field": "text",
+        "source": "junior!F54",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "post_rsvp_maybe",
+        "field": "text",
+        "source": "junior!F55",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "post_rsvp_no",
+        "field": "text",
+        "source": "junior!F56",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "greeting",
+        "field": "options.friendly.label",
+        "source": "junior!D8"
+      },
+      {
+        "nodeId": "greeting",
+        "field": "options.coffee.label",
+        "source": "junior!D9"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "options.congrats.label",
+        "source": "junior!D22"
+      },
+      {
+        "nodeId": "grad_news",
+        "field": "options.deadline.label",
+        "source": "junior!D23"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "options.yes.label",
+        "source": "junior!D36"
+      },
+      {
+        "nodeId": "invite_question",
+        "field": "options.maybe.label",
+        "source": "junior!D37"
+      },
+      {
+        "nodeId": "invite_bridge_1",
+        "field": "text",
+        "source": "junior!I22",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "envelope_intro_1",
+        "field": "text",
+        "source": "junior!I36",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "invite_intro_2",
+        "field": "text",
+        "source": "junior!event.json (dynamic schedule)",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "post_intro_1",
+        "field": "text",
+        "source": "junior!A54",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "text",
+        "source": "junior!A54",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.yes.label",
+        "source": "junior!D54",
+        "correction": "junior confirm subject uses recipient.self"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.maybe.label",
+        "source": "junior!D55",
+        "correction": "junior confirm subject uses recipient.self"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "options.no.label",
+        "source": "junior!D56",
+        "correction": "junior confirm subject uses recipient.self"
+      },
+      {
+        "nodeId": "post_toolbar_intro",
+        "field": "text",
+        "source": "junior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_home",
+        "field": "text",
+        "source": "junior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_invitation",
+        "field": "text",
+        "source": "junior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_parking",
+        "field": "text",
+        "source": "junior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_thanks",
+        "field": "text",
+        "source": "junior!I54",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      }
+    ]
+  },
+  "corrections": [
+    "All three sheets E22: rad_congrats -> grad_congrats (explicit ID typo alias)",
+    "Friend reciprocal pronouns: exact inverted F=E/G=D pairs corrected to F=D/G=E; senior/junior and independent guest roles retained",
+    "junior D36:D37 invitation option subjects -> recipient.self",
+    "Capitalize resolved pronouns at sentence starts, preserving casing elsewhere",
+    "junior D54:D56: confirm option subject -> recipient.self; D8 address -> recipient.addressSender",
+    "senior I54: <em>/<Em> -> speaker.self; strip wrapping quotes and End annotation",
+    "Xưng hô: evaluate direct cell references including shared F/G formulas; do not trust cached strings",
+    "Trim outer whitespace in recipient cells; preserve internal spaces",
+    "Event schedule node generated separately from each profile event.json"
+  ]
+}

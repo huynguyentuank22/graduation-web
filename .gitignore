@@ -9,3 +9,5 @@ playwright-report/
 test-results/
 
 outputs/
+private/
+__pycache__/

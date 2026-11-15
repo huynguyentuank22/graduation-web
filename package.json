@@ -6,7 +6,10 @@
     "build": "node scripts/build.mjs",
     "test": "node --test",
     "start": "node --env-file-if-exists=.env scripts/dev.mjs",
-    "test:ui": "node scripts/verify-ui.mjs"
+    "test:ui": "node scripts/verify-ui.mjs",
+    "import:dialogue": "python scripts/import-dialogue-workbook.py",
+    "test:personalization": "node scripts/verify-personalization.mjs",
+    "links:recipients": "node scripts/export-recipient-links.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0"

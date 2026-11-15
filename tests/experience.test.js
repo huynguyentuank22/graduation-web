@@ -20,7 +20,7 @@ for (const profile of ['huy','lina']) {
       while(engine.current().type==='dialogue') engine.advance();
       assert.deepEqual(engine.current().options.map(o=>o.id),['yes','maybe','no']);
       engine.choose(choice); progress.checkpoint(engine.current(),choice);
-      assert.equal(engine.current().portraitMood,{yes:'happy',maybe:'thoughtful',no:'empathetic'}[choice]);
+      assert.equal(engine.current().portraitMood,{yes:'happy',maybe:'thoughtful',no:'thoughtful'}[choice]);
       for(let guard=0;engine.current().type!=='end';guard++) {
         assert.ok(guard<30); assert.equal(progress.canSkip(),false);
         engine.advance(); progress.checkpoint(engine.current());

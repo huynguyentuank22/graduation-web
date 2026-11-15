@@ -1,6 +1,7 @@
 // Durable progress contains only graph checkpoints and the latest local answer.
-export function createProgress(flow, profileId, storage) {
-  const key = `graduation:v3:${profileId}:default`;
+export function createProgress(flow, profileId, storage, { recipientKey = 'default' } = {}) {
+  if (!/^(?:default|[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(recipientKey) || recipientKey.length > 100) throw Error('Invalid recipient checkpoint key');
+  const key = `graduation:v3:${profileId}:${recipientKey}`;
   const nodes = new Map(flow.nodes.map(node => [node.id, node]));
   const post = new Set();
   const visit = id => {
@@ -11,11 +12,11 @@ export function createProgress(flow, profileId, storage) {
   };
   visit(flow.postInvitationStartNodeId);
   const phaseFor = id => id === flow.completionNodeId ? 'completed' : id === flow.invitationNodeId ? 'invitation_story' : post.has(id) ? 'post_dialogue' : nodes.get(id)?.type === 'reveal' ? 'envelope' : 'pre_dialogue';
-  let state = { version: 3, profileId, recipientKey: 'default', flowRevision: flow.contentRevision,
+  let state = { version: 3, profileId, recipientKey, flowRevision: flow.contentRevision,
     currentNodeId: flow.startNodeId, phase: phaseFor(flow.startNodeId), invitationOpened: false, experienceCompleted: false, lastPostChoice: null };
   try {
     const saved = JSON.parse(storage?.getItem(key) ?? 'null');
-    if (saved?.version === 3 && saved.profileId === profileId && saved.recipientKey === 'default' && saved.flowRevision === flow.contentRevision && nodes.has(saved.currentNodeId)) {
+    if (saved?.version === 3 && saved.profileId === profileId && saved.recipientKey === recipientKey && saved.flowRevision === flow.contentRevision && nodes.has(saved.currentNodeId)) {
       const n = nodes.get(saved.currentNodeId);
       if (saved.phase === phaseFor(n.id) && (!post.has(n.id) || saved.invitationOpened === true) && (n.id !== flow.completionNodeId || saved.experienceCompleted === true)) {
         state = { ...state, currentNodeId: n.type === 'input' ? n.back : n.id,

@@ -3,6 +3,7 @@ import { normalizeMessage } from './dialogue/input.js';
 import { createDialogueEngine } from './dialogue/engine.js';
 import { inspectDialogue } from './dialogue/validate.js';
 import { createProgress } from './experience/progress.js';
+import { defaultContext, prepareFlow } from './dialogue/personalization.js';
 
 const app = document.querySelector('#app');
 const fetchJson = async path => {
@@ -66,8 +67,7 @@ const formatDate = value => new Intl.DateTimeFormat('vi-VN', {
 }).format(new Date(`${value}T00:00:00Z`));
 
 try {
-  const [flow, event, characters, assets, ui, responseBanks, profile, parking] = await Promise.all([
-    fetchJson('./src/data/conversation.vi.json'),
+  const [event, characters, assets, ui, responseBanks, profile, parking] = await Promise.all([
     fetchJson('./src/data/event.json'),
     fetchJson('./src/data/characters.json'),
     fetchJson('./src/data/assets.json'),
@@ -76,13 +76,25 @@ try {
     fetchJson('./src/data/profile.json'),
     fetchJson('./src/data/parking.vi.json')
   ]);
+  let context = defaultContext(profile.id);
+  try {
+    const response = await fetch(`./api/invitation-context${location.search}`, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw Error('Context unavailable');
+    const candidate = await response.json();
+    if (candidate.profileId !== profile.id || !['friend','senior','junior'].includes(candidate.dialogueType) || typeof candidate.recipientKey !== 'string' || candidate.recipientKey.length > 100 || !/^(?:default|[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(candidate.recipientKey)) throw Error('Invalid context');
+    context = candidate;
+  } catch { /* Context service unavailable: neutral friend default, never guessed names. */ }
+  const template = await fetchJson(`./src/data/dialogues/${context.dialogueType}.vi.json`);
+  let flow;
+  try { flow = prepareFlow(template, context); }
+  catch { context = defaultContext(profile.id); flow = prepareFlow(await fetchJson('./src/data/dialogues/friend.vi.json'), context); }
   if (typeof profile.tabTitle === 'string' && profile.tabTitle.trim()) document.title = profile.tabTitle;
   const report = inspectDialogue(flow, characters, responseBanks.banks);
   if (report.errors.length) throw new Error(report.errors.join('; '));
   if (report.warnings.length) console.warn('Cảnh báo hội thoại:', report.warnings);
   let storage;
   try { storage = window.localStorage; } catch { /* In-memory progress works without storage. */ }
-  const progress = createProgress(flow, profile.id, storage);
+  const progress = createProgress(flow, profile.id, storage, { recipientKey: context.recipientKey });
   const engine = createDialogueEngine(flow, {
     banks: responseBanks.banks,
     initialNodeId: progress.get().currentNodeId,
@@ -100,6 +112,7 @@ try {
   let dialoguePanel = null;
   let overlay = null;
   let transitioning = false;
+  let measuringLayout = false;
 
   function clearTimers() {
     pendingRequest?.abort();
@@ -118,8 +131,6 @@ try {
     render();
   }
   function replay() {
-    initialDialoguePanel = null;
-    app.style.removeProperty('--dialogue-panel-min-height');
     navigate(() => engine.replay());
   }
   function useHash(invitation) {
@@ -488,7 +499,7 @@ try {
         completeText = null;
         lastCompletedAt = performance.now();
       };
-      if (reducedMotion.matches) finish();
+      if (reducedMotion.matches || measuringLayout) finish();
       else {
         isTyping = true;
         completeText = finish;
@@ -594,19 +605,42 @@ try {
     scene.append(reveal);
   }
 
-  let initialDialoguePanel = null;
+  const layoutReferences = [];
+  function buildLayoutReferences() {
+    const stage = el('section', '', 'scene');
+    Object.assign(stage.style, { position: 'absolute', width: '100%', visibility: 'hidden', pointerEvents: 'none' });
+    app.append(stage);
+    const originalPanel = dialoguePanel;
+    dialoguePanel = null;
+    measuringLayout = true;
+    try {
+      for (const node of flow.nodes.filter(n => ['dialogue', 'choice', 'end'].includes(n.type))) {
+        const panel = renderDialogue(node, stage);
+        const reference = panel.cloneNode(true);
+        reference.style.minHeight = '0';
+        reference.style.position = 'absolute';
+        reference.style.visibility = 'hidden';
+        reference.style.pointerEvents = 'none';
+        layoutReferences.push(reference);
+      }
+    } finally {
+      clearTimers(); stage.remove(); dialoguePanel = originalPanel; measuringLayout = false;
+    }
+  }
   function updateDialoguePanelHeight() {
-    if (!initialDialoguePanel) return;
+    if (!layoutReferences.length) return;
     const scene = app.querySelector('.scene');
     if (!scene) return;
-    const reference = initialDialoguePanel.cloneNode(true);
-    reference.style.minHeight = '0';
-    reference.style.position = 'absolute';
-    reference.style.visibility = 'hidden';
-    reference.style.pointerEvents = 'none';
-    scene.append(reference);
-    app.style.setProperty('--dialogue-panel-min-height', `${reference.getBoundingClientRect().height}px`);
-    reference.remove();
+    let height = 0;
+    const style = getComputedStyle(scene);
+    const availableWidth = scene.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    for (const reference of layoutReferences) {
+      reference.style.width = `${Math.min(availableWidth, 1120)}px`;
+      scene.append(reference);
+      height = Math.max(height, reference.getBoundingClientRect().height);
+      reference.remove();
+    }
+    app.style.setProperty('--dialogue-panel-min-height', `${Math.ceil(height)}px`);
   }
 
   function render() {
@@ -642,16 +676,15 @@ try {
     } else {
       renderDialogue(node, scene);
     }
-    const panel = scene.querySelector('.dialogue-panel');
-    if (panel && !initialDialoguePanel) {
-      initialDialoguePanel = panel.cloneNode(true);
-      initialDialoguePanel.querySelector('.dialogue-text').textContent = node.text ?? node.prompt;
-      updateDialoguePanelHeight();
-    }
+    if (!app.style.getPropertyValue('--dialogue-panel-min-height')) updateDialoguePanelHeight();
   }
 
   window.addEventListener('hashchange', () => {
     useHash(engine.current().type === 'invitation');
+  });
+  const initialSearch = location.search;
+  window.addEventListener('popstate', () => {
+    if (location.search !== initialSearch) { clearTimers(); location.reload(); }
   });
   window.addEventListener('keydown', event => {
     if (overlay || transitioning || app.querySelector('dialog[open]')) return;
@@ -671,6 +704,7 @@ try {
     cancelAnimationFrame(resizeFrame);
     resizeFrame = requestAnimationFrame(updateDialoguePanelHeight);
   });
+  buildLayoutReferences();
   render();
 } catch (error) {
   console.error(error);

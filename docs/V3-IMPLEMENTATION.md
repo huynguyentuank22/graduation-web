@@ -17,7 +17,7 @@ Nguồn yêu cầu: [SPEC-v3.md](SPEC-v3.md), kế thừa SPEC.md và SPEC-v2.md
 - Phase 11 giới hạn không đổi graph/thiệp là phạm vi riêng phase 11. Phase 12–14 là phạm vi V3 mới theo SPEC-v3, không mở lại toàn bộ redesign giao diện.
 - SPEC-v3 §3.3 vừa nêu ba reply có chung next, vừa cho tách reply dài. Mặc định giữ chung next; nếu tách, kiểm tra đường nhánh tới cùng điểm hội tụ, không buộc renderer nhận ID reply cụ thể.
 - Dùng contentRevision của flow ánh xạ flowRevision của progress; document rõ trước khi triển khai persistence.
-- Tính năng xưng hô chưa được nối runtime. Phase 16 tùy chọn; đường chính dùng copy profile hoàn chỉnh và recipientKey default. Không tự công bố recipients mẫu hoặc coi cá nhân hóa đã có.
+- Cá nhân hóa đã triển khai local qua [phase 18–20](PERSONALIZATION-IMPLEMENTATION.md): workbook senior/junior/friend + Xưng hô, context server theo ?to, progress riêng từng mã, không public registry. Production chưa cấu hình registry/deploy; xem [kết quả](phase-20-personalized-links-qa/RESULTS.md).
 - Parking đã có ba điểm do chủ thiệp cung cấp; overlay hiển thị loại xe, giờ và giá tham khảo, giá chưa biết dùng null. Hai icon người dùng cung cấp nằm trong public/assets/ui, đang dùng ở mức source draft; lỗi ảnh vẫn giữ nút có nhãn.
 - RSVP sau thiệp là lựa chọn local gần nhất, không có API ghi nhận; giữ câu V2 theo yêu cầu và rà copy hỏi lặp trước khi sửa.
 

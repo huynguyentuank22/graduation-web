@@ -66,6 +66,7 @@ try {
   const profileResponse = await page.request.get(new URL('./src/data/profile.json', baseUrl).toString());
   assert.equal(profileResponse.status(), 200);
   const profile = await profileResponse.json();
+  const defaultFlow=await (await page.request.get(new URL('/src/data/conversation.vi.json',baseUrl).toString())).json();
   await expect(page).toHaveTitle(profile.tabTitle);
   const faviconPath = await page.locator('link[rel="icon"]').getAttribute('href');
   assert.equal(faviconPath, '/public/assets/invitation/graduation_cap_icon_source.png');
@@ -75,7 +76,7 @@ try {
   
   await page.getByLabel('Câu trả lời của bạn').fill('hi');
   await page.getByRole('button',{name:'Gửi',exact:true}).click();
-  await page.getByText('Tui đọc được tin nhắn của bạn rồi nè!',{exact:false}).waitFor();
+  await expect(page.locator('.dialogue-text')).toHaveText(defaultFlow.nodes.find(n=>n.id==='greet_custom_fallback').text);
   await expect(page.getByRole('button',{name:'Bỏ qua hội thoại'})).toHaveCount(0);
   await reachInvitation(page);
   await page.locator('.invitation-card').waitFor();
@@ -178,7 +179,7 @@ try {
   const stableScene = await page.locator('.scene').elementHandle();
   const stablePanel = await page.locator('.dialogue-panel').elementHandle();
   const choiceFrameHeight=await page.locator('.dialogue-panel').evaluate(e=>e.getBoundingClientRect().height);
-  await page.getByRole('button',{name:'Hellooo! Dạo này sao rồi?',exact:true}).click();
+  await page.locator('.choice-button').first().click();
   await page.locator('.dialogue-panel:not(.has-choices)').waitFor();
   assert.equal(await page.evaluate(scene=>document.querySelector('.scene')===scene,stableScene),true,'dialogue scene should remain mounted across node changes');
   assert.equal(await page.evaluate(panel=>document.querySelector('.dialogue-panel')===panel,stablePanel),true,'dialogue panel and portrait should remain mounted across node changes');

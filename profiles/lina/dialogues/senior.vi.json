@@ -1,0 +1,503 @@
+{
+  "schemaVersion": "3.0",
+  "flowId": "graduation-invitation-2026",
+  "startNodeId": "greeting",
+  "invitationNodeId": "invitation",
+  "nodes": [
+    {
+      "id": "greet_friendly",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "happy",
+      "next": "grad_news",
+      "text": "Dạ em vẫn ổn ạ, hơi quay cuồng trong công việc một xíu nhưng bù lại em có tin siêu vui muốn khoe với {{recipient.address}} nè!"
+    },
+    {
+      "id": "greet_coffee",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "playful",
+      "next": "grad_news",
+      "text": "Haha, {{recipient.address}} bắt bài nhanh quá ạ. Em có một chiếc tin siêu đặc biệt muốn nói với {{recipient.address}} ạ!"
+    },
+    {
+      "id": "greeting",
+      "type": "choice",
+      "sceneId": "greeting",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "options": [
+        {
+          "id": "friendly",
+          "next": "greet_friendly",
+          "label": "{{recipient.self}} vẫn ổn, còn em sao rồi?"
+        },
+        {
+          "id": "coffee",
+          "next": "greet_coffee",
+          "label": "Chà, nay có tin gì vui mà xuất hiện bất ngờ vậy ta?"
+        },
+        {
+          "id": "custom",
+          "next": "greet_input",
+          "label": "Tự nhập..."
+        }
+      ],
+      "text": "Em chào {{recipient.address}}. Lâu rồi không gặp, dạo này {{recipient.address}} thế nào rồi ạa?"
+    },
+    {
+      "id": "greet_custom_friendly",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "happy",
+      "next": "grad_news",
+      "text": "Dạ em vẫn ổn áp ạ! Mà hôm nay em có chuyện vui muốn khoe với {{recipient.address}} nè!"
+    },
+    {
+      "id": "greet_custom_tease",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "sheepish",
+      "next": "grad_news",
+      "text": "Dạ em biết em hơi mất tích lâu rồi ạ. Nhưng cho em khoe tin vui lần này nhé!"
+    },
+    {
+      "id": "greet_custom_sweet",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "happy",
+      "next": "grad_news",
+      "text": "Dạaa, {{recipient.address}} dễ thương quá trời. Nhân tiện cho em khoe một chuyện vui xíu nha!"
+    },
+    {
+      "id": "greet_custom_busy",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "thoughtful",
+      "next": "grad_news",
+      "text": "Dạ, dạo này ai cũng bận nhiều việc. Em có một tin mới muốn chia sẻ ạ."
+    },
+    {
+      "id": "greet_custom_sarcastic",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "playful",
+      "next": "grad_news",
+      "text": "Dạ em xin nhận chiếc cà khịa này ạ. Nhưng cho em flex nhẹ một chuyện trước được hông?"
+    },
+    {
+      "id": "greet_custom_question",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "happy",
+      "next": "grad_news",
+      "text": "Dạ có chuyện lớn thật ạ... Mà là chuyện vui nha, {{recipient.address}} đừng lo. Để em kể nghe nè!"
+    },
+    {
+      "id": "greet_custom_other",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "next": "grad_news",
+      "text": "Dạaa. À mà sẵn tiện em có một tin vui muốn chia sẻ với {{recipient.address}} nè!"
+    },
+    {
+      "id": "greet_custom_fallback",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "next": "grad_news",
+      "text": "Dạ em có một chuyện vui muốn khoe với {{recipient.address}} ạ!"
+    },
+    {
+      "id": "greet_input",
+      "type": "input",
+      "sceneId": "greeting",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "responseBankId": "greeting",
+      "fallbackNext": "greet_custom_fallback",
+      "back": "greeting",
+      "prompt": "Câu trả lời của bạn"
+    },
+    {
+      "id": "grad_congrats",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "happy",
+      "next": "invite_bridge_1",
+      "text": "Dạ em cảm ơn {{recipient.address}} nhiều ạ! Cuối cùng cũng đến ngày được flex chiếc bằng tốt nghiệp rồi, hehe."
+    },
+    {
+      "id": "grad_deadline",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "next": "invite_bridge_1",
+      "text": "Dạ đúng rồi ạ! Mới ngày nào còn là tân sinh viên, chớp mắt một cái đã sắp thành cựu sinh viên rồi."
+    },
+    {
+      "id": "grad_news",
+      "type": "choice",
+      "sceneId": "graduation_news",
+      "speakerId": "lina",
+      "portraitMood": "happy",
+      "options": [
+        {
+          "id": "congrats",
+          "next": "grad_congrats",
+          "label": "Chúc mừng em nhé!"
+        },
+        {
+          "id": "deadline",
+          "next": "grad_deadline",
+          "label": "Nhanh thật, vậy là sắp ra trường rồi!"
+        },
+        {
+          "id": "custom",
+          "next": "grad_input",
+          "label": "Tự nhập..."
+        }
+      ],
+      "text": "Tadaa! Sau 4 năm bị deadline dí và vài tháng chạy đồ án muốn xỉu thì cuối cùng em cũng sắp tốt nghiệp Đại học Bách khoa rồi ạ!"
+    },
+    {
+      "id": "grad_custom_congrats",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "next": "invite_bridge_1",
+      "text": "Dạ em cảm ơn {{recipient.address}} nhiều ạ. Nghe được những lời này của {{recipient.address}} làm em rất vui!"
+    },
+    {
+      "id": "grad_custom_deadline",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "playful",
+      "next": "invite_bridge_1",
+      "text": "Dạ, cuối cùng cũng sống sót qua những mùa deadline không hồi kết rồi ạ."
+    },
+    {
+      "id": "grad_custom_treat",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "sheepish",
+      "next": "invite_bridge_1",
+      "text": "Dạ chiếc kèo này em xin phép ghi sổ nợ ạ. Nhưng trước tiên cho em mời {{recipient.address}} đến chung vui với em nha!"
+    },
+    {
+      "id": "grad_custom_surprised",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "playful",
+      "next": "invite_bridge_1",
+      "text": "Dạ thật 100% luôn ạ. Chính em còn thấy nhanh nữa, mới ngày nào nhập học mà giờ được nhận bằng rồi!"
+    },
+    {
+      "id": "grad_custom_encourage",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "next": "invite_bridge_1",
+      "text": "Dạ em cảm ơn {{recipient.address}} đã quan tâm. Chặng đường tiếp theo chắc còn nhiều thử thách, nhưng trước mắt cho em ăn mừng một xíu đã nha, hihi."
+    },
+    {
+      "id": "grad_custom_question",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "happy",
+      "next": "invite_intro_2",
+      "text": "Dạ để em bật mí ngày giờ và địa điểm cụ thể cho {{recipient.address}} ngay đây nhen!"
+    },
+    {
+      "id": "grad_custom_other",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "next": "invite_bridge_1",
+      "text": "Dạ. Mà nhân dịp đặc biệt này, em còn một điều muốn gửi đến {{recipient.address}} nữa nè!"
+    },
+    {
+      "id": "grad_custom_fallback",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "next": "invite_bridge_1",
+      "text": "Dạ, em vui lắm vì cuối cùng cũng đến cột mốc này. Mà nhân dịp đặc biệt này, em còn một điều muốn gửi đến {{recipient.address}} nữa nè!"
+    },
+    {
+      "id": "grad_input",
+      "type": "input",
+      "sceneId": "graduation_news",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "responseBankId": "graduation_news",
+      "fallbackNext": "grad_custom_fallback",
+      "back": "grad_news",
+      "prompt": "Câu trả lời của bạn"
+    },
+    {
+      "id": "invite_yes",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "happy",
+      "next": "envelope_intro_1",
+      "text": "Dạaa, nghe vậy là em mừng quá ạ! Nhưng vẫn phải gửi {{recipient.address}} chiếc thiệp em chuẩn bị nữa nè!"
+    },
+    {
+      "id": "invite_maybe",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "next": "envelope_intro_1",
+      "text": "Dạ được luôn ạ! Em đã chuẩn bị một chiếc thiệp xinh xinh, mời {{recipient.address}} mở xem nha!"
+    },
+    {
+      "id": "invite_question",
+      "type": "choice",
+      "sceneId": "attendance",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "options": [
+        {
+          "id": "yes",
+          "next": "invite_yes",
+          "label": "Chốt kèo luôn, {{recipient.self}} sẽ đến!"
+        },
+        {
+          "id": "maybe",
+          "next": "invite_maybe",
+          "label": "Để {{recipient.self}} xem thiệp trước nha!"
+        },
+        {
+          "id": "custom",
+          "next": "invite_input",
+          "label": "Tự nhập..."
+        }
+      ],
+      "text": "Không biết {{recipient.address}} có muốn chốt kèo chung vui với em luôn hông, hay muốn ngó qua chiếc thiệp mời nho nhỏ trước ạ?"
+    },
+    {
+      "id": "invite_custom_yes",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "happy",
+      "next": "envelope_intro_1",
+      "text": "Dạaa, vậy thì tuyệt vời quá! Để em gửi {{recipient.address}} thông tin chi tiết nha!"
+    },
+    {
+      "id": "invite_custom_maybe",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "thoughtful",
+      "next": "envelope_intro_1",
+      "text": "Dạ được chứ ạ! {{recipient.address}} cứ xem ngày giờ và địa điểm trước rồi mình quyết định sau nha!"
+    },
+    {
+      "id": "invite_custom_no",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "thoughtful",
+      "next": "envelope_intro_1",
+      "text": "Dạ tiếc một xíu nhưng không sao đâu ạ. Em vẫn muốn gửi {{recipient.address}} chiếc thiệp để chia sẻ cột mốc này nè!"
+    },
+    {
+      "id": "invite_custom_far",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "next": "envelope_intro_1",
+      "text": "Dạ em hiểu ạ! {{recipient.address}} cứ xem thiệp trước nha, không tiện đi xa cũng không sao đâu ạ!"
+    },
+    {
+      "id": "invite_custom_day",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "happy",
+      "next": "envelope_intro_1",
+      "text": "Dạ tất cả thông tin em đã để trong thiệp rồi ạ! Để em gửi {{recipient.address}} xem ngay nè!"
+    },
+    {
+      "id": "invite_custom_late",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "happy",
+      "next": "envelope_intro_1",
+      "text": "Dạ được ạ! {{recipient.address}} xem lịch trên thiệp rồi mình canh giờ gặp nhau chụp vài chiếc ảnh xinh nha! Đến nơi thì gọi SĐT của em, để em ra đón vào nhen."
+    },
+    {
+      "id": "invite_custom_other",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "next": "envelope_intro_1",
+      "text": "Dạaa, vậy để em gửi thiệp trước nha! {{recipient.address}} xem rồi quyết định sau cũng được ạ! 💌"
+    },
+    {
+      "id": "invite_custom_fallback",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "next": "envelope_intro_1",
+      "text": "Dạ để em gửi thiệp mời cho {{recipient.address}} xem thông tin trước nha! 💌"
+    },
+    {
+      "id": "invite_input",
+      "type": "input",
+      "sceneId": "attendance",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "responseBankId": "attendance",
+      "fallbackNext": "invite_custom_fallback",
+      "back": "invite_question",
+      "prompt": "Câu trả lời của bạn"
+    },
+    {
+      "id": "invite_bridge_1",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "next": "invite_intro_2",
+      "text": "Nhân dịp chính thức chuẩn bị thoát kiếp sinh viên, em muốn mời {{recipient.address}} đến chung vui và lưu lại một chút kỷ niệm cùng em ạ!"
+    },
+    {
+      "id": "invite_intro_2",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "happy",
+      "next": "invite_question",
+      "text": "Lễ tốt nghiệp Khoa Quản lý Công nghiệp ngày {{ceremonies.faculty.date}}."
+    },
+    {
+      "id": "envelope_intro_1",
+      "type": "dialogue",
+      "speakerId": "lina",
+      "portraitMood": "happy",
+      "next": "envelope",
+      "text": "Và đây là chiếc thiệp mời em đã chuẩn bị riêng để gửi đến {{recipient.address}} nè! {{recipient.address}} mở ra xem nhaaa!"
+    },
+    {
+      "id": "envelope",
+      "type": "reveal",
+      "effect": "envelope-open",
+      "buttonLabel": "Mở thiệp mời",
+      "next": "invitation"
+    },
+    {
+      "id": "invitation",
+      "type": "invitation",
+      "eventId": "lina-graduation-2026",
+      "next": "post_intro_1"
+    },
+    {
+      "id": "post_rsvp_yes",
+      "type": "dialogue",
+      "next": "post_toolbar_intro",
+      "speakerId": "lina",
+      "text": "Dạaa, quá tuyệt vời luôn ạ! Em sẽ mong chờ được gặp {{recipient.address}} hôm đó lắm luôn! Nhớ lưu lại lịch hẹn của tụi mình nha!",
+      "portraitMood": "happy"
+    },
+    {
+      "id": "post_rsvp_maybe",
+      "type": "dialogue",
+      "next": "post_toolbar_intro",
+      "speakerId": "lina",
+      "text": "Dạ không sao đâu ạ! {{recipient.address}} cứ xem lịch thật kỹ nha. Khi nào chốt được thì báo em một tiếng, em luôn rất vui nếu {{recipient.address}} đến được!",
+      "portraitMood": "thoughtful"
+    },
+    {
+      "id": "post_rsvp_no",
+      "type": "dialogue",
+      "next": "post_toolbar_intro",
+      "speakerId": "lina",
+      "text": "Dạ hơi tiếc một xíu nhưng em hiểu mà ạ! Cảm ơn {{recipient.address}} đã dành thời gian xem thiệp của em nha. Biết đâu mình sẽ có dịp gặp nhau và chụp bù một chiếc ảnh thật xinh! Hoặc nếu {{recipient.address}} có suy nghĩ lại thì báo em nhen.",
+      "portraitMood": "empathetic"
+    },
+    {
+      "id": "post_intro_1",
+      "type": "dialogue",
+      "next": "post_rsvp_question",
+      "speakerId": "lina",
+      "text": "Vậy là {{recipient.address}} đã ngó qua chiếc thiệp nhỏ của em rồi đó ạ!",
+      "portraitMood": "neutral"
+    },
+    {
+      "id": "post_rsvp_question",
+      "type": "choice",
+      "speakerId": "lina",
+      "text": "Không biết hôm ấy em có cơ hội được gặp {{recipient.address}} ngoài đời để chụp vài chiếc ảnh kỷ niệm không ta?",
+      "portraitMood": "neutral",
+      "sceneId": "post_invitation_rsvp",
+      "options": [
+        {
+          "id": "yes",
+          "next": "post_rsvp_yes",
+          "label": "Có nha, {{recipient.self}} sẽ đến!"
+        },
+        {
+          "id": "maybe",
+          "next": "post_rsvp_maybe",
+          "label": "{{recipient.self}} chưa chắc nữa, đang phân vân @@"
+        },
+        {
+          "id": "no",
+          "next": "post_rsvp_no",
+          "label": "Tiếc quá, {{recipient.self}} không đến được rồi."
+        }
+      ]
+    },
+    {
+      "id": "post_toolbar_intro",
+      "type": "dialogue",
+      "next": "post_toolbar_home",
+      "speakerId": "lina",
+      "text": "À, {{speaker.self}} sẽ hiện luôn 3 nút ở góc phải, để {{recipient.address}} tiện theo dõi lại thông tin nếu cần nhen.",
+      "portraitMood": "neutral"
+    },
+    {
+      "id": "post_toolbar_home",
+      "type": "dialogue",
+      "next": "post_toolbar_invitation",
+      "speakerId": "lina",
+      "text": "Nút Home sẽ bắt đầu lại đoạn hội thoại hoặc khi {{recipient.address}} có nhu cầu confirm sẽ tham gia.",
+      "portraitMood": "neutral"
+    },
+    {
+      "id": "post_toolbar_invitation",
+      "type": "dialogue",
+      "next": "post_toolbar_parking",
+      "speakerId": "lina",
+      "text": "Nút Thư để xem thiệp mời của {{speaker.self}} ngay mà không cần quay lại đoạn hội thoại. Đặc biệt, rất tiện nếu {{recipient.address}} cần link Google Map đến trường và Bản đồ của trường đó!",
+      "portraitMood": "neutral"
+    },
+    {
+      "id": "post_toolbar_parking",
+      "type": "dialogue",
+      "next": "post_thanks",
+      "speakerId": "lina",
+      "text": "Nút List danh sách gợi ý bãi đậu xe máy. {{recipient.address}} mình nên để xe ở tại trường nhen. Nếu mình đi chung nhóm để giảm số lượng xe được thì rất recommend nhen @@ {{speaker.self}} lo các bãi gửi xe sẽ rất chật và khó gửi xe.",
+      "portraitMood": "neutral"
+    },
+    {
+      "id": "post_thanks",
+      "type": "dialogue",
+      "next": "experience_complete",
+      "speakerId": "lina",
+      "text": "Vậy nhen! Cảm ơn {{recipient.address}} đã dành thời gian nghe {{speaker.self}} kể chuyện vui hôm nay. Mong là {{speaker.self}} cũng sớm được nghe tin vui từ {{recipient.address}} nữa chứ, hihi!",
+      "portraitMood": "neutral"
+    },
+    {
+      "id": "experience_complete",
+      "type": "end",
+      "speakerId": "lina",
+      "portraitMood": "neutral",
+      "text": "Vậy nhen! Cảm ơn {{recipient.address}} đã dành thời gian nghe {{speaker.self}} kể chuyện vui hôm nay. Mong là {{speaker.self}} cũng sớm được nghe tin vui từ {{recipient.address}} nữa chứ, hihi!"
+    }
+  ],
+  "contentRevision": "personalized-423b5ccd59b6-2",
+  "postInvitationStartNodeId": "post_intro_1",
+  "completionNodeId": "experience_complete",
+  "dialogueType": "senior",
+  "profileId": "lina",
+  "sourceRevision": "423b5ccd59b62654ebb9a7a4f2b1aa27d2f5b58985dfacd037f36986d7f24aa9"
+}

@@ -1,11 +1,11 @@
-# Điền cách xưng hô theo người nhận
+# Hội thoại và xưng hô theo người nhận
 
-Hiện chỉ có dữ liệu mẫu; website chưa đọc `?to=...` và chưa thay cách xưng hô.
+Nguồn do chủ thiệp chỉ định: `outputs/dialogue-tree-v2/cay-hoi-thoai-v2.xlsm`, sheet `Xưng hô` cùng ba sheet `senior`, `junior`, `friend`. Đã import và nối `?to` ở local. Registry thật nằm trong `private/recipients.json`, không commit/public; production cần server environment riêng. Xem [kết quả](phase-20-personalized-links-qa/RESULTS.md) và [vận hành](phase-20-personalized-links-qa/OPERATIONS.md).
 
-- Huy: `profiles/huy/recipients.vi.json`.
-- Lina: `profiles/lina/recipients.vi.json`.
-- Mỗi key trong `recipients` là mã người nhận dự kiến cho link `/?to=nam`. Dùng chữ thường không dấu, số và dấu gạch ngang; mỗi người một mã riêng.
-- Các mục `example-*` chỉ minh họa. Sao chép mục phù hợp, đổi key/tên/xưng hô và đặt `isExample: false`; xóa mục mẫu khi đã điền xong.
+- Cột A chọn profile site Huy/Lina; B là mã link, C tên gọi; D–G là bốn vai đại từ, H chọn kịch bản.
+- Nhóm hợp lệ là `senior`, `junior`, `friend`, đúng tên sheet. Không suy ra nhóm từ tên hoặc giới tính; không tự tạo nhóm teachers.
+- Có mã hợp lệ thì chọn đúng dòng trong profile; không có mã dùng nội dung sheet friend với xưng hô mặc định tui/bạn. Mã sai/rỗng/lặp đề xuất fallback cùng default.
+- Sheet `Cay hoi thoai` không còn là nguồn copy/default cho phần sắp triển khai. Các JSON `profiles/*/recipients.vi.json` hiện tại vẫn là mẫu cũ, không được lấn át workbook.
 
 | Trường | Ý nghĩa | Ví dụ gửi cho chị Linh |
 | --- | --- | --- |
@@ -14,8 +14,12 @@ Hiện chỉ có dữ liệu mẫu; website chưa đọc `?to=...` và chưa tha
 | `address` | Người mời gọi người nhận | `chị` |
 | `recipientSelf` | Người nhận tự xưng trong các option soạn sẵn | `chị` |
 | `recipientAddress` | Người nhận gọi người mời trong các option | `em` |
-| `tone` | Nhóm giọng nói dự kiến | `friends`, `seniors`, `teachers` |
+| `dialogueType` | Cột H, nhóm kịch bản | `senior`, `junior`, `friend` |
 
 Ví dụ: người mời nói “Em gửi chị thiệp mời”; option của chị trả lời “Chị chúc mừng em nha!”. Không tự đổi nội dung người nhận gõ.
 
-`defaults` dành cho link không có mã hoặc mã không hợp lệ khi triển khai sau. Nhóm giọng nói cần có lời thoại phù hợp riêng, không chỉ thay đại từ. Không tự suy ra xưng hô từ tên hoặc giới tính. Danh sách này không ghi nhận RSVP; chỉ điền thông tin cần để xưng hô, không thêm số điện thoại hoặc dữ liệu riêng tư không cần thiết.
+Đại từ ở option thuộc vai khách; ở lời thoại/reply thuộc vai người mời. Không thay `<anh/chị>` hoặc `<tui/tao>` giống nhau trên toàn văn. Theo yêu cầu mới, dùng các ảnh hiện có; warm → neutral, excited → happy.
+
+Ghi chú workbook về dòng 8–13 là mẫu đã cũ; không bỏ các dòng có dữ liệu chỉ theo số hàng. Các điểm cần rà, gồm option xác nhận junior, nằm ở [đối chiếu workbook](phase-18-recipient-dialogue-data/WORKBOOK-REVIEW.md).
+
+Danh bạ phục vụ chọn nội dung và xuất link, không ghi nhận RSVP. Không tự public toàn registry, chép khách thật vào fixture/preview hoặc gửi tin. Cần chốt phương án cấp registry vào deploy và domain profile trước khi phát hành link.

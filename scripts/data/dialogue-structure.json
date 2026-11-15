@@ -1,0 +1,348 @@
+{
+  "schemaVersion": "3.0",
+  "flowId": "graduation-invitation-2026",
+  "startNodeId": "greeting",
+  "invitationNodeId": "invitation",
+  "nodes": [
+    {
+      "id": "greet_friendly",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "neutral",
+      "next": "grad_news"
+    },
+    {
+      "id": "greet_coffee",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "sheepish",
+      "next": "grad_news"
+    },
+    {
+      "id": "greeting",
+      "type": "choice",
+      "sceneId": "greeting",
+      "speakerId": "huy",
+      "portraitMood": "neutral",
+      "options": [
+        {
+          "id": "friendly",
+          "next": "greet_friendly"
+        },
+        {
+          "id": "coffee",
+          "next": "greet_coffee"
+        },
+        {
+          "id": "custom",
+          "next": "greet_input"
+        }
+      ]
+    },
+    {
+      "id": "greet_custom_friendly",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "warm",
+      "next": "grad_news"
+    },
+    {
+      "id": "greet_custom_tease",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "sheepish",
+      "next": "grad_news"
+    },
+    {
+      "id": "greet_custom_sweet",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "happy",
+      "next": "grad_news"
+    },
+    {
+      "id": "greet_custom_busy",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "thoughtful",
+      "next": "grad_news"
+    },
+    {
+      "id": "greet_custom_sarcastic",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "playful",
+      "next": "grad_news"
+    },
+    {
+      "id": "greet_custom_question",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "neutral",
+      "next": "grad_news"
+    },
+    {
+      "id": "greet_custom_other",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "neutral",
+      "next": "grad_news"
+    },
+    {
+      "id": "greet_custom_fallback",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "neutral",
+      "next": "grad_news"
+    },
+    {
+      "id": "greet_input",
+      "type": "input",
+      "sceneId": "greeting",
+      "speakerId": "huy",
+      "portraitMood": "neutral",
+      "responseBankId": "greeting",
+      "fallbackNext": "greet_custom_fallback",
+      "back": "greeting"
+    },
+    {
+      "id": "grad_congrats",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "happy",
+      "next": "invite_bridge_1"
+    },
+    {
+      "id": "grad_deadline",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "playful",
+      "next": "invite_bridge_1"
+    },
+    {
+      "id": "grad_news",
+      "type": "choice",
+      "sceneId": "graduation_news",
+      "speakerId": "huy",
+      "portraitMood": "happy",
+      "options": [
+        {
+          "id": "congrats",
+          "next": "grad_congrats"
+        },
+        {
+          "id": "deadline",
+          "next": "grad_deadline"
+        },
+        {
+          "id": "custom",
+          "next": "grad_input"
+        }
+      ]
+    },
+    {
+      "id": "grad_custom_congrats",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "grateful",
+      "next": "invite_bridge_1"
+    },
+    {
+      "id": "grad_custom_deadline",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "playful",
+      "next": "invite_bridge_1"
+    },
+    {
+      "id": "grad_custom_treat",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "sheepish",
+      "next": "invite_bridge_1"
+    },
+    {
+      "id": "grad_custom_surprised",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "surprised",
+      "next": "invite_bridge_1"
+    },
+    {
+      "id": "grad_custom_encourage",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "warm",
+      "next": "invite_bridge_1"
+    },
+    {
+      "id": "grad_custom_question",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "neutral",
+      "next": "invite_intro_2"
+    },
+    {
+      "id": "grad_custom_other",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "neutral",
+      "next": "invite_bridge_1"
+    },
+    {
+      "id": "grad_custom_fallback",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "neutral",
+      "next": "invite_bridge_1"
+    },
+    {
+      "id": "grad_input",
+      "type": "input",
+      "sceneId": "graduation_news",
+      "speakerId": "huy",
+      "portraitMood": "neutral",
+      "responseBankId": "graduation_news",
+      "fallbackNext": "grad_custom_fallback",
+      "back": "grad_news"
+    },
+    {
+      "id": "invite_yes",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "excited",
+      "next": "envelope_intro_1"
+    },
+    {
+      "id": "invite_maybe",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "thoughtful",
+      "next": "envelope_intro_1"
+    },
+    {
+      "id": "invite_question",
+      "type": "choice",
+      "sceneId": "attendance",
+      "speakerId": "huy",
+      "portraitMood": "happy",
+      "options": [
+        {
+          "id": "yes",
+          "next": "invite_yes"
+        },
+        {
+          "id": "maybe",
+          "next": "invite_maybe"
+        },
+        {
+          "id": "custom",
+          "next": "invite_input"
+        }
+      ]
+    },
+    {
+      "id": "invite_custom_yes",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "excited",
+      "next": "envelope_intro_1"
+    },
+    {
+      "id": "invite_custom_maybe",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "thoughtful",
+      "next": "envelope_intro_1"
+    },
+    {
+      "id": "invite_custom_no",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "empathetic",
+      "next": "envelope_intro_1"
+    },
+    {
+      "id": "invite_custom_far",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "empathetic",
+      "next": "envelope_intro_1"
+    },
+    {
+      "id": "invite_custom_day",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "warm",
+      "next": "envelope_intro_1"
+    },
+    {
+      "id": "invite_custom_late",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "thoughtful",
+      "next": "envelope_intro_1"
+    },
+    {
+      "id": "invite_custom_other",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "neutral",
+      "next": "envelope_intro_1"
+    },
+    {
+      "id": "invite_custom_fallback",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "neutral",
+      "next": "envelope_intro_1"
+    },
+    {
+      "id": "invite_input",
+      "type": "input",
+      "sceneId": "attendance",
+      "speakerId": "huy",
+      "portraitMood": "neutral",
+      "responseBankId": "attendance",
+      "fallbackNext": "invite_custom_fallback",
+      "back": "invite_question"
+    },
+    {
+      "id": "invite_bridge_1",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "happy",
+      "next": "invite_intro_2"
+    },
+    {
+      "id": "invite_intro_2",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "happy",
+      "next": "invite_question"
+    },
+    {
+      "id": "envelope_intro_1",
+      "type": "dialogue",
+      "speakerId": "huy",
+      "portraitMood": "happy",
+      "next": "envelope"
+    },
+    {
+      "id": "envelope",
+      "type": "reveal",
+      "effect": "envelope-open",
+      "buttonLabel": "Mở thiệp mời",
+      "next": "invitation"
+    },
+    {
+      "id": "invitation",
+      "type": "invitation",
+      "eventId": "graduation-2026",
+      "next": "post_intro_1"
+    }
+  ],
+  "contentRevision": "2026-11-v3-1",
+  "postInvitationStartNodeId": "post_intro_1",
+  "completionNodeId": "experience_complete"
+}

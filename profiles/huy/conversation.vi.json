@@ -8,17 +8,17 @@
       "id": "greet_friendly",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "neutral",
-      "text": "Tui vẫn ổn nè. Mà hôm nay có một chuyện khá đặc biệt muốn kể bạn nghe!",
-      "next": "grad_news"
+      "portraitMood": "happy",
+      "next": "grad_news",
+      "text": "Tui vẫn ổn nè, hơi quay cuồng trong công việc một xíu nhưng bù lại có tin siêu vui muốn khoe với bạn đó, hihi!"
     },
     {
       "id": "greet_coffee",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "sheepish",
-      "text": "Ê khoan, đừng nhắc tới ly cà phê đó nữa 😭 Hôm nay tui có tin hay để chuộc lỗi nè!",
-      "next": "grad_news"
+      "portraitMood": "playful",
+      "next": "grad_news",
+      "text": "Haha, bạn bắt bài nhanh quá! Tui có một chiếc tin siêu đặc biệt muốn kể nè!"
     },
     {
       "id": "greeting",
@@ -26,88 +26,88 @@
       "sceneId": "greeting",
       "speakerId": "huy",
       "portraitMood": "neutral",
-      "text": "Hello! Lâu rồi không gặp nha!",
       "options": [
         {
           "id": "friendly",
-          "label": "Hellooo! Dạo này sao rồi?",
-          "next": "greet_friendly"
+          "next": "greet_friendly",
+          "label": "Tui vẫn ổn, còn bạn sao rồi?"
         },
         {
           "id": "coffee",
-          "label": "Ủa, người bùng kèo cà phê đây mà?",
-          "next": "greet_coffee"
+          "next": "greet_coffee",
+          "label": "Chà, nay có tin gì vui mà xuất hiện bất ngờ vậy ta?"
         },
         {
           "id": "custom",
-          "label": "Tự nhập...",
-          "next": "greet_input"
+          "next": "greet_input",
+          "label": "Tự nhập..."
         }
-      ]
+      ],
+      "text": "Hello bạn! Dạo này cuộc sống của bạn thế nào rồi nhỉ?"
     },
     {
       "id": "greet_custom_friendly",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "warm",
-      "text": "Tui vẫn ổn nè! Hôm nay có chuyện hay muốn kể bạn nghe á.",
-      "next": "grad_news"
+      "portraitMood": "happy",
+      "next": "grad_news",
+      "text": "Tui vẫn ổn áp nha! Mà hôm nay tui có chuyện vui muốn khoe với bạn nè!"
     },
     {
       "id": "greet_custom_tease",
       "type": "dialogue",
       "speakerId": "huy",
       "portraitMood": "sheepish",
-      "text": "Ủa, chuyện đó vẫn còn bị nhớ hả 😭 Để tui chuộc lỗi bằng một tin vui nha!",
-      "next": "grad_news"
+      "next": "grad_news",
+      "text": "Ừ, tui biết tui hơi mất tích lâu rồi, haha. Nhưng cho tui khoe tin vui lần này nha!"
     },
     {
       "id": "greet_custom_sweet",
       "type": "dialogue",
       "speakerId": "huy",
       "portraitMood": "happy",
-      "text": "Hehe, nghe bạn nói mà tui cũng vui theo luôn!",
-      "next": "grad_news"
+      "next": "grad_news",
+      "text": "Trời, bạn dễ thương quá trời! Nhân tiện cho tui khoe một chuyện vui xíu nha, hihi!"
     },
     {
       "id": "greet_custom_busy",
       "type": "dialogue",
       "speakerId": "huy",
       "portraitMood": "thoughtful",
-      "text": "Công nhận, ai cũng bận quá trời. Mà hôm nay tui có tin mới nè!",
-      "next": "grad_news"
+      "next": "grad_news",
+      "text": "Ừ, dạo này ai cũng bận nhiều việc thiệt. Tui có một tin mới muốn chia sẻ nè!"
     },
     {
       "id": "greet_custom_sarcastic",
       "type": "dialogue",
       "speakerId": "huy",
       "portraitMood": "playful",
-      "text": "Ê ê, mới chào đã bị cà khịa rồi 😆 Nhưng khoan, nghe tin này đã!",
-      "next": "grad_news"
+      "next": "grad_news",
+      "text": "Haha, tui xin nhận chiếc cà khịa này nha. Nhưng cho tui flex nhẹ một chuyện trước được hông?"
     },
     {
       "id": "greet_custom_question",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "neutral",
-      "text": "Có chuyện thiệt nè! Tui định kể bạn nghe luôn đây.",
-      "next": "grad_news"
+      "portraitMood": "happy",
+      "next": "grad_news",
+      "text": "Có chuyện lớn thật đó... Mà là chuyện vui nha, bạn đừng lo. Để tui kể nghe nè!"
     },
     {
       "id": "greet_custom_other",
       "type": "dialogue",
       "speakerId": "huy",
       "portraitMood": "neutral",
-      "text": "Hehe, tui nghe rồi nè. À mà có tin này muốn kể bạn nghe!",
-      "next": "grad_news"
+      "next": "grad_news",
+      "text": "Ừa. À mà sẵn tiện tui có một tin vui muốn chia sẻ với bạn nè!"
     },
     {
       "id": "greet_custom_fallback",
       "type": "dialogue",
       "speakerId": "huy",
       "portraitMood": "neutral",
-      "text": "Tui đọc được tin nhắn của bạn rồi nè! Mà có chuyện này muốn khoe á...",
-      "next": "grad_news"
+      "next": "grad_news",
+      "text": "Tui có một chuyện vui muốn khoe với bạn nha!"
     },
     {
       "id": "greet_input",
@@ -115,26 +115,26 @@
       "sceneId": "greeting",
       "speakerId": "huy",
       "portraitMood": "neutral",
-      "prompt": "Bạn muốn nói gì với Huy?",
       "responseBankId": "greeting",
       "fallbackNext": "greet_custom_fallback",
-      "back": "greeting"
+      "back": "greeting",
+      "prompt": "Câu trả lời của bạn"
     },
     {
       "id": "grad_congrats",
       "type": "dialogue",
       "speakerId": "huy",
       "portraitMood": "happy",
-      "text": "Hehe, cảm ơn bạn nhiều nha! Tui cũng đang vui lắm luôn!",
-      "next": "invite_bridge_1"
+      "next": "invite_bridge_1",
+      "text": "Cảm ơn bạn nhiều nha! Cuối cùng cũng đến ngày được flex chiếc bằng tốt nghiệp rồi, hehe."
     },
     {
       "id": "grad_deadline",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "playful",
-      "text": "Tạm coi như qua được màn đại học nha 😆 Màn tiếp theo tính sau!",
-      "next": "invite_bridge_1"
+      "portraitMood": "neutral",
+      "next": "invite_bridge_1",
+      "text": "Đúng rồi đó! Mới ngày nào còn là tân sinh viên, chớp mắt một cái đã sắp thành cựu sinh viên rồi, hihi."
     },
     {
       "id": "grad_news",
@@ -142,88 +142,88 @@
       "sceneId": "graduation_news",
       "speakerId": "huy",
       "portraitMood": "happy",
-      "text": "Tui sắp tốt nghiệp Bách Khoa rồi đó!",
       "options": [
         {
           "id": "congrats",
-          "label": "Thiệt hả?! Chúc mừng nhaaaa!",
-          "next": "grad_congrats"
+          "next": "grad_congrats",
+          "label": "Chúc mừng bạn nha!"
         },
         {
           "id": "deadline",
-          "label": "Cuối cùng cũng thoát kiếp deadline rồi hả?",
-          "next": "grad_deadline"
+          "next": "grad_deadline",
+          "label": "Nhanh thật, vậy là sắp ra trường rồi!"
         },
         {
           "id": "custom",
-          "label": "Tự nhập...",
-          "next": "grad_input"
+          "next": "grad_input",
+          "label": "Tự nhập..."
         }
-      ]
+      ],
+      "text": "Tadaa! Sau 4 năm bị deadline dí và vài tháng chạy đồ án muốn xỉu thì cuối cùng tui cũng sắp tốt nghiệp Đại học Bách khoa rồi nè, hihi!"
     },
     {
       "id": "grad_custom_congrats",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "grateful",
-      "text": "Cảm ơn bạn nhiều nha! Nghe được lời chúc là tui vui lắm!",
-      "next": "invite_bridge_1"
+      "portraitMood": "neutral",
+      "next": "invite_bridge_1",
+      "text": "Cảm ơn bạn nhiều nha. Nghe được những lời này của bạn làm tui rất vui!"
     },
     {
       "id": "grad_custom_deadline",
       "type": "dialogue",
       "speakerId": "huy",
       "portraitMood": "playful",
-      "text": "Tạm gọi là clear xong màn này nha 😆 Mấy màn sau tính tiếp!",
-      "next": "invite_bridge_1"
+      "next": "invite_bridge_1",
+      "text": "Cuối cùng cũng sống sót qua những mùa deadline không hồi kết rồi đó, haha."
     },
     {
       "id": "grad_custom_treat",
       "type": "dialogue",
       "speakerId": "huy",
       "portraitMood": "sheepish",
-      "text": "Có chứ! Mà cho tui gửi thiệp mời trước đã, kèo ăn tính sau nha!",
-      "next": "invite_bridge_1"
+      "next": "invite_bridge_1",
+      "text": "Chiếc kèo này tui xin phép ghi sổ nợ nha, haha. Nhưng trước tiên cho tui mời bạn đến chung vui nhen!"
     },
     {
       "id": "grad_custom_surprised",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "surprised",
-      "text": "Thiệt luôn á! Tui cũng đang thấy hơi khó tin đây nè!",
-      "next": "invite_bridge_1"
+      "portraitMood": "playful",
+      "next": "invite_bridge_1",
+      "text": "Thật 100% luôn đó! Chính tui còn thấy nhanh nữa, mới ngày nào nhập học mà giờ được nhận bằng rồi, kaka."
     },
     {
       "id": "grad_custom_encourage",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "warm",
-      "text": "Cảm ơn bạn nha! Chuyện sau này thì từ từ, giờ cho tui vui dịp này đã!",
-      "next": "invite_bridge_1"
+      "portraitMood": "neutral",
+      "next": "invite_bridge_1",
+      "text": "Cảm ơn bạn đã quan tâm nha. Chặng đường tiếp theo chắc còn nhiều thử thách, nhưng trước mắt cho tui ăn mừng một xíu đã, hihi."
     },
     {
       "id": "grad_custom_question",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "neutral",
-      "text": "Tui gửi bạn lịch cụ thể nha!",
-      "next": "invite_intro_2"
+      "portraitMood": "happy",
+      "next": "invite_intro_2",
+      "text": "Để tui bật mí ngày giờ và địa điểm cụ thể cho bạn ngay đây nhen!"
     },
     {
       "id": "grad_custom_other",
       "type": "dialogue",
       "speakerId": "huy",
       "portraitMood": "neutral",
-      "text": "Hehe, dù sao thì tui cũng có chuyện muốn rủ bạn nè!",
-      "next": "invite_bridge_1"
+      "next": "invite_bridge_1",
+      "text": "Ừa, mà nhân dịp đặc biệt này, tui còn một điều muốn gửi đến bạn nữa nè!"
     },
     {
       "id": "grad_custom_fallback",
       "type": "dialogue",
       "speakerId": "huy",
       "portraitMood": "neutral",
-      "text": "Cảm ơn bạn đã nghe tui kể nha! À mà còn chuyện này nữa...",
-      "next": "invite_bridge_1"
+      "next": "invite_bridge_1",
+      "text": "Tui vui lắm vì cuối cùng cũng đến cột mốc này. Mà nhân dịp đặc biệt này, tui còn một điều muốn gửi đến bạn nữa nè!"
     },
     {
       "id": "grad_input",
@@ -231,115 +231,115 @@
       "sceneId": "graduation_news",
       "speakerId": "huy",
       "portraitMood": "neutral",
-      "prompt": "Bạn muốn nói gì với Huy?",
       "responseBankId": "graduation_news",
       "fallbackNext": "grad_custom_fallback",
-      "back": "grad_news"
+      "back": "grad_news",
+      "prompt": "Câu trả lời của bạn"
     },
     {
       "id": "invite_yes",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "excited",
-      "text": "Yeahhhh! Vui quá trời luôn! Vậy hẹn gặp bạn hôm đó nha!",
-      "next": "envelope_intro_1"
+      "portraitMood": "happy",
+      "next": "envelope_intro_1",
+      "text": "Trời, nghe vậy tui mừng quá nha! Nhưng vẫn phải gửi bạn chiếc thiệp tui chuẩn bị nữa nè!"
     },
     {
       "id": "invite_maybe",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "thoughtful",
-      "text": "Okiiii! Không sao hết. Tui gửi thông tin trước, sắp xếp được thì nhắn tui nha!",
-      "next": "envelope_intro_1"
+      "portraitMood": "neutral",
+      "next": "envelope_intro_1",
+      "text": "Được luôn nha! Tui đã chuẩn bị một chiếc thiệp nho nhỏ, bạn mở xem thử nhen!"
     },
     {
       "id": "invite_question",
       "type": "choice",
       "sceneId": "attendance",
       "speakerId": "huy",
-      "portraitMood": "happy",
-      "text": "Bạn ghé chung vui với tui được không nè?",
+      "portraitMood": "neutral",
       "options": [
         {
           "id": "yes",
-          "label": "Có chứ! Nhất định tui sẽ tới!",
-          "next": "invite_yes"
+          "next": "invite_yes",
+          "label": "Chốt kèo luôn, tui sẽ đến!"
         },
         {
           "id": "maybe",
-          "label": "Để tui xem lịch đã nha!",
-          "next": "invite_maybe"
+          "next": "invite_maybe",
+          "label": "Để tui xem thiệp trước nha!"
         },
         {
           "id": "custom",
-          "label": "Tự nhập...",
-          "next": "invite_input"
+          "next": "invite_input",
+          "label": "Tự nhập..."
         }
-      ]
+      ],
+      "text": "Không biết bạn có muốn chốt kèo chung vui với tui luôn hông, hay muốn ngó qua chiếc thiệp mời nho nhỏ trước nha?"
     },
     {
       "id": "invite_custom_yes",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "excited",
-      "text": "Yeahhhh! Vui quá trời! Hy vọng hôm đó gặp bạn nha!",
-      "next": "envelope_intro_1"
+      "portraitMood": "happy",
+      "next": "envelope_intro_1",
+      "text": "Vậy thì tuyệt vời quá! Để tui gửi bạn thông tin chi tiết nha!"
     },
     {
       "id": "invite_custom_maybe",
       "type": "dialogue",
       "speakerId": "huy",
       "portraitMood": "thoughtful",
-      "text": "Okiii, bạn cứ xem lịch trước nha. Tui gửi thông tin để bạn tiện sắp xếp nè!",
-      "next": "envelope_intro_1"
+      "next": "envelope_intro_1",
+      "text": "Được chứ! Bạn cứ xem ngày giờ và địa điểm trước rồi mình quyết định sau nha!"
     },
     {
       "id": "invite_custom_no",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "empathetic",
-      "text": "Không sao đâu nè, bạn đừng ngại nha!",
-      "next": "envelope_intro_1"
+      "portraitMood": "thoughtful",
+      "next": "envelope_intro_1",
+      "text": "Tiếc một xíu nhưng không sao đâu nha. Tui vẫn muốn gửi bạn chiếc thiệp để chia sẻ cột mốc này nè!"
     },
     {
       "id": "invite_custom_far",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "empathetic",
-      "text": "Ở xa thì khó sắp xếp thiệt. Không sao đâu nè, bạn đừng ngại nha!",
-      "next": "envelope_intro_1"
+      "portraitMood": "neutral",
+      "next": "envelope_intro_1",
+      "text": "Tui hiểu mà! Bạn cứ xem thiệp trước nha, không tiện đi xa cũng không sao đâu!"
     },
     {
       "id": "invite_custom_day",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "warm",
-      "text": "Có hai buổi lận á, tui gửi bạn lịch chi tiết để dễ chọn ngày nha!",
-      "next": "envelope_intro_1"
+      "portraitMood": "happy",
+      "next": "envelope_intro_1",
+      "text": "Tất cả thông tin tui đã để trong thiệp rồi đó! Để tui gửi bạn xem ngay nè!"
     },
     {
       "id": "invite_custom_late",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "thoughtful",
-      "text": "Được nè, bạn xem lịch cụ thể trên thiệp rồi mình nhắn nhau cho tiện nha!",
-      "next": "envelope_intro_1"
+      "portraitMood": "happy",
+      "next": "envelope_intro_1",
+      "text": "Được nha! Bạn xem lịch trên thiệp rồi mình canh giờ gặp nhau chụp vài chiếc ảnh xinh nhen. Đến nơi thì gọi số tui để tui ra đón nha!"
     },
     {
       "id": "invite_custom_other",
       "type": "dialogue",
       "speakerId": "huy",
       "portraitMood": "neutral",
-      "text": "Tui gửi bạn thông tin trước nha, có gì mình nhắn nhau sau nè!",
-      "next": "envelope_intro_1"
+      "next": "envelope_intro_1",
+      "text": "Ừa, vậy để tui gửi thiệp trước nha! Bạn xem rồi quyết định sau cũng được, hihi."
     },
     {
       "id": "invite_custom_fallback",
       "type": "dialogue",
       "speakerId": "huy",
       "portraitMood": "neutral",
-      "text": "Không sao, tui gửi bạn thiệp trước để tiện xem lịch nha!",
-      "next": "envelope_intro_1"
+      "next": "envelope_intro_1",
+      "text": "Để tui gửi thiệp mời cho bạn xem thông tin trước nha!"
     },
     {
       "id": "invite_input",
@@ -347,34 +347,34 @@
       "sceneId": "attendance",
       "speakerId": "huy",
       "portraitMood": "neutral",
-      "prompt": "Bạn muốn nói gì với Huy?",
       "responseBankId": "attendance",
       "fallbackNext": "invite_custom_fallback",
-      "back": "invite_question"
+      "back": "invite_question",
+      "prompt": "Câu trả lời của bạn"
     },
     {
       "id": "invite_bridge_1",
       "type": "dialogue",
       "speakerId": "huy",
-      "portraitMood": "happy",
-      "text": "Nhân dịp này, tui muốn rủ bạn đến chung vui nữa nè!",
-      "next": "invite_intro_2"
+      "portraitMood": "neutral",
+      "next": "invite_intro_2",
+      "text": "Nhân dịp chính thức chuẩn bị thoát kiếp sinh viên, tui muốn mời bạn đến chung vui và lưu lại một chút kỷ niệm cùng tui nha!"
     },
     {
       "id": "invite_intro_2",
       "type": "dialogue",
       "speakerId": "huy",
       "portraitMood": "happy",
-      "text": "Một buổi cấp Trường ngày {{ceremonies.school.date}}, và một buổi cấp Khoa ngày {{ceremonies.faculty.date}}.",
-      "next": "invite_question"
+      "next": "invite_question",
+      "text": "Lễ cấp Trường ngày {{ceremonies.school.date}}. Lễ cấp Khoa KH & KTMT ngày {{ceremonies.faculty.date}}."
     },
     {
       "id": "envelope_intro_1",
       "type": "dialogue",
       "speakerId": "huy",
       "portraitMood": "happy",
-      "text": "Thông tin cụ thể ở trong thiệp này nè!",
-      "next": "envelope"
+      "next": "envelope",
+      "text": "Và đây là chiếc thiệp mời tui đã chuẩn bị riêng để gửi đến bạn nè! Bạn mở ra xem nha!"
     },
     {
       "id": "envelope",
@@ -390,127 +390,114 @@
       "next": "post_intro_1"
     },
     {
-      "id": "post_intro_1",
-      "type": "dialogue",
-      "speakerId": "huy",
-      "portraitMood": "neutral",
-      "text": "Vậy là bạn đã ngó qua chiếc thiệp nhỏ của tui rồi đó!",
-      "next": "post_rsvp_question"
-    },
-    {
-      "id": "post_rsvp_question",
-      "type": "choice",
-      "sceneId": "post_invitation_rsvp",
-      "speakerId": "huy",
-      "portraitMood": "happy",
-      "text": "Bạn ghé chụp ảnh với tui được không nè?",
-      "options": [
-        {
-          "id": "yes",
-          "label": "Có nha, tui sẽ đến!",
-          "next": "post_rsvp_yes"
-        },
-        {
-          "id": "maybe",
-          "label": "Tui còn phân vân.",
-          "next": "post_rsvp_maybe"
-        },
-        {
-          "id": "no",
-          "label": "Tui không đến được rồi.",
-          "next": "post_rsvp_no"
-        }
-      ]
-    },
-    {
       "id": "post_rsvp_yes",
       "type": "dialogue",
+      "next": "post_toolbar_intro",
       "speakerId": "huy",
-      "portraitMood": "happy",
       "text": "Quá tuyệt vời luôn! Tui sẽ mong chờ được gặp bạn hôm đó lắm luôn! Nhớ lưu lại lịch hẹn của tụi mình nha!",
-      "next": "post_toolbar_intro"
+      "portraitMood": "happy"
     },
     {
       "id": "post_rsvp_maybe",
       "type": "dialogue",
+      "next": "post_toolbar_intro",
       "speakerId": "huy",
-      "portraitMood": "thoughtful",
       "text": "Không sao đâu nha! Bạn cứ xem lịch thật kỹ nhen. Khi nào chốt được thì báo tui một tiếng, tui rất vui nếu bạn đến được!",
-      "next": "post_toolbar_intro"
+      "portraitMood": "thoughtful"
     },
     {
       "id": "post_rsvp_no",
       "type": "dialogue",
+      "next": "post_toolbar_intro",
       "speakerId": "huy",
-      "portraitMood": "empathetic",
-      "text": "Hơi tiếc một xíu nhưng tui hiểu mà! Cảm ơn bạn đã dành thời gian xem thiệp của tui nha.",
-      "next": "post_rsvp_no_continued"
+      "text": "Hơi tiếc một xíu nhưng tui hiểu mà! Cảm ơn bạn đã dành thời gian xem thiệp của tui nha. Biết đâu mình có dịp gặp nhau và chụp bù một chiếc ảnh thật xinh! Nếu đổi ý thì báo tui nhen.",
+      "portraitMood": "thoughtful"
+    },
+    {
+      "id": "post_intro_1",
+      "type": "dialogue",
+      "next": "post_rsvp_question",
+      "speakerId": "huy",
+      "text": "Vậy là bạn đã ngó qua chiếc thiệp nhỏ của tui rồi đó!",
+      "portraitMood": "neutral"
+    },
+    {
+      "id": "post_rsvp_question",
+      "type": "choice",
+      "speakerId": "huy",
+      "text": "Không biết hôm ấy tui có cơ hội được gặp bạn ngoài đời để chụp vài chiếc ảnh kỷ niệm không ta?",
+      "portraitMood": "neutral",
+      "sceneId": "post_invitation_rsvp",
+      "options": [
+        {
+          "id": "yes",
+          "next": "post_rsvp_yes",
+          "label": "Có nha, tui sẽ đến!"
+        },
+        {
+          "id": "maybe",
+          "next": "post_rsvp_maybe",
+          "label": "Tui chưa chắc nữa, đang phân vân @@"
+        },
+        {
+          "id": "no",
+          "next": "post_rsvp_no",
+          "label": "Tiếc quá, tui không đến được rồi."
+        }
+      ]
     },
     {
       "id": "post_toolbar_intro",
       "type": "dialogue",
+      "next": "post_toolbar_home",
       "speakerId": "huy",
-      "portraitMood": "neutral",
-      "text": "À mà nè, tui đã để sẵn ba nút nhỏ ở góc trên bên phải rồi đó, để bạn tiện xem lại thông tin khi cần nha!",
-      "next": "post_toolbar_home"
+      "text": "À, tui sẽ để lại luôn 3 nút ở góc phải, để bạn tiện theo dõi lại thông tin nếu cần nhen.",
+      "portraitMood": "neutral"
     },
     {
       "id": "post_toolbar_home",
       "type": "dialogue",
+      "next": "post_toolbar_invitation",
       "speakerId": "huy",
-      "portraitMood": "neutral",
-      "text": "Nút Home giúp bạn bắt đầu lại cuộc trò chuyện. Nếu muốn trả lời lại chuyện tham dự, bạn cứ vào đây nha!",
-      "next": "post_toolbar_invitation"
+      "text": "Nút Home sẽ bắt đầu lại đoạn hội thoại hoặc khi bạn có nhu cầu confirm sẽ tham gia.",
+      "portraitMood": "neutral"
     },
     {
       "id": "post_toolbar_invitation",
       "type": "dialogue",
+      "next": "post_toolbar_parking",
       "speakerId": "huy",
-      "portraitMood": "happy",
-      "text": "Nút Thiệp mời để mở lại chiếc thiệp bất cứ lúc nào, không cần chơi lại từ đầu. Trong đó còn có link Google Maps và sơ đồ trường nữa nè!",
-      "next": "post_toolbar_parking"
+      "text": "Nút Thư để xem thiệp mời của tui ngay mà không cần quay lại đoạn hội thoại. Đặc biệt, rất tiện nếu bạn cần link Google Map đến trường và Bản đồ của trường đó!.",
+      "portraitMood": "neutral"
     },
     {
       "id": "post_toolbar_parking",
       "type": "dialogue",
+      "next": "post_thanks",
       "speakerId": "huy",
-      "portraitMood": "thoughtful",
-      "text": "Nút Bãi giữ xe sẽ có danh sách chỗ gửi xe tham khảo. Nếu trường có nhận giữ xe hôm đó thì bạn có thể ưu tiên theo hướng dẫn của trường nha.",
-      "next": "post_toolbar_parking_continued"
+      "text": "Nút List danh sách gợi ý bãi đậu xe máy. Bạn mình nên để xe ở tại trường nhen. Nếu mình đi chung nhóm để giảm số lượng xe được thì rất recommend nhen. Tui lo các bãi gửi xe sẽ rất chật và khó gửi xe.",
+      "portraitMood": "neutral"
     },
     {
       "id": "post_thanks",
       "type": "dialogue",
+      "next": "experience_complete",
       "speakerId": "huy",
-      "portraitMood": "happy",
       "text": "Vậy nhen! Cảm ơn bạn đã dành thời gian nghe tui kể chuyện vui hôm nay. Mong là tui cũng sớm được nghe tin vui từ bạn nữa chứ, hihi!",
-      "next": "experience_complete"
+      "portraitMood": "neutral"
     },
     {
       "id": "experience_complete",
       "type": "end",
       "speakerId": "huy",
-      "portraitMood": "happy",
+      "portraitMood": "neutral",
       "text": "Vậy nhen! Cảm ơn bạn đã dành thời gian nghe tui kể chuyện vui hôm nay. Mong là tui cũng sớm được nghe tin vui từ bạn nữa chứ, hihi!"
-    },
-    {
-      "id": "post_rsvp_no_continued",
-      "type": "dialogue",
-      "speakerId": "huy",
-      "portraitMood": "empathetic",
-      "text": "Biết đâu mình có dịp gặp nhau và chụp bù một chiếc ảnh thật xinh! Nếu đổi ý thì báo tui nhen.",
-      "next": "post_toolbar_intro"
-    },
-    {
-      "id": "post_toolbar_parking_continued",
-      "type": "dialogue",
-      "speakerId": "huy",
-      "portraitMood": "thoughtful",
-      "text": "Đi chung nhóm để giảm số xe cũng tiện hơn!",
-      "next": "post_thanks"
     }
   ],
-  "contentRevision": "2026-11-v3-1",
+  "contentRevision": "personalized-423b5ccd59b6-2:friend",
   "postInvitationStartNodeId": "post_intro_1",
-  "completionNodeId": "experience_complete"
+  "completionNodeId": "experience_complete",
+  "dialogueType": "friend",
+  "profileId": "huy",
+  "sourceRevision": "423b5ccd59b62654ebb9a7a4f2b1aa27d2f5b58985dfacd037f36986d7f24aa9"
 }

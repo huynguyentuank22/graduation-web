@@ -181,11 +181,11 @@ Mood hiển thị khi đặt câu hỏi: `happy` hoặc `neutral` tùy profile.
 
 ### 3.5. Phân nhóm giọng nói và xưng hô
 
-Kịch bản ở trên là **bản nháp mặc định cho nhóm friends**. Không dùng nguyên văn cho teachers hoặc seniors, đặc biệt những từ “bà”, “mày”, “tao”, “@@”. Với seniors/teachers, soạn nội dung tôn trọng xưng hô riêng, ví dụ:
+**Mở rộng dự kiến, chưa triển khai:** [Phase 21–25](SUPABASE-ADMIN-IMPLEMENTATION.md) dùng Supabase cho recipients, lịch sử tương tác/hoàn tất lần đầu và Auth admin. Local-only/no-tracking vẫn là runtime hiện tại; contract mới cho phép thiết kế lưu server theo phase, có phân quyền, thông báo cho khách và retention trước launch. Không chuyển hội thoại/assets thành CMS hoặc coi checklist là quyền bật tracking production.
 
-> Vậy là {{recipient.address}} đã xem qua thiệp mời của {{speaker.self}} rồi ạ. Không biết hôm đó {{speaker.self}} có cơ hội gặp {{recipient.address}} và chụp vài tấm ảnh kỷ niệm không ạ?
+**Đã triển khai local 15/11/2026:** nội dung lấy từ ba sheet `senior`, `junior`, `friend` trong `outputs/dialogue-tree-v2/cay-hoi-thoai-v2.xlsm`. Sheet `Xưng hô` chọn nhóm theo cột H và đại từ theo C–G qua mã ?to trong đúng profile. Không có hoặc sai ?to thì dùng sheet friend; không dùng `Cay hoi thoai` làm default hoặc fallback. Registry chỉ server, progress cách ly theo mã đã resolve và revision. Production cần cấu hình registry riêng; xem [kết quả](phase-20-personalized-links-qa/RESULTS.md).
 
-Khi xưng hô ngang hàng, có thể dùng “nha/nhen”, “hihi”; khi xưng hô người lớn tùy thực tế có thể dùng “ạ”. Không áp dụng phép thay thế một từ chung chung để tự suy ra phép lịch sự. Cụ thể:
+Các đoạn mẫu §3.1–3.4 phía trên là baseline V3; nội dung mới phải theo từng sheet đã chỉ định. Không còn taxonomy friends/seniors/teachers trong contract mới; senior/junior/friend và vai token được kiểm tra riêng, không thay đại từ đồng loạt.
 
 | Token trong SPEC V3 | Nguồn dữ liệu dự kiến `recipients.vi.json` | Ý nghĩa |
 |---|---|---|
@@ -195,9 +195,9 @@ Khi xưng hô ngang hàng, có thể dùng “nha/nhen”, “hihi”; khi xưng
 | `{{recipient.addressSender}}` | `recipientAddress` | Khách gọi người mời trong option, ví dụ ông, bà, em, anh, chị |
 | `{{recipient.name}}` | `name` | Tên/cách gọi cá nhân đã được cấu hình |
 
-**Hiện trạng kỹ thuật:** `recipients.vi.json` mới là data mẫu; web hiện chưa hỗ trợ `?to=<recipient-code>`. Muốn nội dung V3 thay đại từ thật thì agent phải kết nối bước render token hoặc cung cấp fallback cho profile; không được coi tính năng đã có. Nếu chưa triển khai personalization thì dùng **bản text hoàn chỉnh theo profile**; không hiển thị nguyên token ở UI.
+**Hiện trạng kỹ thuật:** `recipients.vi.json` hiện vẫn là mẫu cũ; web chưa hỗ trợ ?to. Workbook mới có dữ liệu người nhận, chưa import runtime. Chỉ soạn phase 18–20; không đổi JSON/web trong đợt docs này. Default friend mới chỉ có hiệu lực sau khi được giao triển khai, không được công bố đã chạy.
 
-Đề nghị thiết kế `dialogue copy variants` theo `tone` có fallback (ví dụ `friends`, `seniors`, `teachers`) bên trong dữ liệu chứ không hardcode tên người hay điều kiện giới tính trong JS. `tone` chọn văn bản; token chọn đại từ. HTML escaping/textContent bắt buộc để tránh script injection qua tên người nhận. Không dùng tên do URL cung cấp như mã HTML.
+Ba variant có copy và mood theo source riêng. Dùng bộ portrait sẵn có: warm → neutral, excited → happy, mood đã có giữ nguyên; mood lạ dùng mapping gần nhất được ghi rõ, neutral là fallback an toàn. Render bằng textContent; URL chỉ chứa mã lookup, không truyền tên/HTML hoặc chọn profile. Registry/public deployment và sai khác source được rà ở phase 18 trước code.
 
 ---
 
