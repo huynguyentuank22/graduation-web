@@ -47,7 +47,7 @@ Tạo cảm giác hộp thoại RPG theo bố cục tham chiếu: văn bản bê
 
 - Giữ typewriter theo grapheme để không tách dấu tiếng Việt.
 - Bấm vùng văn bản hoặc Enter/Space: đang gõ thì hiện hết câu; đã hiện hết thì đi next đối với dialogue thường.
-- Chevron ở góc dưới vùng chữ thay nút Tiếp tục lớn. Chỉ một điều khiển tiếp tục chính, có accessible name, hit target >=44px dù icon nhỏ.
+- Chevron neo cố định ở góc dưới bên phải vùng chữ giữa các bước, thay nút Tiếp tục lớn. Chỉ một điều khiển tiếp tục chính, có accessible name, hit target >=44px dù icon nhỏ.
 - Không cho click vùng portrait, link, option hoặc input nổi bọt thành advance.
 - Với choice, gõ xong chỉ cho trả lời; click nền không được tự bỏ qua câu hỏi. Người dùng vẫn được chọn option khi chữ đang chạy như hiện tại.
 
@@ -87,7 +87,7 @@ Tạo cảm giác hộp thoại RPG theo bố cục tham chiếu: văn bản bê
 
 ### C — Responsive và tương tác
 
-1. Triển khai desktop, tablet, mobile dọc/ngang, safe area và bàn phím ảo.
+1. Triển khai desktop, tablet, mobile dọc/ngang, safe area và bàn phím ảo; app và scene dùng cùng chiều cao viewport động để tránh lộ nền trống dưới khung mobile.
 2. Kiểm tra câu dài: panel tăng hợp lý trong vùng còn lại; nếu không đủ thì cho cuộn nội dung. Không thêm node/chia câu ở dữ liệu chỉ vì màn nhỏ.
 3. Kiểm tra font load chậm, ảnh thiếu/mood fallback, reduced motion, zoom 200%.
 
@@ -120,6 +120,6 @@ Chỉ giữ prompts/DLG-01-CHARACTER-PANEL.txt, DLG-02-PORTRAIT-FRAME.txt, DLG-0
 
 ### Chiều cao khung hội thoại ổn định (bổ sung 15/11)
 
-Trước lần render đầu tiên, đo các node dialogue và choice đang hiển thị bằng CSS thật của profile; đặt min-height chung theo node cao nhất và đo lại khi viewport đổi. Input node chỉ dùng định tuyến, còn form tự nhập xuất hiện inline trong choice nên không đo như một màn riêng. Nhờ vậy khung không co sau khi chọn option; nếu nội dung phát sinh thật sự cao hơn, khung vẫn được phép nở để không cắt chữ. Ở layout hai cột, cột nhân vật không ép chiều cao; portrait tự co theo chiều cao còn lại (container height trừ bảng tên 36px và gap 8px), giữ vuông và contain toàn ảnh. Bảng tên không kéo cao theo chiều rộng. Mobile bỏ containment và giữ header 88px. Không dùng scale transform cho chữ hoặc giảm vùng chạm để nhét layout.
+Trước lần render đầu tiên, đo các node dialogue và choice đang hiển thị bằng CSS thật của profile; đặt min-height chung theo node cao nhất và đo lại khi viewport đổi. Input node chỉ dùng định tuyến, còn form tự nhập xuất hiện inline trong choice nên không đo như một màn riêng. Nhờ vậy khung không co sau khi chọn option; nếu nội dung phát sinh thật sự cao hơn, khung vẫn được phép nở để không cắt chữ. Ở layout hai cột, cột nhân vật không ép chiều cao; portrait tự co theo chiều cao còn lại (container height trừ bảng tên 36px và gap 8px), giữ vuông và contain toàn ảnh. Bảng tên không kéo cao theo chiều rộng. Mobile bỏ containment và giữ header 96px; nameplate dành chỗ theo kích thước portrait mới và gap 14px. Không dùng scale transform cho chữ hoặc giảm vùng chạm để nhét layout.
 
 Skin Phase 11: desktop chỉ hiển thị phần vân gỗ giữa của DLG-01 (background 180%, không kéo nguyên viền vuông thành cột); bỏ lớp viền lồng thừa. Portrait padding cố định 12px (mobile 8px) để không thu nhỏ nhân vật theo phần trăm cột. Mobile dùng nền tan phẳng, không kéo panel gỗ vuông thành banner; bảng tên flex riêng tối đa 180px, không kế thừa flex-basis 36px của desktop.

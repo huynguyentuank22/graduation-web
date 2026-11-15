@@ -8,6 +8,14 @@ try {
   await page.route('**/api/dialogue/route',async route=>{apiCalls++;await route.fulfill({json:{responseNodeId:'invitation'}});});
   const baseUrl = new URL(process.env.UI_BASE_URL || 'http://127.0.0.1:8000');
   await page.goto(baseUrl.toString());
+  await page.locator('.scene').waitFor();
+  const sceneFit = await page.evaluate(() => {
+   const app = document.querySelector('#app').getBoundingClientRect();
+   const scene = document.querySelector('.scene').getBoundingClientRect();
+   return { viewportHeight: window.innerHeight, appBottom: app.bottom, sceneBottom: scene.bottom };
+  });
+  assert.ok(sceneFit.sceneBottom >= sceneFit.viewportHeight - 1, `scene should cover the viewport: scene=${sceneFit.sceneBottom}px, viewport=${sceneFit.viewportHeight}px`);
+  assert.ok(Math.abs(sceneFit.appBottom - sceneFit.sceneBottom) <= 1, `app should not expose a blank strip after the scene: app=${sceneFit.appBottom}px, scene=${sceneFit.sceneBottom}px`);
   const profileResponse = await page.request.get(new URL('./src/data/profile.json', baseUrl).toString());
   assert.equal(profileResponse.status(), 200);
   const profile = await profileResponse.json();
@@ -38,6 +46,12 @@ try {
   await page.locator('.dialogue-panel:not(.has-choices)').waitFor();
   const replyFrameHeight=await page.locator('.dialogue-panel').evaluate(e=>e.getBoundingClientRect().height);
   assert.ok(Math.abs(choiceFrameHeight-replyFrameHeight)<1,`dialogue frame should stay fixed after choice: choice=${choiceFrameHeight}px, reply=${replyFrameHeight}px`);
+  const continueBounds=await page.locator('.continue-button').evaluate(button=>{
+   const content=button.closest('.dialogue-content').getBoundingClientRect(), control=button.getBoundingClientRect();
+   return {right:content.right-control.right,bottom:content.bottom-control.bottom};
+  });
+  assert.ok(Math.abs(continueBounds.right-12)<=1,`continue chevron should stay at the text column's bottom-right: right=${continueBounds.right}px`);
+  assert.ok(Math.abs(continueBounds.bottom-8)<=1,`continue chevron should stay at the text column's bottom-right: bottom=${continueBounds.bottom}px`);
   for(let guard=0;guard<30;guard++) {
    if(await page.locator('.invitation-card').count())break;
    const choices=page.locator('.choice-button');
@@ -47,8 +61,28 @@ try {
    await page.waitForTimeout(30);
   }
   await page.locator('.invitation-card').waitFor();assert.equal(apiCalls,1);assert.deepEqual(errors,[]);
+  const contactLayout=await page.locator('.contact-line').first().evaluate(line=>{
+   const copy=line.querySelector('.contact-copy'), list=line.querySelector('.contact-list'), entries=[...list.children];
+   if(entries.length<2)return {count:entries.length};
+   const headingTop=copy.querySelector('strong').getBoundingClientRect().top;
+   const firstTop=entries[0].getBoundingClientRect().top;
+   const inlineGap=Math.abs(firstTop-headingTop);
+   const narrowWidth=Math.ceil(Math.max(...entries.map(entry=>entry.offsetWidth))+2);
+   const fixture=document.createElement('div');fixture.className='contact-list';
+   Object.assign(fixture.style,{position:'fixed',left:'-10000px',top:'0',width:`${narrowWidth}px`,maxWidth:`${narrowWidth}px`,visibility:'hidden'});
+   for(const entry of entries)fixture.append(entry.cloneNode(true));
+   document.body.append(fixture);
+   const wrappedEntries=[...fixture.children],first=wrappedEntries[0].getBoundingClientRect(),second=wrappedEntries[1].getBoundingClientRect();
+   fixture.remove();
+   return {count:entries.length,inlineGap,wrapped:second.top>first.top,wrapGap:second.top-first.bottom};
+  });
+  if(contactLayout.count>1){
+   if(viewport.width>=900)assert.ok(contactLayout.inlineGap<6,`contact label and first number should flow together: gap=${contactLayout.inlineGap}px`);
+   assert.ok(contactLayout.wrapped,`narrow contact list should wrap its second entry`);
+   assert.ok(contactLayout.wrapGap<=2,`wrapped contacts should stay on adjacent lines: gap=${contactLayout.wrapGap}px`);
+  }
   if (process.env.SAVE_UI_SCREENSHOTS === '1') await page.screenshot({path:`docs/v2-preview-${viewport.width}.png`,fullPage:true});
-  console.log(`PASS ${viewport.width}x${viewport.height}: input allowlist fallback, replay, fixed path, invitation fit, no JS errors`);
+  console.log(`PASS ${viewport.width}x${viewport.height}: viewport fill, fixed dialogue frame/chevron, compact contacts, invitation fit`);
   await page.close();
  }
  const page=await browser.newPage({reducedMotion:'reduce'});
