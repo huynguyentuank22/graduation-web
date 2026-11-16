@@ -101,6 +101,7 @@ try {
   const engine = createDialogueEngine(flow, {
     banks: responseBanks.banks,
     initialNodeId: progress.get().currentNodeId,
+    initialHistory: progress.get().routingHistory,
     canSkip: progress.canSkip
   });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -467,7 +468,9 @@ try {
     if (mapDialog) page.append(mapDialog);
     app.append(page);
     const fitCard = () => {
-      const scale = Math.min(1, (page.clientWidth - 24) / card.offsetWidth, (page.clientHeight - 24) / card.offsetHeight);
+      const referenceHeight = parseFloat(getComputedStyle(card).getPropertyValue('--invitation-reference-height')) || 0;
+      const scale = Math.min(1, (page.clientWidth - 24) / card.offsetWidth,
+        (page.clientHeight - 24) / Math.max(card.offsetHeight, referenceHeight));
       card.style.transform = `translate(-50%, -50%) scale(${scale})`;
       const key = `${window.innerWidth}:${window.innerHeight}:${card.offsetWidth}`;
       if(usesAppleSave() && exportKey!==key) { exportKey=key; void prepareAppleFile(); }
@@ -714,7 +717,7 @@ try {
     const node = engine.current();
     if (!node) throw new Error('Không tìm thấy node hiện tại');
     recorder.observe(node.id);
-    progress.checkpoint(node, engine.selections().post_invitation_rsvp);
+    progress.checkpoint(node, engine.selections().post_invitation_rsvp, engine.history());
     app.dataset.nodeId = node.id;
     if (node.type === 'invitation') {
       activeScene = null;

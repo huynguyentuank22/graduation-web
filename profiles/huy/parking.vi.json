@@ -25,7 +25,7 @@
     {
       "id": "hcmut-gate-3",
       "name": "Bãi giữ xe trong HCMUT — Cổng 3",
-      "address": "142 Tô Hiến Thành, Diên Hồng, Hồ Chí Minh 72506, Việt Nam",
+      "address": "142 Tô Hiến Thành, Diên Hồng, Hồ Chí Minh, Việt Nam",
       "mapsUrl": "https://maps.app.goo.gl/ys6x56o5CU1cC2R66",
       "vehicleTypes": "Xe máy",
       "hours": "06:00–21:00",
@@ -43,6 +43,18 @@
       "hours": "24/24",
       "priceVnd": null,
       "notes": "Tư nhân, rộng rãi",
+      "source": "owner-provided",
+      "verifiedAt": null
+    },
+    {
+      "id": "athena-hotel",
+      "name": "Khách sạn Athena",
+      "address": "280 Tô Hiến Thành, Cư xá Bắc Hải, Hòa Hưng, Hồ Chí Minh, Vietnam",
+      "mapsUrl": "https://maps.app.goo.gl/eMoLJNA72Fw9ou9c9",
+      "vehicleTypes": "Xe máy",
+      "hours": "24/24",
+      "priceVnd": 5000,
+      "notes": "Đi bộ xa hơn",
       "source": "owner-provided",
       "verifiedAt": null
     }

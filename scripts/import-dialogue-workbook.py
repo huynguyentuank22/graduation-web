@@ -165,6 +165,8 @@ def render_default(flow):
                 node[key] = render(node[key])
         for option in node.get("options", []):
             option["label"] = render(option["label"])
+        for variant in node.get("variants", []):
+            variant["text"] = render(variant["text"])
     return result
 
 
@@ -179,7 +181,7 @@ def schedule_text(event, profile, kind):
 
 def compile_flow(cells, kind, profile, checksum, structure):
     flow = copy.deepcopy(structure)
-    flow.update(contentRevision=f"personalized-{checksum[:12]}-2", dialogueType=kind,
+    flow.update(contentRevision=f"personalized-{checksum[:12]}-3", dialogueType=kind,
                 profileId=profile, sourceRevision=checksum)
     nodes = {n["id"]: n for n in flow["nodes"]}
     provenance = []
@@ -196,8 +198,21 @@ def compile_flow(cells, kind, profile, checksum, structure):
         if key.startswith("A") and re.match(r"(?:greeting|grad_news|invite_question|confirm_question)\s*<", value):
             node_id, mood, text = annotation(value)
             headers[node_id] = (int(key[1:]), mood, text)
-    if set(headers) != {"greeting", "grad_news", "invite_question", "confirm_question"}:
+    post_headers = {}
+    for key, value in cells.items():
+        if not re.fullmatch(r"A\d+", key):
+            continue
+        match = re.search(r"(confirm_question_(?:yes|maybe|no|default))\s*<(\w+)>\s*(?:↓\s*)?(.*)", value, re.S)
+        if match:
+            if match[1] in post_headers:
+                raise ValueError(f"Duplicate post question {kind}!{key}")
+            conditions = re.findall(r"\binvite_[a-z_]+", value[:match.start()])
+            post_headers[match[1]] = (int(key[1:]), match[2], match[3].strip(), conditions)
+    expected = {"greeting", "grad_news", "invite_question"} | (set() if post_headers else {"confirm_question"})
+    if set(headers) != expected:
         raise ValueError(f"Changed scene structure in {kind}; review headers")
+    if post_headers and set(post_headers) != {"confirm_question_" + c for c in ("yes", "maybe", "no", "default")}:
+        raise ValueError(f"Incomplete conditional confirmation questions in {kind}")
     for node_id in ("greeting", "grad_news", "invite_question"):
         row, mood, text = headers[node_id]
         if node_id == "greeting" and "<Tên gọi trong lời chào>" not in text:
@@ -211,6 +226,11 @@ def compile_flow(cells, kind, profile, checksum, structure):
             value = {"rad_congrats": "grad_congrats"}.get(value, value)
             target = value.replace("confirm_", "post_rsvp_", 1) if value.startswith("confirm_") else value
             if target in response_rows:
+                previous = response_rows[target]
+                if post_headers and value.startswith("confirm_") and all(
+                    " ".join(cells.get(f"{column}{previous}", "").split()) == " ".join(cells.get(f"{column}{row}", "").split())
+                    for column in ("D", "F", "G")):
+                    continue
                 raise ValueError(f"Duplicate reply ID in {kind}")
             response_rows[target] = row
             if target not in nodes and not value.startswith("confirm_"):
@@ -244,6 +264,10 @@ def compile_flow(cells, kind, profile, checksum, structure):
             node.update(speakerId=profile, portraitMood="neutral", prompt="Câu trả lời của bạn")
         if node["type"] == "invitation":
             node["eventId"] = event["id"]
+    if post_headers:
+        compile_post_variants(cells, kind, profile, nodes, flow, provenance, post_headers, response_rows, put)
+        flow["nodes"] = list(nodes.values())
+        return flow, provenance
     row, mood, question = headers["confirm_question"]
     parts = re.split(r"(?=Không biết)", question, maxsplit=1)
     if len(parts) != 2:
@@ -280,6 +304,68 @@ def compile_flow(cells, kind, profile, checksum, structure):
     return flow, provenance
 
 
+def compile_post_variants(cells, kind, profile, nodes, flow, provenance, questions, replies, put):
+    """Keep shared choice/attendance IDs while preserving workbook variant IDs.
+
+    Listed invite IDs are the positive matching conditions approved by the owner,
+    despite the authored 'Ngoại trừ' prefix. Review snapshots are never imported.
+    """
+    for obsolete in ("post_intro_1", "post_thanks"):
+        nodes.pop(obsolete, None)
+    row, mood, text, _ = questions["confirm_question_default"]
+    put("post_rsvp_question", text, f"A{row}", mood)
+    question = nodes["post_rsvp_question"]
+    question.update(type="choice", sceneId="post_invitation_rsvp", sourceNodeId="confirm_question_default", variants=[], options=[])
+    question.pop("next", None)
+    flow["postInvitationStartNodeId"] = question["id"]
+    nodes[flow["invitationNodeId"]]["next"] = question["id"]
+    used = set()
+    for source_id, (source_row, source_mood, raw, conditions) in questions.items():
+        if not conditions or any(c not in nodes or c in used for c in conditions):
+            raise ValueError(f"Invalid/overlapping invite conditions at {kind}!A{source_row}")
+        used.update(conditions)
+        question["variants"].append(dict(id=source_id, whenVisited=conditions,
+            text=text_tokens(raw, kind, "speaker"), portraitMood=MOODS[source_mood]))
+        provenance.append(dict(nodeId=question["id"], field=f"variants.{source_id}", source=f"{kind}!A{source_row}", sourceMood=source_mood, resolvedMood=MOODS[source_mood]))
+    for choice in ("yes", "maybe", "no"):
+        reply = "post_rsvp_" + choice
+        source_row = replies[reply]
+        question["options"].append(dict(id=choice, next=reply,
+            label=text_tokens(cells[f"D{source_row}"], kind, "option", confirm=True)))
+        nodes[reply]["next"] = "post_toolbar_intro"
+        provenance.append(dict(nodeId=question["id"], field=f"options.{choice}.label", source=f"{kind}!D{source_row}"))
+    navigation = [(key, value) for key, value in cells.items() if re.fullmatch(r"A\d+", key) and value.startswith("end_navigation ")]
+    if len(navigation) != 1:
+        raise ValueError(f"Missing ending navigation in {kind}")
+    source, raw = navigation[0]
+    _, mood, raw = annotation(raw)
+    segments = [s.strip() for s in raw.split("↓") if s.strip()]
+    ids = ["post_toolbar_intro", "post_toolbar_home", "post_toolbar_invitation", "post_toolbar_parking"]
+    if len(segments) != len(ids):
+        raise ValueError(f"Changed ending navigation segments in {kind}!{source}")
+    for i, node_id in enumerate(ids):
+        put(node_id, segments[i], source, mood)
+        nodes[node_id]["next"] = ids[i+1] if i+1 < len(ids) else flow["completionNodeId"]
+    endings = {}
+    for key, value in cells.items():
+        if re.fullmatch(r"D\d+", key) and re.fullmatch(r"end_(yes|maybe|no)", value):
+            ending_row = key[1:]
+            if value in endings or cells.get(f"C{ending_row}") != value.replace("end_", "confirm_"):
+                raise ValueError(f"Invalid ending condition at {kind}!{key}")
+            endings[value] = (ending_row, cells[f"E{ending_row}"], cells[f"F{ending_row}"])
+    if set(endings) != {"end_yes", "end_maybe", "end_no"}:
+        raise ValueError(f"Incomplete endings in {kind}")
+    row, text, mood = endings["end_maybe"]
+    put(flow["completionNodeId"], text, f"E{row}", mood)
+    end = nodes[flow["completionNodeId"]]
+    end.update(type="end", sourceNodeId="end_maybe", variants=[])
+    end.pop("next", None)
+    for source_id, (row, text, mood) in endings.items():
+        end["variants"].append(dict(id=source_id, whenVisited=[source_id.replace("end_", "post_rsvp_")],
+            text=text_tokens(text, kind, "speaker"), portraitMood=MOODS[mood]))
+        provenance.append(dict(nodeId=end["id"], field=f"variants.{source_id}", source=f"{kind}!E{row}", sourceMood=mood, resolvedMood=MOODS[mood]))
+
+
 def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -287,7 +373,7 @@ def write_json(path, data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", nargs="?", default="outputs/dialogue-tree-v2/cay-hoi-thoai-v2-ver2.0.xlsm")
+    parser.add_argument("source", nargs="?", default="outputs/dialogue-tree-v2/cay-hoi-thoai-v2-ver3.0.xlsm")
     args = parser.parse_args()
     source = ROOT / args.source
     checksum = hashlib.sha256(source.read_bytes()).hexdigest()
@@ -301,10 +387,12 @@ def main():
         "junior D36:D37 invitation option subjects -> recipient.self",
         "Capitalize resolved pronouns at sentence starts, preserving casing elsewhere",
         "junior D54:D56: confirm option subject -> recipient.self; D8 address -> recipient.addressSender",
-        "senior I54: <em>/<Em> -> speaker.self; strip wrapping quotes and End annotation",
+        "Speaker self tokens keep their role; em/<em> differences do not change runtime meaning",
         "Xưng hô: evaluate direct cell references including shared F/G formulas; do not trust cached strings",
         "Trim outer whitespace in recipient cells; preserve internal spaces",
-        "Event schedule node generated separately from each profile event.json"
+        "Event schedule node generated separately from each profile event.json",
+        "ver3: four conditional confirm questions and three endings; listed invite IDs are positive conditions as approved",
+        "Duplicate confirm rows must agree; stale review snapshots are excluded; workbook is never modified"
     ])
     for profile in ("huy", "lina"):
         report["profiles"][profile] = len(people["profiles"][profile])

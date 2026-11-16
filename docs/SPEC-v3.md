@@ -16,7 +16,7 @@
 7. Từng lời thoại, option, mood, next ID, nhóm xưng hô và nội dung hướng dẫn đều ở **data**. Người chỉnh kịch bản được thêm, bớt, đổi thứ tự node mà không phải sửa `main.js` hay phụ thuộc số slide cố định.
 8. Cùng một frontend áp dụng cho **Huy** và **Lina**. Dữ liệu profile, số buổi lễ, nội dung thiệp, nhân vật và xưng hô giữ riêng.
 9. **Chưa ghi RSVP chính thức về backend.** Các lựa chọn hiện tại là câu trả lời tương tác trên máy người xem; nếu muốn ban tổ chức theo dõi ai đã xác nhận, đó là chức năng backend riêng cần thiết kế tiếp. Không hiển thị hay khẳng định “đã gửi xác nhận cho người mời” khi chưa có API ghi nhận.
-10. Chủ thiệp đã cung cấp ba điểm giữ xe ngày 15/11/2026: HCMUT Cổng 1, HCMUT Cổng 3 và 332 Tô Hiến Thành. Dữ liệu ở `profiles/*/parking.vi.json`; giờ/giá hiển thị tham khảo, giá bãi 332 chưa có thông tin. Không tự bổ sung địa điểm hoặc khẳng định đã xác minh độc lập.
+10. Chủ thiệp đã cung cấp bốn điểm giữ xe: HCMUT Cổng 1, HCMUT Cổng 3, 332 Tô Hiến Thành và Khách sạn Athena (bổ sung 16/11/2026). Dữ liệu ở `profiles/*/parking.vi.json`; giờ/giá hiển thị tham khảo, giá bãi 332 chưa có thông tin. Athena: 280 Tô Hiến Thành, Cư xá Bắc Hải, Hòa Hưng, Hồ Chí Minh, Vietnam; xe máy, 24/24, 5.000 đ, đi bộ xa hơn; giữ link Maps chủ thiệp cung cấp. Không tự bổ sung địa điểm hoặc khẳng định đã xác minh độc lập.
 
 ---
 
@@ -457,7 +457,7 @@ Dùng `localStorage` có `try/catch`; khi browser cấm storage, website vẫn h
 
 ### 6.3. Trang bãi giữ xe
 
-**Dữ liệu hiện hành:** Hai profile dùng ba điểm do chủ thiệp cung cấp, kèm link Maps nguyên bản. Mỗi mục thêm `vehicleTypes`, `hours`, `priceVnd` (null nếu chưa biết), `source: owner-provided`, `verifiedAt: null`. Nhãn hiển thị nằm trong `parking.labels`. Giá 2.000 đ tại hai bãi trong trường và giờ 06:00–21:00 là thông tin tham khảo; bãi 332 ghi 24/24, giá “Chưa có thông tin”. Không suy diễn còn chỗ hay đơn vị tính phí. Ví dụ rỗng bên dưới mô tả fallback khi chưa có địa điểm.
+**Dữ liệu hiện hành:** Hai profile dùng bốn điểm do chủ thiệp cung cấp, kèm link Maps nguyên bản. Mỗi mục thêm `vehicleTypes`, `hours`, `priceVnd` (null nếu chưa biết), `source: owner-provided`, `verifiedAt: null`. Nhãn hiển thị nằm trong `parking.labels`. Giá 2.000 đ tại hai bãi trong trường và giờ 06:00–21:00 là thông tin tham khảo; bãi 332 ghi 24/24, giá “Chưa có thông tin”; Athena xe máy 24/24, 5.000 đ, đi bộ xa hơn. Không suy diễn còn chỗ hay đơn vị tính phí. Ví dụ rỗng bên dưới mô tả fallback khi chưa có địa điểm.
 
 Đề xuất dùng modal/panel overlay, **không** thay dialogue node. Có nút Đóng, hỗ trợ Escape, focus trap/return focus, cuộn độc lập nếu có nhiều địa điểm.
 

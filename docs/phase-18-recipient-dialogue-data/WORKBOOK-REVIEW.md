@@ -61,3 +61,12 @@ Những range trên dùng để định vị bản nguồn hiện tại, không 
 ## Kết quả của đợt này
 
 Đã đọc source, kiểm kê cấu trúc và ghi đề xuất; chưa import, chưa đánh dấu copy/runtime đạt nghiệm thu. Workbook và JSON hiện hành được giữ nguyên.
+
+## Workbook ver3.0 (16/11/2026)
+
+- Four post-invitation questions: confirm_question_yes/maybe/no/default. Listed invite_* IDs are positive applicability conditions, as approved; the source prefix is not displayed.
+- Shared yes/maybe/no choices lead through toolbar guidance to end_yes/maybe/no according to the final answer. Remove obsolete intro/thanks nodes to avoid duplicate questions/endings.
+- Keep canonical post_rsvp_question and experience_complete IDs for tracking. Conditional text/moods live in graph variants/whenVisited, never UI copy branches.
+- Checkpoints retain only routing IDs needed to restore variants after reload. A new contentRevision invalidates old graph checkpoints; no names or typed content are saved.
+- Existing assets only: warm -> neutral, excited -> happy; em/<em> has no semantic change. grad_news stays playful in all three sheets.
+- Import senior/junior/friend only. Review snapshots Tat ca node/Duong noi are stale. No workbook writes or registry changes.

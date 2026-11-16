@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { PGlite } from '@electric-sql/pglite';
 import { readFile, readdir } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
+import { readProfileData } from '../server/profile.js';
+import { trackingGraph } from '../server/tracking.js';
+import { createDialogueEngine } from '../src/dialogue/engine.js';
 
 export async function testDatabase() {
  const db=new PGlite();
@@ -15,6 +18,45 @@ export async function testDatabase() {
  for(const name of (await readdir(migrations)).filter(n=>n.endsWith('.sql')).sort())await db.exec(await readFile(new URL(name,migrations),'utf8'));
  return db;
 }
+
+test('ver3 runtime graphs persist named and anonymous choices and complete only at the ending',async()=>{
+ const db=await testDatabase();
+ try {
+  for(const profile of ['huy','lina'])for(const kind of ['friend','senior','junior']){
+   const flow=readProfileData(`dialogues/${kind}.vi.json`,profile);
+   const {banks}=readProfileData('response-bank.vi.json',profile);
+   for(const answer of ['yes','maybe','no']){
+    const engine=createDialogueEngine(flow,{banks}),events=[];
+    while(engine.current().type!=='end'){
+     assert.ok(events.length<100);
+     const node=engine.current();let optionId;
+     if(node.type==='choice'){
+      optionId=node.id===flow.postInvitationStartNodeId?answer:node.options[0].id;
+      assert.equal(engine.choose(optionId),true);
+     }else assert.equal(engine.advance(),true);
+     events.push({eventId:randomUUID(),sequence:events.length+1,type:'transition',fromNodeId:node.id,nodeId:engine.current().id,...(optionId?{optionId}:{})});
+    }
+    assert.equal(engine.current().sourceNodeId,`end_${answer}`);
+    const person=randomUUID(),hash='a'.repeat(64),graph=JSON.stringify(trackingGraph(flow,banks));
+    await db.query("insert into recipients(id,profile_id,code,name,self,address,recipient_self,recipient_address,dialogue_type) values ($1,$2,$3,'Test','tui','ban','tui','ban',$4)",[person,profile,`qa-${kind}-${answer}`,kind]);
+    for(const anonymous of [false,true]){
+     const session=randomUUID();
+     if(anonymous)await db.query('insert into anonymous_sessions(id,profile_id,token_hash,flow_revision,graph_snapshot,current_node_id,started_from_beginning) values ($1,$2,$3,$4,$5,$6,true)',[session,profile,hash,flow.contentRevision,graph,flow.startNodeId]);
+     else await db.query('insert into visit_sessions(id,profile_id,recipient_id,token_hash,flow_revision,graph_snapshot,current_node_id,started_from_beginning) values ($1,$2,$3,$4,$5,$6,$7,true)',[session,profile,person,hash,flow.contentRevision,graph,flow.startNodeId]);
+     const ingest=batch=>db.query(`select ${anonymous?'invitation_ingest_anonymous_events':'invitation_ingest_events'}($1,$2,$3,$4::jsonb)`,[session,profile,hash,JSON.stringify(batch)]);
+     const table=anonymous?'anonymous_sessions':'visit_sessions';
+     await ingest(events.slice(0,-1));
+     assert.equal((await db.query(`select completed from ${table} where id=$1`,[session])).rows[0].completed,false);
+     await ingest(events.slice(-1));await ingest(events.slice(-1));
+     assert.equal((await db.query(`select completed from ${table} where id=$1`,[session])).rows[0].completed,true);
+     const progress=(await db.query(anonymous?'select latest_attendance_choice from anonymous_sessions where id=$1':'select latest_attendance_choice,first_completed_at from recipient_progress where recipient_id=$1',[anonymous?session:person])).rows[0];
+     assert.equal(progress.latest_attendance_choice,answer);
+     if(!anonymous)assert.ok(progress.first_completed_at);
+    }
+   }
+  }
+ }finally{await db.close();}
+});
 
 test('manual sent marker is scoped, audited, idempotent and survives recipient edits',async()=>{
  const db=await testDatabase();

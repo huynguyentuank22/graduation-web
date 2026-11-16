@@ -23,12 +23,28 @@ test('invitation uses greeting name only at explicit placeholders, with default 
    assert.equal(invitationRecipientText(ui.invitationEyebrow,context),`Thân mời ${context.tokens.name} đến chung vui`);
    assert.equal(invitationRecipientText(event.note,context),`Rất mong được gặp ${context.tokens.name} trong dịp đặc biệt này!`);
    if(profile==='huy') assert.equal(invitationRecipientText(ui.chooseCeremony,context),`Bạn ghé buổi nào thuận tiện cũng được, Huy đều có mặt để đón ${context.tokens.name}.`);
-   else assert.equal(invitationRecipientText(ui.chooseCeremony,context),null);
+   else {
+    const intro=invitationRecipientText(ui.chooseCeremony,context);
+    assert.ok(intro.startsWith(`${context.tokens.name} hãy thoải mái chọn giờ ghé`));
+    assert.ok(!intro.includes('{{recipient.name}}'));
+    assert.ok(intro.includes('\nSự hiện diện'),'Lina second sentence begins on a new line');
+   }
   }
   assert.equal(invitationRecipientText(ui.invitationEyebrow,defaultContext(profile)),'Thân mời bạn đến chung vui');
  }
- assert.equal(invitationRecipientText('{{recipient.name}}',{}),'bạn');
+ assert.equal(invitationRecipientText('{{recipient.name}}',{}),'Bạn');
  assert.equal(invitationRecipientText('{{recipient.name}}',{tokens:{name:'<b>A & B</b>'}}),'<b>A & B</b>');
+});
+
+test('invitation name capitalizes at sentence starts and preserves mid-sentence spelling',()=>{
+ const context={tokens:{name:'chị Vân'}};
+ assert.equal(invitationRecipientText('{{recipient.name}} hãy ghé nhé.',context),'Chị Vân hãy ghé nhé.');
+ assert.equal(invitationRecipientText('Thân mời {{recipient.name}}. {{recipient.name}} ghé nhé!',context),'Thân mời chị Vân. Chị Vân ghé nhé!');
+ assert.equal(invitationRecipientText('“{{recipient.name}} ghé nhé!”',context),'“Chị Vân ghé nhé!”');
+ assert.equal(invitationRecipientText(null,context),null);
+ assert.equal(invitationRecipientText('Thân mời {{recipient.name}}',{}),'Thân mời bạn');
+ const ui=readProfileData('ui.vi.json','lina');
+ assert.ok(invitationRecipientText(ui.chooseCeremony,defaultContext('lina')).startsWith('Bạn hãy thoải mái'));
 });
 
 test('recipient query resolves within profile; invalid, duplicate and unknown codes use friend',()=>{
@@ -63,8 +79,8 @@ for(const profile of ['huy','lina']) for(const kind of ['friend','senior','junio
   assert.ok(greeting.text.startsWith(kind==='senior'?`Em chào ${context.tokens.name}.`:`Hello ${context.tokens.name}!`));
   assert.ok(greeting.text.includes(context.tokens.address),'Later references retain the relationship pronoun');
   const post=flow.nodes.find(n=>n.sceneId==='post_invitation_rsvp');
-  assert.equal(post.options[0].label,`Có nha, ${context.tokens.recipientSelf} sẽ đến!`);
-  assert.equal(flow.nodes.find(n=>n.id===post.options[2].next).portraitMood,kind==='senior'?'empathetic':'thoughtful');
+  assert.equal(post.options[0].label,`Có nha, ${context.tokens.recipientSelf} sẽ đến${kind==='junior'?' ạ':''}!`);
+  assert.equal(flow.nodes.find(n=>n.id===post.options[2].next).portraitMood,'neutral');
   for(const bank of Object.values(banks)) for(const id of [...bank.allowedResponseNodeIds,bank.fallbackNodeId]) {
    const engine=createDialogueEngine(flow,{banks,initialNodeId:bank.inputNodeId}); engine.resolveCustomResponse(id);
    assert.equal(engine.current().id,id);

@@ -1,13 +1,17 @@
-export function createDialogueEngine(flow, { banks = {}, initialNodeId = flow.startNodeId, canSkip = () => !flow.completionNodeId } = {}) {
+export function createDialogueEngine(flow, { banks = {}, initialNodeId = flow.startNodeId, initialHistory = [], canSkip = () => !flow.completionNodeId } = {}) {
   const nodes = new Map(flow.nodes.map(n => [n.id, n]));
   if (!nodes.has(initialNodeId)) throw new Error('Unknown initial node');
   let currentId = initialNodeId;
   let selected = null;
   const selections = {};
-  const history = [currentId];
+  const history = [...initialHistory.filter(id=>nodes.has(id)), currentId];
   const go = id => { if (!nodes.has(id)) throw new Error('Unknown target node'); currentId = id; history.push(id); };
   return {
-    current: () => nodes.get(currentId), history: () => [...history], selectedChoice: () => selected,
+    current: () => {
+      const node=nodes.get(currentId);
+      const variant=node.variants?.find(v=>v.whenVisited.some(id=>history.includes(id)));
+      return variant?{...node,text:variant.text,portraitMood:variant.portraitMood,sourceNodeId:variant.id}:node;
+    }, history: () => [...history], selectedChoice: () => selected,
     selections: () => ({ ...selections }),
     advance() { const n = nodes.get(currentId); if (!['dialogue', 'reveal', 'invitation'].includes(n.type) || !n.next) return false; go(n.next); return true; },
     choose(id) { const n = nodes.get(currentId); if (n.type !== 'choice') return false; const o = n.options.find(o => o.id === id); if (!o) return false; selected = id; selections[n.sceneId ?? n.id] = id; go(o.next); return true; },

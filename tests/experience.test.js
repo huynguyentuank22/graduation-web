@@ -20,7 +20,7 @@ for (const profile of ['huy','lina']) {
       while(engine.current().type==='dialogue') engine.advance();
       assert.deepEqual(engine.current().options.map(o=>o.id),['yes','maybe','no']);
       engine.choose(choice); progress.checkpoint(engine.current(),choice);
-      assert.equal(engine.current().portraitMood,{yes:'happy',maybe:'thoughtful',no:'thoughtful'}[choice]);
+      assert.equal(engine.current().portraitMood,{yes:'happy',maybe:'thoughtful',no:'neutral'}[choice]);
       for(let guard=0;engine.current().type!=='end';guard++) {
         assert.ok(guard<30); assert.equal(progress.canSkip(),false);
         engine.advance(); progress.checkpoint(engine.current());
@@ -61,9 +61,13 @@ for (const profile of ['huy','lina']) {
     malformed.nodes.find(n=>n.sceneId==='post_invitation_rsvp').options={};
     assert.ok(inspectDialogue(malformed,characters,banks).errors.length);
     const parking=readProfileData('parking.vi.json',profile);
-    assert.equal(parking.locations.length,3);
-    assert.deepEqual(parking.locations.map(p=>p.priceVnd),[2000,2000,null]);
-    assert.equal(new Set(parking.locations.map(p=>p.id)).size,3);
+    assert.equal(parking.locations.length,4);
+    const athena=parking.locations.find(location=>location.id==='athena-hotel');
+    assert.equal(athena.priceVnd,5000);
+    assert.equal(athena.mapsUrl,'https://maps.app.goo.gl/eMoLJNA72Fw9ou9c9');
+    assert.equal(athena.hours,'24/24');
+    assert.deepEqual(parking.locations.map(p=>p.priceVnd),[2000,2000,null,5000]);
+    assert.equal(new Set(parking.locations.map(p=>p.id)).size,parking.locations.length);
     assert.ok(parking.locations.every(p=>p.mapsUrl.startsWith('https://maps.app.goo.gl/') && p.source==='owner-provided' && p.verifiedAt===null));
   });
 }

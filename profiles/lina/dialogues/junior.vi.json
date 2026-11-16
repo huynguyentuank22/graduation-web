@@ -387,7 +387,7 @@
       "id": "invitation",
       "type": "invitation",
       "eventId": "lina-graduation-2026",
-      "next": "post_intro_1"
+      "next": "post_rsvp_question"
     },
     {
       "id": "post_rsvp_yes",
@@ -411,33 +411,66 @@
       "next": "post_toolbar_intro",
       "speakerId": "lina",
       "text": "Hơi tiếc một xíu nhưng {{speaker.self}} hiểu mà! Cảm ơn {{recipient.address}} đã dành thời gian xem thiệp của {{speaker.self}} nha. Biết đâu mình có dịp gặp nhau và chụp bù một chiếc ảnh thật xinh! Nếu đổi ý thì báo {{speaker.self}} nhen, hihi.",
-      "portraitMood": "thoughtful"
-    },
-    {
-      "id": "post_intro_1",
-      "type": "dialogue",
-      "next": "post_rsvp_question",
-      "speakerId": "lina",
-      "text": "Vậy là {{recipient.address}} đã ngó qua chiếc thiệp nhỏ của {{speaker.self}} rồi đó!",
       "portraitMood": "neutral"
     },
     {
       "id": "post_rsvp_question",
       "type": "choice",
       "speakerId": "lina",
-      "text": "Không biết hôm ấy {{speaker.self}} có cơ hội được gặp {{recipient.address}} ngoài đời để chụp vài chiếc ảnh kỷ niệm không ta?",
-      "portraitMood": "neutral",
+      "text": "Vậy là {{recipient.address}} đã xem xong chiếc thiệp nhỏ của {{speaker.self}} rồi! Không biết hôm ấy {{recipient.address}} có thể đến chung vui cùng {{speaker.self}} được không nhỉ?",
+      "portraitMood": "playful",
       "sceneId": "post_invitation_rsvp",
+      "sourceNodeId": "confirm_question_default",
+      "variants": [
+        {
+          "id": "confirm_question_yes",
+          "whenVisited": [
+            "invite_yes",
+            "invite_custom_yes"
+          ],
+          "text": "{{recipient.address}} vừa chốt kèo với {{speaker.self}} rồi đó nha! Sau khi xem thiệp xong, mình vẫn giữ lịch hẹn hôm ấy chứ ha?",
+          "portraitMood": "playful"
+        },
+        {
+          "id": "confirm_question_maybe",
+          "whenVisited": [
+            "invite_maybe",
+            "invite_custom_maybe",
+            "invite_custom_day",
+            "invite_custom_late"
+          ],
+          "text": "{{recipient.address}} nghía qua chiếc thiệp của {{speaker.self}} rồi nha! Không biết lịch hôm đó có thuận tiện để {{recipient.address}} ghé chung vui cùng {{speaker.self}} không nhỉ?",
+          "portraitMood": "neutral"
+        },
+        {
+          "id": "confirm_question_no",
+          "whenVisited": [
+            "invite_custom_no",
+            "invite_custom_far"
+          ],
+          "text": "{{speaker.self}} biết hôm đó {{recipient.address}} có thể không tiện đến. Nhưng sau khi xem thiệp, không biết mình có cơ hội gặp nhau hôm ấy không ha?",
+          "portraitMood": "neutral"
+        },
+        {
+          "id": "confirm_question_default",
+          "whenVisited": [
+            "invite_custom_other",
+            "invite_custom_fallback"
+          ],
+          "text": "Vậy là {{recipient.address}} đã xem xong chiếc thiệp nhỏ của {{speaker.self}} rồi! Không biết hôm ấy {{recipient.address}} có thể đến chung vui cùng {{speaker.self}} được không nhỉ?",
+          "portraitMood": "playful"
+        }
+      ],
       "options": [
         {
           "id": "yes",
           "next": "post_rsvp_yes",
-          "label": "Có nha, {{recipient.self}} sẽ đến!"
+          "label": "Có nha, {{recipient.self}} sẽ đến ạ!"
         },
         {
           "id": "maybe",
           "next": "post_rsvp_maybe",
-          "label": "{{recipient.self}} chưa chắc nữa, đang phân vân @@"
+          "label": "{{recipient.self}} chưa chắc nữa, đang phân vân một chút xíu."
         },
         {
           "id": "no",
@@ -451,7 +484,7 @@
       "type": "dialogue",
       "next": "post_toolbar_home",
       "speakerId": "lina",
-      "text": "À, {{speaker.self}} sẽ hiện luôn 3 nút ở góc phải, để {{recipient.address}} tiện theo dõi lại thông tin nếu cần nhen.",
+      "text": "À khoan, trước khi kết thúc, {{speaker.self}} đã để sẵn 3 nút nhỏ ở góc phải để {{recipient.address}} tiện theo dõi lại thông tin nếu cần nhen.",
       "portraitMood": "neutral"
     },
     {
@@ -459,7 +492,7 @@
       "type": "dialogue",
       "next": "post_toolbar_invitation",
       "speakerId": "lina",
-      "text": "Nút Home sẽ bắt đầu lại đoạn hội thoại hoặc khi {{recipient.address}} có nhu cầu confirm sẽ tham gia.",
+      "text": "Nút Home sẽ trở lại đoạn hội thoại từ đầu hoặc khi {{recipient.address}} có nhu cầu thay đổi câu trả lời xác nhận tham dự thì cứ ấn vào đây.",
       "portraitMood": "neutral"
     },
     {
@@ -467,37 +500,56 @@
       "type": "dialogue",
       "next": "post_toolbar_parking",
       "speakerId": "lina",
-      "text": "Nút Thư để xem thiệp mời của {{speaker.self}} ngay mà không cần quay lại đoạn hội thoại. Đặc biệt, rất tiện nếu {{recipient.address}} cần link Google Map đến trường và Bản đồ của trường đó!",
+      "text": "Nút Thư giúp mở lại thiệp mời của {{speaker.self}} ngay mà không cần quay lại đoạn hội thoại. Đặc biệt, rất tiện nếu {{recipient.address}} cần link Google Map đến trường và Bản đồ của trường nữa đó!",
       "portraitMood": "neutral"
     },
     {
       "id": "post_toolbar_parking",
       "type": "dialogue",
-      "next": "post_thanks",
-      "speakerId": "lina",
-      "text": "Nút List danh sách gợi ý bãi đậu xe máy. {{recipient.address}} mình nên để xe ở tại trường nhen. Nếu mình đi chung nhóm để giảm số lượng xe được thì rất recommend nhen. {{speaker.self}} lo các bãi gửi xe sẽ rất chật và khó gửi xe lắm.",
-      "portraitMood": "neutral"
-    },
-    {
-      "id": "post_thanks",
-      "type": "dialogue",
       "next": "experience_complete",
       "speakerId": "lina",
-      "text": "Vậy nhen! Cảm ơn {{recipient.address}} đã dành thời gian nghe {{speaker.self}} kể chuyện vui hôm nay. Mong là {{speaker.self}} cũng sớm được nghe tin vui từ {{recipient.address}} nữa chứ, hihi!",
+      "text": "Nút Bãi đậu xe là Danh sách gợi ý bãi đậu xe máy. {{speaker.self}} có tổng hợp một vài chỗ gửi xe để {{recipient.address}} tham khảo nè! Hôm đó chắc bãi gửi xe sẽ đông và chật lắm nên nếu được, {{recipient.address}} ưu tiên gửi xe trong trường hoặc đi chung xe với mọi người cho tiện nha!",
       "portraitMood": "neutral"
     },
     {
       "id": "experience_complete",
       "type": "end",
       "speakerId": "lina",
-      "portraitMood": "neutral",
-      "text": "Vậy nhen! Cảm ơn {{recipient.address}} đã dành thời gian nghe {{speaker.self}} kể chuyện vui hôm nay. Mong là {{speaker.self}} cũng sớm được nghe tin vui từ {{recipient.address}} nữa chứ, hihi!"
+      "text": "Vậy nhen! Cảm ơn {{recipient.address}} đã dành thời gian nghe {{speaker.self}} kể chuyện vui hôm nay. {{recipient.address}} cứ cân nhắc lịch trình thoải mái nha. Dù thế nào, {{speaker.self}} vẫn rất vui vì được chia sẻ cột mốc này với {{recipient.address}}. Mong là {{speaker.self}} cũng sớm được nghe tin vui từ {{recipient.address}} nữa chứ, hihi!",
+      "portraitMood": "thoughtful",
+      "sourceNodeId": "end_maybe",
+      "variants": [
+        {
+          "id": "end_yes",
+          "whenVisited": [
+            "post_rsvp_yes"
+          ],
+          "text": "Vậy nhen! Cảm ơn {{recipient.address}} đã dành thời gian nghe {{speaker.self}} kể chuyện vui hôm nay. {{speaker.self}} rất mong đợi đến ngày được gặp {{recipient.address}} và chụp vài chiếc ảnh thật đẹp làm kỷ niệm! Mong là {{speaker.self}} cũng sớm được nghe tin vui từ {{recipient.address}} nữa chứ nhỉ, hihi!",
+          "portraitMood": "happy"
+        },
+        {
+          "id": "end_maybe",
+          "whenVisited": [
+            "post_rsvp_maybe"
+          ],
+          "text": "Vậy nhen! Cảm ơn {{recipient.address}} đã dành thời gian nghe {{speaker.self}} kể chuyện vui hôm nay. {{recipient.address}} cứ cân nhắc lịch trình thoải mái nha. Dù thế nào, {{speaker.self}} vẫn rất vui vì được chia sẻ cột mốc này với {{recipient.address}}. Mong là {{speaker.self}} cũng sớm được nghe tin vui từ {{recipient.address}} nữa chứ, hihi!",
+          "portraitMood": "thoughtful"
+        },
+        {
+          "id": "end_no",
+          "whenVisited": [
+            "post_rsvp_no"
+          ],
+          "text": "Ồ, hơi tiếc một xíu nhưng {{speaker.self}} hiểu mà! Cảm ơn {{recipient.address}} đã dành thời gian xem thiệp của {{speaker.self}} nha. Dù lần này chưa có dịp gặp nhau, {{speaker.self}} vẫn rất vui vì {{recipient.address}} đã cùng {{speaker.self}} chia sẻ cột mốc đặc biệt này. Hẹn {{recipient.address}} mình một chiếc kèo khác vậy, hihi!",
+          "portraitMood": "neutral"
+        }
+      ]
     }
   ],
-  "contentRevision": "personalized-f8757a22f838-2",
-  "postInvitationStartNodeId": "post_intro_1",
+  "contentRevision": "personalized-d4c186560d92-3",
+  "postInvitationStartNodeId": "post_rsvp_question",
   "completionNodeId": "experience_complete",
   "dialogueType": "junior",
   "profileId": "lina",
-  "sourceRevision": "f8757a22f8381c37d801543ea5a79f5c8dab173a04a770b11f957d9e2de56497"
+  "sourceRevision": "d4c186560d924d2857f00508226600a3567097b6855d0371f08a4acb942d3ed4"
 }

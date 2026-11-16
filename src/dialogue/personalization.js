@@ -12,7 +12,9 @@ export function invitationRecipientText(text, context) {
   if (typeof text !== 'string') return text;
   const name = context?.tokens?.name;
   const value = typeof name === 'string' && name.trim() ? name : defaultTokens.name;
-  return text.replaceAll('{{recipient.name}}', value);
+  return text.replace(/\{\{recipient\.name\}\}/g, (token, offset) =>
+    /(?:^|[.!?…])\s*["“(]*$/u.test(text.slice(0, offset))
+      ? value[0].toLocaleUpperCase('vi-VN') + value.slice(1) : value);
 }
 
 export function prepareFlow(template, context) {
@@ -29,6 +31,7 @@ export function prepareFlow(template, context) {
   for (const node of flow.nodes) {
     for (const field of ['text', 'prompt']) if (typeof node[field] === 'string') node[field] = replace(node[field]);
     for (const option of node.options ?? []) option.label = replace(option.label);
+    for (const variant of node.variants ?? []) variant.text = replace(variant.text);
   }
   flow.contentRevision = `${template.contentRevision}:${context.dialogueType}`;
   return flow;

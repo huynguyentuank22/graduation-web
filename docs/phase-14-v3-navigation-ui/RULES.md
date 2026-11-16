@@ -10,3 +10,4 @@
 - Phase 26 bổ sung Tải ảnh thiệp cạnh Tiếp tục/Đóng thiệp. Tải chỉ xuất khung/nội dung, không chuyển node hoặc đóng quick view; lỗi xuất cho thử lại.
 - Animation 300–500 ms là gợi ý, không phải gate chức năng; không chờ animation vô hạn.
 - Không đổi event links, phone contacts hay tạo backend; địa điểm parking chỉ nhập từ thông tin chủ thiệp cung cấp. Giờ/giá là tham khảo, giá chưa biết để null; không tự khẳng định đã xác minh.
+- Danh sách cả hai profile đã bổ sung Khách sạn Athena theo thông tin chủ thiệp: xe máy, 24/24, 5.000 đ, đi bộ xa hơn; source owner-provided, chưa xác minh độc lập.

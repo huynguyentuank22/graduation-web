@@ -106,7 +106,7 @@ html.invitation-active {
 .invitation-card h1 { font-size: clamp(1.6rem, 4vw, 2.5rem); margin: .3rem 0; line-height: 1.2; }
 .graduate-name { margin: .5rem 0; font-size: clamp(1.55rem, 4vw, 2.3rem); font-weight: 800; color: #6d4241; }
 .institution { margin: .2rem 0 1.4rem; }
-.invitation-intro { max-width: 35rem; margin: 0 auto 1.5rem; line-height: 1.5; font-weight: 600; }
+.invitation-intro { max-width: 35rem; margin: 0 auto 1.5rem; line-height: 1.5; font-weight: 600; white-space: pre-line; }
 .ceremony-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; text-align: left; }
 .ceremony-list.single-ceremony { grid-template-columns: minmax(0, 1fr); }
 .invitation-card.single-ceremony-card { width: 700px; }
@@ -144,6 +144,7 @@ html.invitation-active {
 .download-status { flex-basis: 100%; color: #6d4241; }
 .text-link { color: #633b40; text-underline-offset: .2em; }
 @media (max-width: 650px) {
+  .invitation-card { --invitation-reference-height: 900px; }
   .scene { gap: 1rem; padding: .7rem; background-position: center; }
 
   .invitation-page { padding: .7rem; }

@@ -28,6 +28,22 @@ export function inspectDialogue(flow, characters = {}, banks = {}) {
 
   for (const node of flow.nodes) {
     if (!node?.id) continue;
+    if(node.variants!==undefined) {
+      if(!Array.isArray(node.variants))errors.push(`${node.id}: variants must be an array`);
+      else {
+        const ids=new Set(),conditions=new Set();
+        for(const variant of node.variants) {
+          if(!variant.id||ids.has(variant.id)||typeof variant.text!=='string'||!variant.text.trim())errors.push(`${node.id}: invalid variant`);
+          ids.add(variant.id);
+          if(!Array.isArray(variant.whenVisited)||!variant.whenVisited.length)errors.push(`${node.id}: variant conditions required`);
+          else for(const id of variant.whenVisited) {
+            if(!byId.has(id)||conditions.has(id))errors.push(`${node.id}: invalid or overlapping variant condition ${id}`);
+            conditions.add(id);
+          }
+          if(node.speakerId && !characters[node.speakerId]?.portraits?.[variant.portraitMood])errors.push(`${node.id}: variant mood unavailable`);
+        }
+      }
+    }
     if (!nodeTypes.has(node.type)) errors.push(`${node.id}: type không hợp lệ`);
     if (node.type === 'dialogue' || node.type === 'choice') {
       if (!characters[node.speakerId]) errors.push(`${node.id}: speakerId không tồn tại: ${node.speakerId}`);
@@ -71,7 +87,7 @@ export function inspectDialogue(flow, characters = {}, banks = {}) {
     }
     if (node.type === 'invitation'  && !node.eventId) errors.push(`${node.id}: thiếu eventId`);
     if (node.type === 'end' && (node.next || node.options)) errors.push(`${node.id}: end must be terminal`);
-    for (const text of [node.text, node.prompt, ...(Array.isArray(node.options) ? node.options : []).map(o => o?.label)]) {
+    for (const text of [node.text, node.prompt, ...(Array.isArray(node.variants)?node.variants:[]).map(v=>v.text), ...(Array.isArray(node.options) ? node.options : []).map(o => o?.label)]) {
       if (typeof text !== 'string') continue;
       for (const token of text.matchAll(/\{\{([^}]+)\}\}/g)) if (!/^ceremonies\.[\w-]+\.(date|guestArrivalTime|ceremonyStartTime)$/.test(token[1])) errors.push(`${node.id}: unsupported token ${token[1]}`);
     }

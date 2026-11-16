@@ -1,5 +1,5 @@
 {
-  "sourceSha256": "f8757a22f8381c37d801543ea5a79f5c8dab173a04a770b11f957d9e2de56497",
+  "sourceSha256": "d4c186560d924d2857f00508226600a3567097b6855d0371f08a4acb942d3ed4",
   "moodMappings": {
     "neutral": "neutral",
     "happy": "happy",
@@ -265,8 +265,8 @@
         "nodeId": "post_rsvp_no",
         "field": "text",
         "source": "friend!F56",
-        "sourceMood": "thoughtful",
-        "resolvedMood": "thoughtful"
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
       },
       {
         "nodeId": "greeting",
@@ -320,70 +320,109 @@
         "resolvedMood": "playful"
       },
       {
-        "nodeId": "post_intro_1",
+        "nodeId": "post_rsvp_question",
         "field": "text",
+        "source": "friend!A63",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_yes",
         "source": "friend!A54",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_maybe",
+        "source": "friend!A57",
         "sourceMood": "warm",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_rsvp_question",
-        "field": "text",
-        "source": "friend!A54",
+        "field": "variants.confirm_question_no",
+        "source": "friend!A60",
         "sourceMood": "warm",
         "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_default",
+        "source": "friend!A63",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.yes.label",
-        "source": "friend!D54",
-        "correction": null
+        "source": "friend!D54"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.maybe.label",
-        "source": "friend!D55",
-        "correction": null
+        "source": "friend!D55"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.no.label",
-        "source": "friend!D56",
-        "correction": null
+        "source": "friend!D56"
       },
       {
         "nodeId": "post_toolbar_intro",
         "field": "text",
-        "source": "friend!I54",
+        "source": "friend!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_home",
         "field": "text",
-        "source": "friend!I54",
+        "source": "friend!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_invitation",
         "field": "text",
-        "source": "friend!I54",
+        "source": "friend!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_parking",
         "field": "text",
-        "source": "friend!I54",
+        "source": "friend!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
-        "nodeId": "post_thanks",
+        "nodeId": "experience_complete",
         "field": "text",
-        "source": "friend!I54",
-        "sourceMood": "neutral",
+        "source": "friend!E71",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_yes",
+        "source": "friend!E70",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_maybe",
+        "source": "friend!E71",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_no",
+        "source": "friend!E72",
+        "sourceMood": "warm",
         "resolvedMood": "neutral"
       }
     ],
@@ -623,7 +662,7 @@
         "nodeId": "post_rsvp_yes",
         "field": "text",
         "source": "senior!F54",
-        "sourceMood": "excited",
+        "sourceMood": "happy",
         "resolvedMood": "happy"
       },
       {
@@ -637,8 +676,8 @@
         "nodeId": "post_rsvp_no",
         "field": "text",
         "source": "senior!F56",
-        "sourceMood": "empathetic",
-        "resolvedMood": "empathetic"
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
       },
       {
         "nodeId": "greeting",
@@ -692,70 +731,109 @@
         "resolvedMood": "playful"
       },
       {
-        "nodeId": "post_intro_1",
+        "nodeId": "post_rsvp_question",
         "field": "text",
-        "source": "senior!A54",
-        "sourceMood": "neutral",
+        "source": "senior!A63",
+        "sourceMood": "warm",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_rsvp_question",
-        "field": "text",
+        "field": "variants.confirm_question_yes",
         "source": "senior!A54",
-        "sourceMood": "neutral",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_maybe",
+        "source": "senior!A57",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_no",
+        "source": "senior!A60",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_default",
+        "source": "senior!A63",
+        "sourceMood": "warm",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.yes.label",
-        "source": "senior!D54",
-        "correction": null
+        "source": "senior!D54"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.maybe.label",
-        "source": "senior!D55",
-        "correction": null
+        "source": "senior!D55"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.no.label",
-        "source": "senior!D56",
-        "correction": null
+        "source": "senior!D56"
       },
       {
         "nodeId": "post_toolbar_intro",
         "field": "text",
-        "source": "senior!I54",
+        "source": "senior!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_home",
         "field": "text",
-        "source": "senior!I54",
+        "source": "senior!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_invitation",
         "field": "text",
-        "source": "senior!I54",
+        "source": "senior!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_parking",
         "field": "text",
-        "source": "senior!I54",
+        "source": "senior!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
-        "nodeId": "post_thanks",
+        "nodeId": "experience_complete",
         "field": "text",
-        "source": "senior!I54",
-        "sourceMood": "neutral",
+        "source": "senior!E71",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_yes",
+        "source": "senior!E70",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_maybe",
+        "source": "senior!E71",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_no",
+        "source": "senior!E72",
+        "sourceMood": "warm",
         "resolvedMood": "neutral"
       }
     ],
@@ -1009,8 +1087,8 @@
         "nodeId": "post_rsvp_no",
         "field": "text",
         "source": "junior!F56",
-        "sourceMood": "thoughtful",
-        "resolvedMood": "thoughtful"
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
       },
       {
         "nodeId": "greeting",
@@ -1064,70 +1142,109 @@
         "resolvedMood": "playful"
       },
       {
-        "nodeId": "post_intro_1",
+        "nodeId": "post_rsvp_question",
         "field": "text",
+        "source": "junior!A63",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_yes",
         "source": "junior!A54",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_maybe",
+        "source": "junior!A57",
         "sourceMood": "warm",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_rsvp_question",
-        "field": "text",
-        "source": "junior!A54",
+        "field": "variants.confirm_question_no",
+        "source": "junior!A60",
         "sourceMood": "warm",
         "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_default",
+        "source": "junior!A63",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.yes.label",
-        "source": "junior!D54",
-        "correction": "junior confirm subject uses recipient.self"
+        "source": "junior!D54"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.maybe.label",
-        "source": "junior!D55",
-        "correction": "junior confirm subject uses recipient.self"
+        "source": "junior!D55"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.no.label",
-        "source": "junior!D56",
-        "correction": "junior confirm subject uses recipient.self"
+        "source": "junior!D56"
       },
       {
         "nodeId": "post_toolbar_intro",
         "field": "text",
-        "source": "junior!I54",
+        "source": "junior!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_home",
         "field": "text",
-        "source": "junior!I54",
+        "source": "junior!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_invitation",
         "field": "text",
-        "source": "junior!I54",
+        "source": "junior!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_parking",
         "field": "text",
-        "source": "junior!I54",
+        "source": "junior!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
-        "nodeId": "post_thanks",
+        "nodeId": "experience_complete",
         "field": "text",
-        "source": "junior!I54",
-        "sourceMood": "neutral",
+        "source": "junior!E71",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_yes",
+        "source": "junior!E70",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_maybe",
+        "source": "junior!E71",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_no",
+        "source": "junior!E72",
+        "sourceMood": "warm",
         "resolvedMood": "neutral"
       }
     ],
@@ -1381,8 +1498,8 @@
         "nodeId": "post_rsvp_no",
         "field": "text",
         "source": "friend!F56",
-        "sourceMood": "thoughtful",
-        "resolvedMood": "thoughtful"
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
       },
       {
         "nodeId": "greeting",
@@ -1436,70 +1553,109 @@
         "resolvedMood": "playful"
       },
       {
-        "nodeId": "post_intro_1",
+        "nodeId": "post_rsvp_question",
         "field": "text",
+        "source": "friend!A63",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_yes",
         "source": "friend!A54",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_maybe",
+        "source": "friend!A57",
         "sourceMood": "warm",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_rsvp_question",
-        "field": "text",
-        "source": "friend!A54",
+        "field": "variants.confirm_question_no",
+        "source": "friend!A60",
         "sourceMood": "warm",
         "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_default",
+        "source": "friend!A63",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.yes.label",
-        "source": "friend!D54",
-        "correction": null
+        "source": "friend!D54"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.maybe.label",
-        "source": "friend!D55",
-        "correction": null
+        "source": "friend!D55"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.no.label",
-        "source": "friend!D56",
-        "correction": null
+        "source": "friend!D56"
       },
       {
         "nodeId": "post_toolbar_intro",
         "field": "text",
-        "source": "friend!I54",
+        "source": "friend!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_home",
         "field": "text",
-        "source": "friend!I54",
+        "source": "friend!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_invitation",
         "field": "text",
-        "source": "friend!I54",
+        "source": "friend!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_parking",
         "field": "text",
-        "source": "friend!I54",
+        "source": "friend!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
-        "nodeId": "post_thanks",
+        "nodeId": "experience_complete",
         "field": "text",
-        "source": "friend!I54",
-        "sourceMood": "neutral",
+        "source": "friend!E71",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_yes",
+        "source": "friend!E70",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_maybe",
+        "source": "friend!E71",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_no",
+        "source": "friend!E72",
+        "sourceMood": "warm",
         "resolvedMood": "neutral"
       }
     ],
@@ -1739,7 +1895,7 @@
         "nodeId": "post_rsvp_yes",
         "field": "text",
         "source": "senior!F54",
-        "sourceMood": "excited",
+        "sourceMood": "happy",
         "resolvedMood": "happy"
       },
       {
@@ -1753,8 +1909,8 @@
         "nodeId": "post_rsvp_no",
         "field": "text",
         "source": "senior!F56",
-        "sourceMood": "empathetic",
-        "resolvedMood": "empathetic"
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
       },
       {
         "nodeId": "greeting",
@@ -1808,70 +1964,109 @@
         "resolvedMood": "playful"
       },
       {
-        "nodeId": "post_intro_1",
+        "nodeId": "post_rsvp_question",
         "field": "text",
-        "source": "senior!A54",
-        "sourceMood": "neutral",
+        "source": "senior!A63",
+        "sourceMood": "warm",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_rsvp_question",
-        "field": "text",
+        "field": "variants.confirm_question_yes",
         "source": "senior!A54",
-        "sourceMood": "neutral",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_maybe",
+        "source": "senior!A57",
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_no",
+        "source": "senior!A60",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_default",
+        "source": "senior!A63",
+        "sourceMood": "warm",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.yes.label",
-        "source": "senior!D54",
-        "correction": null
+        "source": "senior!D54"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.maybe.label",
-        "source": "senior!D55",
-        "correction": null
+        "source": "senior!D55"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.no.label",
-        "source": "senior!D56",
-        "correction": null
+        "source": "senior!D56"
       },
       {
         "nodeId": "post_toolbar_intro",
         "field": "text",
-        "source": "senior!I54",
+        "source": "senior!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_home",
         "field": "text",
-        "source": "senior!I54",
+        "source": "senior!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_invitation",
         "field": "text",
-        "source": "senior!I54",
+        "source": "senior!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_parking",
         "field": "text",
-        "source": "senior!I54",
+        "source": "senior!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
-        "nodeId": "post_thanks",
+        "nodeId": "experience_complete",
         "field": "text",
-        "source": "senior!I54",
-        "sourceMood": "neutral",
+        "source": "senior!E71",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_yes",
+        "source": "senior!E70",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_maybe",
+        "source": "senior!E71",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_no",
+        "source": "senior!E72",
+        "sourceMood": "warm",
         "resolvedMood": "neutral"
       }
     ],
@@ -2125,8 +2320,8 @@
         "nodeId": "post_rsvp_no",
         "field": "text",
         "source": "junior!F56",
-        "sourceMood": "thoughtful",
-        "resolvedMood": "thoughtful"
+        "sourceMood": "warm",
+        "resolvedMood": "neutral"
       },
       {
         "nodeId": "greeting",
@@ -2180,70 +2375,109 @@
         "resolvedMood": "playful"
       },
       {
-        "nodeId": "post_intro_1",
+        "nodeId": "post_rsvp_question",
         "field": "text",
+        "source": "junior!A63",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_yes",
         "source": "junior!A54",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_maybe",
+        "source": "junior!A57",
         "sourceMood": "warm",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_rsvp_question",
-        "field": "text",
-        "source": "junior!A54",
+        "field": "variants.confirm_question_no",
+        "source": "junior!A60",
         "sourceMood": "warm",
         "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_rsvp_question",
+        "field": "variants.confirm_question_default",
+        "source": "junior!A63",
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.yes.label",
-        "source": "junior!D54",
-        "correction": "junior confirm subject uses recipient.self"
+        "source": "junior!D54"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.maybe.label",
-        "source": "junior!D55",
-        "correction": "junior confirm subject uses recipient.self"
+        "source": "junior!D55"
       },
       {
         "nodeId": "post_rsvp_question",
         "field": "options.no.label",
-        "source": "junior!D56",
-        "correction": "junior confirm subject uses recipient.self"
+        "source": "junior!D56"
       },
       {
         "nodeId": "post_toolbar_intro",
         "field": "text",
-        "source": "junior!I54",
+        "source": "junior!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_home",
         "field": "text",
-        "source": "junior!I54",
+        "source": "junior!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_invitation",
         "field": "text",
-        "source": "junior!I54",
+        "source": "junior!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
         "nodeId": "post_toolbar_parking",
         "field": "text",
-        "source": "junior!I54",
+        "source": "junior!A70",
         "sourceMood": "neutral",
         "resolvedMood": "neutral"
       },
       {
-        "nodeId": "post_thanks",
+        "nodeId": "experience_complete",
         "field": "text",
-        "source": "junior!I54",
-        "sourceMood": "neutral",
+        "source": "junior!E71",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_yes",
+        "source": "junior!E70",
+        "sourceMood": "happy",
+        "resolvedMood": "happy"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_maybe",
+        "source": "junior!E71",
+        "sourceMood": "thoughtful",
+        "resolvedMood": "thoughtful"
+      },
+      {
+        "nodeId": "experience_complete",
+        "field": "variants.end_no",
+        "source": "junior!E72",
+        "sourceMood": "warm",
         "resolvedMood": "neutral"
       }
     ]
@@ -2254,9 +2488,11 @@
     "junior D36:D37 invitation option subjects -> recipient.self",
     "Capitalize resolved pronouns at sentence starts, preserving casing elsewhere",
     "junior D54:D56: confirm option subject -> recipient.self; D8 address -> recipient.addressSender",
-    "senior I54: <em>/<Em> -> speaker.self; strip wrapping quotes and End annotation",
+    "Speaker self tokens keep their role; em/<em> differences do not change runtime meaning",
     "Xưng hô: evaluate direct cell references including shared F/G formulas; do not trust cached strings",
     "Trim outer whitespace in recipient cells; preserve internal spaces",
-    "Event schedule node generated separately from each profile event.json"
+    "Event schedule node generated separately from each profile event.json",
+    "ver3: four conditional confirm questions and three endings; listed invite IDs are positive conditions as approved",
+    "Duplicate confirm rows must agree; stale review snapshots are excluded; workbook is never modified"
   ]
 }
