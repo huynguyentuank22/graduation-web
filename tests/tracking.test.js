@@ -11,6 +11,44 @@ import interactionHandler from '../api/interaction.js';
 
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const fixture=()=>{const context={...defaultContext('huy'),recipientKey:'anonymous-fixture',trackingEnabled:true};return {context,flow:prepareFlow(readProfileData('dialogues/friend.vi.json','huy'),context),banks:readProfileData('response-bank.vi.json','huy').banks};};
+test('every current profile/variant option, next and custom bank response is recorded against its server snapshot',()=>{
+ for(const profile of ['huy','lina'])for(const kind of ['friend','senior','junior']){
+  const context={...defaultContext(profile),dialogueType:kind,trackingEnabled:true};
+  const flow=prepareFlow(readProfileData(`dialogues/${kind}.vi.json`,profile),context),{banks}=readProfileData('response-bank.vi.json',profile),graph=trackingGraph(flow,banks);
+  const capture=(from,run)=>{
+   let saved;const recorder=createInteractionRecorder({context,flow,banks,initialNodeId:from,storage:{setItem(k,v){saved=JSON.parse(v);}},request(){assert.fail('inactive recorder must only queue');}});
+   run(recorder);recorder.stop();return saved?.at(-1).queue||[];
+  };
+  for(const node of flow.nodes){
+   const transitions=[...(node.next?[{to:node.next}]:[]),...(node.options||[]).filter(o=>!Object.values(banks).some(b=>b.inputNodeId===o.next)).map(o=>({to:o.next,optionId:o.id}))];
+   for(const expected of transitions){
+    const events=capture(node.id,r=>r.observe(expected.to));assert.equal(events.length,1,`${profile}/${kind}/${node.id}->${expected.to}`);
+    assert.equal(events[0].optionId,expected.optionId);assert.ok(graph.edges.some(e=>e.from===node.id&&e.to===expected.to&&e.optionId===expected.optionId));
+   }
+   for(const option of node.options||[]){
+    const bank=Object.values(banks).find(b=>b.inputNodeId===option.next);if(!bank)continue;
+    for(const response of new Set([...bank.allowedResponseNodeIds,bank.fallbackNodeId])){
+     const events=capture(node.id,r=>{r.customInput(bank.inputNodeId,'audit fixture');r.observe(response);});assert.equal(events.length,2);
+     assert.equal(events[0].type,'custom_input');assert.equal(events[0].inputNodeId,bank.inputNodeId);assert.equal(events[1].optionId,option.id);
+     assert.ok(graph.edges.some(e=>e.from===node.id&&e.to===response&&e.optionId===option.id));
+    }
+   }
+  }
+ }
+});
+test('submitted text is queued immediately, retries unchanged, clears after ack and never changes the node',async()=>{
+ const f=fixture(),store=new Map(),calls=[];let attempts=0;
+ const recorder=createInteractionRecorder({...f,initialNodeId:'greeting',storage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},request:async(url,args)=>{
+  const body=JSON.parse(args.body);if(body.action==='start')return {ok:true,status:200,json:async()=>({sessionId:'visit',token:'token'})};
+  calls.push(body);if(attempts++===0)throw Error('lost acknowledgement');return {ok:true,status:200,json:async()=>({})};
+ }});
+ recorder.activate();recorder.customInput('wrong','ignored');recorder.customInput('greet_input','x'.repeat(201));recorder.customInput('greet_input','  <img src=x onerror=alert(1)>  ');
+ assert.ok([...store.values()].some(v=>v.includes('onerror')));
+ await pause(1150);assert.equal(calls.length,2);assert.deepEqual(calls[0].events,calls[1].events);
+ assert.equal(calls[0].events[0].inputText,'<img src=x onerror=alert(1)>');assert.equal(calls[0].events[0].nodeId,'greeting');assert.equal(calls[0].events[0].type,'custom_input');
+ assert.ok([...store.values()].every(v=>!v.includes('onerror')));recorder.observe('greet_custom_fallback');await pause(20);assert.equal(calls.at(-1).events[0].fromNodeId,'greeting');recorder.stop();
+ const disabled=createInteractionRecorder({...f,context:defaultContext('huy'),initialNodeId:'greeting',storage:{setItem(){assert.fail('disabled persisted text');}}});disabled.customInput('greet_input','private');disabled.stop();
+});
 test('recorder drains an in-flight visit before replay without mixing queues or tokens',async()=>{
  const options=fixture(),store=new Map(),calls=[];let unlock;
  const pending=new Promise(resolve=>{unlock=resolve;});let starts=0,first=true;

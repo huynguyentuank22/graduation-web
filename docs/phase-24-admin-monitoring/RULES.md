@@ -16,3 +16,8 @@
 - Giữ lịch sử theo revision; thiếu bản copy cũ thì hiển thị ID/revision, không diễn giải bằng copy mới như thể nội dung cũ.
 - Không đưa secret/registry vào bundle, URL error hoặc fixture public. Export CSV chống formula injection.
 - Không thêm thiết kế asset/gen ảnh, gửi tin, Realtime hoặc CMS ngoài phạm vi.
+
+
+> 17/11: Lưu câu tự nhập ngay khi Gửi, giữ 90 ngày; admin xem theo profile. Quy định này thay thế giới hạn không lưu raw input trước đây. Chi tiết: docs/phase-24-admin-monitoring/CUSTOM-INPUT.md.
+
+- [x] 17/11: input_result + node_view, correlation UUID, outcome/variant trong admin và lịch sử phiên default; giữ nguyên RSVP/completion. Contract và regression: phase-24-admin-monitoring/CUSTOM-INPUT.md.

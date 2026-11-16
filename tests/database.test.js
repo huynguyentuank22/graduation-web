@@ -19,6 +19,38 @@ export async function testDatabase() {
  return db;
 }
 
+test('named and default input logs validate location/token, deduplicate text and preserve progress',async()=>{
+ const db=await testDatabase();
+ try{
+  const person=randomUUID(),hash='a'.repeat(64);
+  await db.query("insert into recipients(id,profile_id,code,name,self,address,recipient_self,recipient_address,dialogue_type) values ($1,'huy','input-test','Test','tui','ban','tui','ban','friend')",[person]);
+  const graph={nodeSources:{greeting:['greeting_variant']},edges:[{from:'greeting',to:'input',optionId:'custom'},{from:'greeting',to:'reply',optionId:'custom'}],inputNodeIds:['input'],invitationNodeId:'card',completionNodeId:'end'};
+  for(const anonymous of [false,true]){
+   const session=randomUUID(),table=anonymous?'anonymous_events':'interaction_events',sessions=anonymous?'anonymous_sessions':'visit_sessions';
+   await db.query(`insert into ${sessions}(id,profile_id,${anonymous?'':'recipient_id,'}token_hash,flow_revision,graph_snapshot,current_node_id,started_from_beginning) values ($1,'huy',${anonymous?'':'$4,'}$2,'input-test',$3,'greeting',true)`,anonymous?[session,hash,graph]:[session,hash,graph,person]);
+   const ingest=(events,profile='huy',token=hash)=>db.query(`select invitation_ingest_${anonymous?'anonymous_':''}events($1,$2,$3,$4)`,[session,profile,token,JSON.stringify(events)]);
+   const event={eventId:randomUUID(),sequence:1,type:'custom_input',fromNodeId:'greeting',nodeId:'greeting',inputNodeId:'input',inputText:'<b>hello</b> '+ '\u{1f600}'.repeat(180)};
+   await assert.rejects(ingest([event],'lina'));await assert.rejects(ingest([event],'huy','b'.repeat(64)));
+   await assert.rejects(ingest([{...event,inputNodeId:'elsewhere'}]));await assert.rejects(ingest([{...event,inputText:'x'.repeat(201)}]));
+   await ingest([event]);await ingest([event]);await assert.rejects(ingest([{...event,inputText:'changed'}]));
+   assert.equal((await db.query(`select count(*)::int n from ${table}`)).rows[0].n,1);
+   assert.equal((await db.query(`select input_text from ${table}`)).rows[0].input_text,event.inputText);
+   const progress=(await db.query(`select current_node_id,invitation_opened,completed from ${sessions} where id=$1`,[session])).rows[0];assert.deepEqual(progress,{current_node_id:'greeting',invitation_opened:false,completed:false});
+   const result={eventId:randomUUID(),sequence:2,type:'input_result',fromNodeId:'greeting',nodeId:'greeting',details:{inputEventId:event.eventId,outcome:'classified',responseNodeId:'reply'}};
+   await assert.rejects(ingest([{...result,details:{...result.details,inputEventId:randomUUID()}}]));
+   await assert.rejects(ingest([{...result,details:{...result.details,outcome:'invented'}}]));
+   await ingest([result]);await ingest([result]);await assert.rejects(ingest([{...result,details:{...result.details,outcome:'timeout'}}]));
+   const view={eventId:randomUUID(),sequence:3,type:'node_view',fromNodeId:'greeting',nodeId:'greeting',details:{sourceNodeId:'greeting_variant'}};
+   await assert.rejects(ingest([{...view,details:{sourceNodeId:'invented'}}]));await ingest([view]);await ingest([view]);
+   const second={...event,eventId:randomUUID(),sequence:4};await ingest([second]);
+   const cancel={eventId:randomUUID(),sequence:5,type:'input_result',fromNodeId:'greeting',nodeId:'greeting',details:{inputEventId:second.eventId,outcome:'cancelled'}};
+   await assert.rejects(ingest([{...cancel,details:{...cancel.details,responseNodeId:'reply'}}]));await ingest([cancel]);
+   await ingest([{eventId:randomUUID(),sequence:6,type:'transition',fromNodeId:'greeting',nodeId:'reply',optionId:'custom'}]);
+   for(const role of ['anon','authenticated']){await db.exec(`set role ${role}`);try{const visible=await db.query(`select input_text from ${table}`);assert.equal(visible.rows.length,0);}catch(error){if(error.code!=='42501')throw error;}await db.exec('reset role');}
+  }
+ }finally{await db.close();}
+});
+
 test('admin summary is exact, scoped, empty-safe and restricted to the trusted API',async()=>{
  const db=await testDatabase();
  try {

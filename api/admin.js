@@ -57,6 +57,27 @@ export default endpoint(async(req,res)=>{
   res.setHeader('Server-Timing',`db;dur=${(performance.now()-started).toFixed(1)}`);
   return res.json(data);
  }
+ if(action==='custom-inputs'&&req.method==='GET') {
+  const fields='event_id,session_id,sequence,received_at,from_node_id,input_node_id,input_text';
+  const [named,anonymous]=await Promise.all([
+   result(db.from('interaction_events').select(`${fields},recipients(name,code)`).eq('profile_id',profile).eq('type','custom_input').order('received_at',{ascending:false}).limit(100)),
+   result(db.from('anonymous_events').select(fields).eq('profile_id',profile).eq('type','custom_input').order('received_at',{ascending:false}).limit(100))
+  ]);
+  const enrich=async(rows,table)=>{
+   const ids=rows.map(e=>e.event_id).filter(Boolean);if(!ids.length)return rows;
+   const results=await result(db.from(table).select('details').eq('profile_id',profile).eq('type','input_result').in('details->>inputEventId',ids));
+   const byId=new Map(results.map(e=>[e.details.inputEventId,e.details]));return rows.map(e=>({...e,result:byId.get(e.event_id)||null}));
+  };
+  const [namedRows,anonymousRows]=await Promise.all([enrich(named,'interaction_events'),enrich(anonymous,'anonymous_events')]);
+  return res.json({rows:[...namedRows.map(e=>({...e,source:'recipient'})),...anonymousRows.map(e=>({...e,source:'default'}))].sort((a,b)=>b.received_at.localeCompare(a.received_at)).slice(0,100)});
+ }
+ if(action==='session-detail'&&req.method==='GET') {
+  const session=url.searchParams.get('sessionId'),source=url.searchParams.get('source');
+  if(!/^[0-9a-f-]{36}$/i.test(session)||!['default','recipient'].includes(source))fail(400,'Invalid session');
+  const offset=Math.max(0,Math.min(100000,Number(url.searchParams.get('offset'))||0));
+  const events=await result(db.from(source==='default'?'anonymous_events':'interaction_events').select('*').eq('profile_id',profile).eq('session_id',session).order('sequence',{ascending:true}).range(offset,offset+99));
+  return res.json({events});
+ }
  if(action==='detail'&&req.method==='GET') {
   const id=url.searchParams.get('id');
   const recipient=await result(db.from('recipients').select(`${recipientFields},recipient_progress(*)`).eq('profile_id',profile).eq('id',id).maybeSingle());

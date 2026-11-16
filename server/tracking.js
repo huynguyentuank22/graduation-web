@@ -22,7 +22,7 @@ export function trackingGraph(flow,banks) {
    edges.push({from:node.id,to:bank.responseNextOverrides[node.id]});
   }
  }
- return {edges,startNodeId:flow.startNodeId,invitationNodeId:flow.invitationNodeId,completionNodeId:flow.completionNodeId,attendanceNodeId:flow.nodes.find(n=>n.sceneId==='post_invitation_rsvp').id};
+ return {inputResponses:Object.fromEntries(Object.values(banks).map(b=>[b.inputNodeId,[...new Set([...b.allowedResponseNodeIds,b.fallbackNodeId])]])),nodeSources:Object.fromEntries(flow.nodes.map(n=>[n.id,[...new Set([n.sourceNodeId,...(n.variants||[]).map(v=>v.id)].filter(Boolean))]])),edges,inputNodeIds:Object.values(banks).map(bank=>bank.inputNodeId),startNodeId:flow.startNodeId,invitationNodeId:flow.invitationNodeId,completionNodeId:flow.completionNodeId,attendanceNodeId:flow.nodes.find(n=>n.sceneId==='post_invitation_rsvp').id};
 }
 export async function startVisit(body,profile,db=supabaseClient()) {
  if(body.code==='default') return startAnonymousVisit(body,profile,db);

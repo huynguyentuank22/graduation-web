@@ -1,10 +1,11 @@
-// Tracking never changes navigation. Queues contain IDs, not names or free text.
+import { normalizeMessage } from '../dialogue/input.js';
+// Tracking never changes navigation. Submitted text stays queued only until ack.
 export function createInteractionRecorder({context,flow,banks,initialNodeId,storage,request=fetch}) {
  const enabled=context.trackingEnabled===true;
  const anonymous=context.recipientKey==='default';
  const key=`graduation:events:${context.profileId}:${context.recipientKey}:${flow.contentRevision}`;
  const fresh=nodeId=>({session:null,queue:[],sequence:0,created:Date.now(),initialNodeId:nodeId,currentNodeId:nodeId,...(anonymous?{startId:crypto.randomUUID(),startToken:btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')}:{})});
- let visits=[],current=initialNodeId,busy=false,active=false,stopped=false,retry=0,timer;
+ let visits=[],current=initialNodeId,busy=false,active=false,stopped=false,retry=0,timer,lastView;
  try {const saved=JSON.parse(storage?.getItem(key));if(Array.isArray(saved)&&saved.length<=10)visits=saved.filter(v=>Date.now()-v.created<86400000&&Array.isArray(v.queue)&&v.queue.length<=200);} catch { /* Storage may be blocked. */ }
  if(!visits.length||visits.at(-1).currentNodeId!==initialNodeId)visits.push(fresh(initialNodeId));
  let state=visits.at(-1);
@@ -33,7 +34,7 @@ export function createInteractionRecorder({context,flow,banks,initialNodeId,stor
      visit.session=await response.json();persist();
     }
     while(visit.queue.length&&!stopped) {
-     const batch=visit.queue.slice(0,50);
+     const batch=visit.queue.slice(0,25);
      const response=await request('/api/interaction',{method:'POST',headers:{'Content-Type':'application/json','X-Visit-Token':visit.session.token},body:JSON.stringify({action:anonymous?'anonymous-events':'events',sessionId:visit.session.sessionId,events:batch}),signal:AbortSignal.timeout(8000),keepalive:true});
      if([400,403,409].includes(response.status)){stopped=true;return;}if(!response.ok)throw Error('retry');
      visit.queue.splice(0,batch.length);persist();
@@ -44,17 +45,25 @@ export function createInteractionRecorder({context,flow,banks,initialNodeId,stor
   }catch {clearTimeout(timer);timer=setTimeout(flush,Math.min(30000,1000*2**Math.min(retry++,5)));}
   finally {busy=false;if(!stopped&&visits.some(v=>!v.session||v.queue.length)&&!timer)queueMicrotask(flush);}
  }
- function enqueue(type,nodeId,optionId) {
+ function enqueue(type,nodeId,optionId,extra={}) {
   if(!enabled||stopped)return;
   if(state.queue.length>=200){stopped=true;return;}
-  state.queue.push({eventId:crypto.randomUUID(),sequence:++state.sequence,type,fromNodeId:current,nodeId,...(optionId?{optionId}:{})});state.currentNodeId=nodeId;persist();void flush();
+  const eventId=crypto.randomUUID();state.queue.push({eventId,sequence:++state.sequence,type,fromNodeId:current,nodeId,...(optionId?{optionId}:{}),...extra});state.currentNodeId=nodeId;persist();void flush();return eventId;
  }
  return {
   enabled,activate(){if(!enabled)return;active=true;void flush();},
-  observe(nodeId){if(nodeId===current)return;const edge=edges.find(e=>e.from===current&&e.to===nodeId);if(!edge){stopped=true;return;}enqueue('transition',nodeId,edge.optionId);current=nodeId;},
+  observe(nodeId){if(nodeId===current)return;lastView=undefined;const edge=edges.find(e=>e.from===current&&e.to===nodeId);if(!edge){stopped=true;return;}enqueue('transition',nodeId,edge.optionId);current=nodeId;},
+  view(sourceNodeId){if(!sourceNodeId||lastView===sourceNodeId)return;lastView=sourceNodeId;enqueue('node_view',current,undefined,{details:{sourceNodeId}});},
+  inputResult(inputEventId,result){if(inputEventId)enqueue('input_result',current,undefined,{details:{inputEventId,...result}});},
+  customInput(inputNodeId,value){
+   const inputText=normalizeMessage(value);
+   const allowed=edges.some(edge=>edge.from===current&&edge.to===inputNodeId&&edge.optionId==='custom')
+    ||(current===inputNodeId&&Object.values(banks).some(bank=>bank.inputNodeId===inputNodeId));
+   if(inputText&&allowed)return enqueue('custom_input',current,undefined,{inputNodeId,inputText});
+  },
   quickView(){enqueue('quick_view',current);},
   // Replay begins a new visit. Old queues remain scoped to their original session.
-  replay(){if(!enabled)return;if(visits.length>=10){stopped=true;return;}state=fresh(flow.startNodeId);visits.push(state);current=flow.startNodeId;stopped=false;persist();void flush();},
+  replay(){if(!enabled)return;if(visits.length>=10){stopped=true;return;}lastView=undefined;state=fresh(flow.startNodeId);visits.push(state);current=flow.startNodeId;stopped=false;persist();void flush();},
   stop(){stopped=true;clearTimeout(timer);},
  };
 }

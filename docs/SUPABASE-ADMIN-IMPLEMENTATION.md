@@ -42,7 +42,7 @@ Tên bảng có thể đổi khi viết migration; giữ các ràng buộc sau.
 
 Ràng buộc: code duy nhất trong profile, chuẩn cú pháp hiện hành, không tái cấp code của người cũ cho người khác; nhóm enum friend/senior/junior; đại từ bắt buộc và giới hạn độ dài. FK/composite constraints bảo đảm session/event/progress không ghép recipient của profile khác. Timestamp server lưu UTC, UI hiển thị Asia/Saigon. Không dùng giờ máy khách để xếp “lựa chọn mới nhất”. Index phục vụ lọc profile/status, recipient/time và unique event_id; tránh index mọi trường theo thói quen.
 
-Không lưu raw câu tự nhập, IP, fingerprint hoặc user-agent đầy đủ trong schema đợt đầu. Chỉ lưu ID phản hồi đã resolve nếu cần theo dõi nhánh tự nhập; dịch vụ JEV giữ hợp đồng hiện tại. CSV export phải xử lý công thức nguy hiểm trong ô bắt đầu bằng =/+/-/@.
+Lưu câu tự nhập 90 ngày theo yêu cầu 17/11; không thu IP, fingerprint hay user-agent đầy đủ. JEV giữ hợp đồng hiện tại. CSV export phải xử lý công thức nguy hiểm trong ô bắt đầu bằng =/+/-/@.
 
 ## 4. Luồng API và danh tính khách
 
@@ -62,8 +62,8 @@ Website → API Vercel → Supabase. Giữ endpoint context hiện có, đổi l
 - `first_completed_at` là mốc bất biến sau lần hoàn tất đầu, Home/reload/replay không xóa. Giữ revision/session đã tạo mốc để biết nội dung nào đã hoàn tất; không xóa lịch sử khi hội thoại đổi revision.
 - Phiên chơi lại tạo lịch sử mới; trạng thái màn hình/local checkpoint độc lập với chỉ số đã hoàn tất lần đầu. Bản đầu không tự phục hồi màn hình từ DB trên thiết bị mới; thiết bị đó bắt đầu từ đầu nhưng lịch sử server vẫn được giữ.
 - Event insert và cập nhật summary phải atomic; unique event_id chống ghi trùng khi retry. Event trùng trả thành công idempotent. Dùng sequence trong session, server receipt/version và quy tắc xử lý rõ cho nhiều tab/thiết bị, out-of-order, replay và batch offline. Event cũ đến trễ không ghi đè lựa chọn mới hơn đã nhận; lưu lịch sử nếu hợp lệ.
-- Hàng đợi local có giới hạn số lượng/tuổi, retry backoff; không cản click/chuyển node. Không lưu raw text hoặc toàn registry trong queue. Đổi recipient không gửi event cũ dưới người mới; session bị vô hiệu hóa dừng ghi.
-- No-to dùng friend, không gộp mọi khách không mã vào một recipient “default”. Theo yêu cầu 16/11, default/invalid/inactive lưu phiên/events ẩn danh riêng trong 90 ngày khi tracking bật; admin đếm lượt riêng, không gộp người nhận. Không lưu tên/IP/fingerprint/nội dung tự nhập/URL gốc. DB lookup lỗi vẫn không bật ghi ẩn danh.
+- Hàng đợi local có giới hạn số lượng/tuổi, retry backoff; không cản click/chuyển node. Câu tự nhập nằm tạm trong queue sessionStorage đến khi ack, khôi phục tối đa 24 giờ; không lưu toàn registry. Đổi recipient không gửi event cũ dưới người mới; session bị vô hiệu hóa dừng ghi.
+- No-to dùng friend, không gộp mọi khách không mã vào một recipient “default”. Theo yêu cầu 16/11, default/invalid/inactive lưu phiên/events ẩn danh riêng trong 90 ngày khi tracking bật; admin đếm lượt riêng, không gộp người nhận. Không lưu tên/IP/fingerprint/URL gốc. DB lookup lỗi vẫn không bật ghi ẩn danh.
 
 ## 6. Lỗi dịch vụ và phân quyền
 
@@ -104,3 +104,6 @@ Không cần hỏi lại các quyết định đã rõ: hai domain hiện tại,
 ## 9. Nguồn kỹ thuật
 
 Khi triển khai phải kiểm tra lại docs/CLI hiện hành, không dùng tên env/lệnh chưa xác minh. Tài liệu tham khảo: [Supabase Auth](https://supabase.com/docs/guides/auth), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [API keys](https://supabase.com/docs/guides/api/api-keys), [Changelog](https://supabase.com/changelog). Đây là kế hoạch kiến trúc của repo, không phải tuyên bố đã kết nối Supabase.
+
+
+> 17/11: Lưu câu tự nhập ngay khi Gửi, giữ 90 ngày; admin xem theo profile. Quy định này thay thế giới hạn không lưu raw input trước đây. Chi tiết: docs/phase-24-admin-monitoring/CUSTOM-INPUT.md.

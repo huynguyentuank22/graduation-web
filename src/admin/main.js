@@ -1,4 +1,5 @@
 import { exportCsv } from './csv.js';
+import { inputOutcomeLabel } from '../experience/input-outcomes.js';
 const app=document.querySelector('#admin-app');
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,fn,cls)=>{const n=el('button',text,cls);n.type='button';n.onclick=fn;return n;};
@@ -45,14 +46,31 @@ function editRecipient(row){
  const save=el('button','Lưu thay đổi','primary');save.type='submit';form.append(save,message);form.onsubmit=async e=>{e.preventDefault();save.disabled=true;try{const data=Object.fromEntries(new FormData(form));if(row?.active&&data.active==='false'&&!confirm('Vô hiệu hóa link và dừng ghi nhận phiên mới? Lịch sử vẫn được giữ.'))return;
  await api('save',{method:'POST',body:{...data,active:data.active==='true',...(row?{id:row.id,version:row.version}:{})}});d.close();await load({refreshSummary:true});report(row?'Đã lưu thay đổi người nhận.':'Đã thêm người nhận.',false,true);}catch(error){message.textContent=error.message;message.classList.add('error');}finally{save.disabled=false;}};d.append(form);
 }
+const eventText=e=>`${time(e.received_at)} | ${e.session_id.slice(0,8)} #${e.sequence} | ${e.flow_revision||'default session'}\n${e.from_node_id} → ${e.node_id}${e.option_id?' ['+e.option_id+']':''} (${e.type})${e.type==='custom_input'?'\n'+e.input_text:e.type==='input_result'?'\n'+inputOutcomeLabel(e.details?.outcome)+' | input '+e.details?.inputEventId+(e.details?.responseNodeId?' -> '+e.details.responseNodeId:''):e.type==='node_view'?'\n'+e.details?.sourceNodeId:''}`;
+async function sessionDetail(sessionId,source){
+ const d=modal('L\u1ecbch s\u1eed phi\u00ean'),history=el('pre');let offset=0;
+ const more=button('T\u1ea3i th\u00eam',load);d.append(history,more);
+ async function load(){more.disabled=true;try{const data=await api('session-detail',{params:{sessionId,source,offset}});history.textContent+=data.events.map(eventText).join('\n')+'\n';offset+=data.events.length;more.hidden=data.events.length<100;}catch(error){history.textContent=error.message;}finally{more.disabled=false;}}await load();
+}
 async function detail(row){
  const d=modal(`Hoạt động trên link · ${row.name}`),content=el('div','Đang tải…');d.append(content);
  try{const data=await api('detail',{params:{id:row.id}});content.replaceChildren();const p=progress(data.recipient);
  content.append(el('p',`Hoàn tất đầu: ${time(p.first_completed_at)} · Lần ghi nhận gần nhất: ${time(p.last_seen_at)}`),el('p','Link có thể được chuyển tiếp. Dữ liệu này không xác thực danh tính người thao tác.'));
  content.append(el('h2','Các lượt xem (tối đa 100 lượt mới nhất)'),el('pre',data.sessions.map(s=>`${time(s.started_at)} | ${s.id} | ${s.flow_revision} | ${s.current_node_id} | ${s.completed?'hoàn tất':'chưa hoàn tất'}`).join('\n')||'Chưa có lượt tương tác.'));
  let offset=0;const history=el('pre');const more=button('Tải thêm lịch sử',async()=>{more.disabled=true;try{offset+=100;const next=await api('detail',{params:{id:row.id,offset}});append(next.events);more.hidden=next.events.length<100;}catch(e){report(e.message,true);}finally{more.disabled=false;}});
- const append=events=>{history.textContent+=events.map(e=>`${time(e.received_at)} | ${e.session_id.slice(0,8)} #${e.sequence} | ${e.flow_revision}\n${e.from_node_id} → ${e.node_id}${e.option_id?' ['+e.option_id+']':''} (${e.type})`).join('\n')+'\n';};append(data.events);more.hidden=data.events.length<100;
+ const append=events=>{history.textContent+=events.map(eventText).join('\n')+'\n';};append(data.events);more.hidden=data.events.length<100;
  content.append(el('h2','Lịch sử theo ID và phiên bản'),history,more);
+ }catch(error){content.textContent=error.message;}
+}
+async function customInputs(){
+ const d=modal('Câu tự nhập'),content=el('div','Đang tải…');d.append(content);
+ try{
+  const data=await api('custom-inputs');content.replaceChildren(el('p','100 câu gửi gần nhất của website đang chọn, gồm link cá nhân và link mặc định. Lưu trong 90 ngày; lịch sử cũ không có nội dung để khôi phục.'));
+  for(const e of data.rows){
+   const item=el('section',undefined,'panel');
+   item.append(el('strong',e.source==='default'?'Link mặc định':`${e.recipients?.name||'Người nhận'} · ${e.recipients?.code||''}`),el('p',`${time(e.received_at)} · Phiên ${e.session_id} #${e.sequence} · ${e.input_node_id}`),el('pre',e.input_text),el('p',inputOutcomeLabel(e.result?.outcome)+(e.result?.responseNodeId?' -> '+e.result.responseNodeId:'')));item.append(button('L\u1ecbch s\u1eed phi\u00ean',()=>sessionDetail(e.session_id,e.source)));content.append(item);
+  }
+  if(!data.rows.length)content.append(el('p','Chưa có câu tự nhập được ghi nhận.'));
  }catch(error){content.textContent=error.message;}
 }
 async function importRecipients(file){
@@ -152,13 +170,13 @@ async function dashboard({me:provided}={}){
  controls.append(profile,button('Tải lại',async function(){this.disabled=true;this.setAttribute('aria-busy','true');try{await load({announce:true,refreshSummary:true});}finally{this.disabled=false;this.removeAttribute('aria-busy');}}),button('Đăng xuất',async()=>{try{await api('logout',{method:'POST',body:{}});login();notify('Đã đăng xuất.');}catch(error){report(error.message,true);}}));bar.append(heading,controls);app.append(bar);
  if(!me.trackingEnabled)app.append(el('p','Ghi nhận tương tác đang tắt. Quản lý người nhận vẫn hoạt động; số liệu chỉ phản ánh các lần đã ghi trước đó.','notice'));
  stats=el('section',undefined,'stats');stats.setAttribute('aria-label','Tổng quan');app.append(stats,el('p','Các số trên tính theo mã người nhận của toàn bộ website đang chọn, không theo bộ lọc bên dưới. Các mốc tương tác, mở thiệp và hoàn tất có thể chồng nhau nên không cộng lại. Lựa chọn tham dự là câu trả lời gần nhất trên link, không xác nhận khách thực tế có mặt; link có thể được chuyển tiếp.','stats-help'));
- anonymousStats=el('section',undefined,'stats');anonymousStats.setAttribute('aria-label','Thống kê link default');app.append(el('h2','Link default · Thống kê ẩn danh trong 90 ngày'),anonymousStats,el('p','Tính riêng theo phiên của website đang chọn; không cộng vào người nhận hoặc khách sẽ đến phía trên. Tải lại cùng tab tiếp tục phiên; Home tạo phiên mới, tab mới hoặc phiên hết hạn có thể được tính thêm. Đây không phải số người duy nhất. Gồm link không có mã và link sai/vô hiệu hóa được chuyển về mặc định. Không lưu tên, IP hoặc nội dung tự nhập.','stats-help'));
+ anonymousStats=el('section',undefined,'stats');anonymousStats.setAttribute('aria-label','Thống kê link default');app.append(el('h2','Link default · Thống kê ẩn danh trong 90 ngày'),anonymousStats,el('p','Tính riêng theo phiên của website đang chọn; không cộng vào người nhận hoặc khách sẽ đến phía trên. Tải lại cùng tab tiếp tục phiên; Home tạo phiên mới, tab mới hoặc phiên hết hạn có thể được tính thêm. Đây không phải số người duy nhất. Gồm link không có mã và link sai/vô hiệu hóa được chuyển về mặc định. Không tự thu thập tên hay IP. Câu tự nhập được lưu 90 ngày.','stats-help'));
  const panel=el('section',undefined,'panel'),filters=el('form',undefined,'filters');const search=field('Tìm tên','search',state.search);search.querySelector('input').required=false;
  const kind=select('Nhóm','kind',[['','Tất cả'],['friend','Bạn bè'],['senior','Senior'],['junior','Junior']],state.kind),active=select('Trạng thái','active',[['','Tất cả'],['true','Hoạt động'],['false','Vô hiệu hóa']],state.active),stage=select('Tiến trình','stage',[['','Tất cả'],['unopened','Chưa tương tác'],['opened','Đã tương tác'],['invitation','Đã mở thiệp'],['completed','Đã hoàn tất']],state.stage);
  const attendance=select('Tham dự','attendance',[['','Tất cả'],['yes','Sẽ đến'],['maybe','Chưa chắc'],['no','Không đến']],state.attendance);
  const sent=select('Gửi thiệp','sent',[['','Tất cả'],['true','Đã gửi'],['false','Chưa gửi']],state.sent);
  const filter=el('button','Lọc');filter.type='submit';filters.append(search,kind,active,stage,attendance,sent,filter);filters.onsubmit=e=>{e.preventDefault();Object.assign(state,Object.fromEntries(new FormData(filters)),{page:0});void load();};
- const actions=el('div',undefined,'actions');actions.append(button('Xuất CSV theo bộ lọc',exportLinks));const role=me.memberships.find(m=>m.profile_id===state.profile)?.role;
+ const actions=el('div',undefined,'actions');actions.append(button('Câu tự nhập',customInputs),button('Xuất CSV theo bộ lọc',exportLinks));const role=me.memberships.find(m=>m.profile_id===state.profile)?.role;
  if(role!=='viewer'){
   actions.append(button('Thêm người nhận',()=>editRecipient(null),'primary'));
   const upload=el('input');upload.type='file';upload.accept='.json,application/json';upload.hidden=true;upload.onchange=()=>{if(upload.files[0])void importRecipients(upload.files[0]);upload.value='';};actions.append(button('Import JSON từ Excel',()=>upload.click()),upload);

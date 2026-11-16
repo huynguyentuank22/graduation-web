@@ -23,3 +23,8 @@ Trạng thái: đã có `/admin` local, Auth tài khoản chủ thiệp/owner ha
 - [ ] Chủ thiệp thử giao diện local trước khi giao push/deploy.
 
 Hoàn thành khi chủ thiệp quản lý được người nhận và đọc đúng dữ liệu từ phase 23; chưa tự deploy.
+
+
+> 17/11: Lưu câu tự nhập ngay khi Gửi, giữ 90 ngày; admin xem theo profile. Quy định này thay thế giới hạn không lưu raw input trước đây. Chi tiết: docs/phase-24-admin-monitoring/CUSTOM-INPUT.md.
+
+- [x] 17/11: input_result + node_view, correlation UUID, outcome/variant trong admin và lịch sử phiên default; giữ nguyên RSVP/completion. Contract và regression: phase-24-admin-monitoring/CUSTOM-INPUT.md.

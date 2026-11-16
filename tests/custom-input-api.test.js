@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import handler from '../api/admin.js';
+
+test('custom inputs require admin membership and scope both sources to the selected profile',async()=>{
+ const oldFetch=globalThis.fetch,env={...process.env};
+ Object.assign(process.env,{SUPABASE_URL:'https://supabase.invalid',SUPABASE_PUBLISHABLE_KEY:'fixture',SUPABASE_SECRET_KEY:'fixture'});
+ let denied=false,calls=[];
+ globalThis.fetch=async url=>{
+  const u=new URL(url);calls.push(u);
+  if(u.pathname==='/auth/v1/user')return Response.json({id:'11111111-1111-4111-8111-111111111111',email:'test@example.invalid'});
+  if(u.pathname.endsWith('admin_memberships'))return Response.json(denied?[]:[{profile_id:'lina',role:'viewer'}]);
+  assert.equal(u.searchParams.get('profile_id'),'eq.lina');
+  const eventId=u.pathname.endsWith('anonymous_events')?'22222222-2222-4222-8222-222222222222':'33333333-3333-4333-8333-333333333333';
+  if(u.searchParams.get('type')==='eq.input_result'){
+   assert.ok(u.searchParams.get('details->>inputEventId').includes(eventId));
+   return Response.json([{details:{inputEventId:eventId,outcome:'classified',responseNodeId:'reply'}}]);
+  }
+  if(!u.searchParams.has('type')){
+   assert.equal(u.pathname,'/rest/v1/anonymous_events');assert.equal(u.searchParams.get('session_id'),'eq.11111111-1111-4111-8111-111111111111');assert.equal(u.searchParams.get('order'),'sequence.asc');return Response.json([{type:'node_view',details:{sourceNodeId:'end_yes'}}]);
+  }
+  assert.equal(u.searchParams.get('type'),'eq.custom_input');assert.equal(u.searchParams.get('limit'),'100');
+  return Response.json([{event_id:eventId,session_id:'fixture',input_text:'<b>literal</b>',received_at:u.pathname.endsWith('anonymous_events')?'2026-11-17T02:00:00Z':'2026-11-17T01:00:00Z'}]);
+ };
+ const request=async(cookie,action='custom-inputs')=>{const res={setHeader(){},status(c){this.statusCode=c;return this;},json(b){this.body=b;}};await handler({method:'GET',url:`/api/admin?action=${action}&profile=lina&source=default&sessionId=11111111-1111-4111-8111-111111111111`,headers:{cookie:cookie?'grad_admin_access=test':'','x-admin-request':'1'}},res);return res;};
+ try{
+  let r=await request(true);assert.equal(r.body.rows.length,2);assert.equal(r.body.rows[0].source,'default');assert.equal(r.body.rows[1].input_text,'<b>literal</b>');
+  assert.equal(r.body.rows[0].result.outcome,'classified');
+  r=await request(true,'session-detail');assert.equal(r.body.events[0].details.sourceNodeId,'end_yes');
+  denied=true;calls=[];r=await request(true);assert.equal(r.statusCode,403);assert.ok(!calls.some(u=>u.pathname.endsWith('_events')));
+  calls=[];r=await request(true,'session-detail');assert.equal(r.statusCode,403);assert.ok(!calls.some(u=>u.pathname.endsWith('_events')));
+  calls=[];r=await request(false);assert.equal(r.statusCode,401);assert.equal(calls.length,0);
+ }finally{globalThis.fetch=oldFetch;for(const key of ['SUPABASE_URL','SUPABASE_PUBLISHABLE_KEY','SUPABASE_SECRET_KEY']){if(env[key]===undefined)delete process.env[key];else process.env[key]=env[key];}}
+});

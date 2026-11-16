@@ -121,6 +121,7 @@ try {
   let lastCompletedAt = 0;
   let invitationObserver = null;
   let pendingRequest = null;
+  let pendingInput = null;
   let activeScene = null;
   let dialoguePanel = null;
   let overlay = null;
@@ -128,6 +129,7 @@ try {
   let measuringLayout = false;
 
   function clearTimers() {
+    if(pendingInput){recorder.inputResult(pendingInput,{outcome:'cancelled'});pendingInput=null;}
     pendingRequest?.abort();
     pendingRequest = null;
     if (typeTimer) clearInterval(typeTimer);
@@ -144,6 +146,7 @@ try {
     render();
   }
   function replay() {
+    clearTimers();
     recorder.replay();
     navigate(() => engine.replay());
   }
@@ -585,11 +588,14 @@ try {
         e.preventDefault(); if (send.disabled) return;
         const message = normalizeMessage(input.value);
         if (!message) { status.textContent = invitationRecipientText(ui.invalidInput, context); input.focus(); return; }
+        pendingInput=recorder.customInput(node.id, message);
         const controller = new AbortController(); pendingRequest = controller;
         send.disabled = true; input.disabled = true; form.setAttribute('aria-busy', 'true'); status.textContent = ui.thinking;
-        const id = await routeInput(node, message, controller.signal);
+        const result = await routeInput(node, message, controller.signal);
         if (controller.signal.aborted || engine.current().id !== node.id || !form.isConnected) return;
-        navigate(() => engine.resolveCustomResponse(id));
+        if(result.responseNodeId!==node.fallbackNext&&!responseBanks.banks[node.responseBankId]?.allowedResponseNodeIds.includes(result.responseNodeId)){result.responseNodeId=node.fallbackNext;result.outcome='invalid_response';}
+        recorder.inputResult(pendingInput,result);pendingInput=null;pendingRequest=null;
+        navigate(() => engine.resolveCustomResponse(result.responseNodeId));
       });
       content.append(form);
     } else if (node.type === 'choice') {
@@ -613,12 +619,15 @@ try {
             if (!message) { status.textContent = invitationRecipientText(ui.invalidInput, context); input.focus(); return; }
             clearTimers();
             if (!engine.choose(option.id)) return;
+            pendingInput=recorder.customInput(inputNode.id, message);
             const controller = new AbortController(); pendingRequest = controller;
             options.querySelectorAll('button, input').forEach(control => { control.disabled = true; });
             form.setAttribute('aria-busy', 'true'); status.textContent = ui.thinking;
-            const id = await routeInput(inputNode, message, controller.signal);
+            const result = await routeInput(inputNode, message, controller.signal);
             if (controller.signal.aborted || engine.current().id !== inputNode.id || !form.isConnected) return;
-            navigate(() => engine.resolveCustomResponse(id));
+            if(result.responseNodeId!==inputNode.fallbackNext&&!responseBanks.banks[inputNode.responseBankId]?.allowedResponseNodeIds.includes(result.responseNodeId)){result.responseNodeId=inputNode.fallbackNext;result.outcome='invalid_response';}
+            recorder.inputResult(pendingInput,result);pendingInput=null;pendingRequest=null;
+            navigate(() => engine.resolveCustomResponse(result.responseNodeId));
           });
           options.append(form);
           continue;
@@ -718,6 +727,7 @@ try {
     const node = engine.current();
     if (!node) throw new Error('Không tìm thấy node hiện tại');
     recorder.observe(node.id);
+    recorder.view(node.sourceNodeId);
     progress.checkpoint(node, engine.selections().post_invitation_rsvp, engine.history());
     app.dataset.nodeId = node.id;
     if (node.type === 'invitation') {

@@ -1,6 +1,6 @@
 import { readProfileData } from '../../server/profile.js';
 import { createHash } from 'node:crypto';
-import { selectResponse } from '../../server/jev.js';
+import { selectResponseResult } from '../../server/jev.js';
 import { normalizeMessage } from '../../src/dialogue/input.js';
 const { banks } = readProfileData('response-bank.vi.json');
 const localLimits = new Map();
@@ -28,8 +28,8 @@ export default async function handler(req, res) {
   const bank = Object.hasOwn(banks, body.sceneId ?? '') ? banks[body.sceneId] : null;
   const message = normalizeMessage(body.message);
   if (!bank || bank.inputNodeId !== body.inputNodeId || body.locale !== 'vi' || !message) return res.status(400).json({ error: 'input' });
-  let id = bank.fallbackNodeId;
-  try { if (await permitted(req)) id = await selectResponse({ sceneId: body.sceneId, message, bank }); } catch { /* No raw text or upstream errors in logs. */ }
-  const fallback = !bank.allowedResponseNodeIds.includes(id);
-  return res.status(200).json({ responseNodeId: fallback ? bank.fallbackNodeId : id, mode: fallback ? 'fallback' : 'jev', fallback });
+  let result={responseNodeId:bank.fallbackNodeId,outcome:'rate_limited'};
+  try { if (await permitted(req)) result = await selectResponseResult({ sceneId: body.sceneId, message, bank }); } catch { result.outcome='provider_network'; }
+  const fallback=result.outcome!=='classified';
+  return res.status(200).json({...result, mode:fallback?'fallback':'jev',fallback});
 }
