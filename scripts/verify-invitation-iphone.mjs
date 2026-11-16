@@ -7,6 +7,9 @@ await mkdir('private/qa-previews',{recursive:true});
 try {
  for(const [profile,port] of [['huy',8061],['lina',8062]]) {
   const page=await browser.newPage({...devices['iPhone 13'],reducedMotion:'reduce'});
+  page.on('requestfailed',request=>console.error(`WebKit request failed: ${request.method()} ${request.url()} ${request.failure()?.errorText}`));
+  page.on('pageerror',error=>console.error(`WebKit page error: ${error.message}`));
+  page.on('console',message=>{if(message.type()==='error')console.error(`WebKit console: ${message.text()}`);});
   await page.addInitScript(()=>{
    window.sharedFiles=[]; window.shareMode='success';
    Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true});
@@ -19,6 +22,7 @@ try {
   });
   await page.route('**/api/invitation-context*',r=>r.fulfill({status:503,json:{}}));
   await page.goto(`http://127.0.0.1:${port}`);
+  await expect(page.locator('.scene')).toBeVisible({timeout:15000});
   for(let i=0;i<150;i++) {
    if(await page.locator('.invitation-card').count()) break;
    if(await page.locator('.choice-button:visible').count()) await page.locator('.choice-button:visible').first().click();
