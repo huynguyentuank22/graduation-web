@@ -1,5 +1,11 @@
 # Kết quả — 16/11/2026
 
+## 17/11 — Chờ layout trong regression PNG
+
+CI trước đó có thể chụp baseline khi card đã visible nhưng chưa fit viewport: rộng 500px trước export, 366px sau export trên mobile 390px. Regression hiện chờ inline transform và bounding box khớp công thức fit thực tế, thay cho sleep 150ms. Giữ kiểm tra kích thước trước/sau export bằng nhau; không thay bố cục sản phẩm.
+
+Đã chạy lại regression PNG cho Huy/Lina ở viewport 1440px và 390px: cả bốn trường hợp đạt, gồm giữ nguyên frame, bỏ controls, bảo toàn progress và error/retry. So sánh scale có dung sai cho cách trình duyệt làm tròn CSS transform.
+
 ## Cá nhân hóa ba vị trí trên thiệp
 
 - Cùng context name với lời chào, token rõ ràng ở eyebrow/đuôi chooseCeremony/closing note; Lina chỉ hai vị trí hiện có. Default/mã sai dùng bạn; không thêm nội dung lễ.

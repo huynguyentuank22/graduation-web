@@ -29,7 +29,16 @@ try {
       await expect(page.locator('.card-actions button')).toHaveCount(2);
       await expect(page.locator('.card-actions button').first()).toHaveText('Tiếp tục');
       await page.evaluate(()=>document.fonts.ready);
-      await page.waitForTimeout(150);
+      // Visibility is possible before the renderer's first fit/ResizeObserver turn.
+      // Capture the baseline only after the actual viewport fit has settled.
+      await expect.poll(()=>page.locator('.invitation-card').evaluate(card=>{
+        const page=card.closest('.invitation-page'),bounds=card.getBoundingClientRect(),frame=page.getBoundingClientRect();
+        const reference=parseFloat(getComputedStyle(card).getPropertyValue('--invitation-reference-height'))||0;
+        const scale=Math.min(1,(page.clientWidth-24)/card.offsetWidth,(page.clientHeight-24)/Math.max(card.offsetHeight,reference));
+        return card.style.transform.includes('scale(') && Math.abs(new DOMMatrix(getComputedStyle(card).transform).a-scale)<.00001
+          && Math.abs(bounds.width-card.offsetWidth*scale)<.1
+          && bounds.left>=frame.left+11 && bounds.right<=frame.right-11;
+      })).toBe(true);
       const original = await page.locator('.invitation-card').boundingBox();
       const originalSize = await page.locator('.invitation-card').evaluate(card=>({width:card.offsetWidth,height:card.offsetHeight}));
       const phoneAlignment=await page.locator('.contact-line').first().evaluate(line=>{
