@@ -18,7 +18,7 @@ export default endpoint(async(req,res)=>{
   if(error||!data.session) fail(401,'Sign-in failed');
   const memberships=orderedAdminMemberships(await result(supabaseClient().from('admin_memberships').select('profile_id,role').eq('user_id',data.user.id)),data.user);
   if(!memberships.length) fail(403,'No admin membership');
-  setAdminCookies(req,res,data.session);return res.json({ok:true,memberships});
+  setAdminCookies(req,res,data.session);return res.json({ok:true,email:data.user.email,memberships,trackingEnabled:databaseConfig().tracking});
  }
  if(action==='logout'&&req.method==='POST') {
   const token=cookies(req).grad_admin_access;
@@ -51,26 +51,11 @@ export default endpoint(async(req,res)=>{
   return res.json({rows:data,count,page,role:membership.role});
  }
  if(action==='summary'&&req.method==='GET') {
-  // Exact filtered counts, not a silently truncated PostgREST 1000-row download.
-  const counts={};
-  for(const [key,sent] of [['sent',true],['unsent',false]]) {
-   let query=db.from('recipients').select('*',{count:'exact',head:true}).eq('profile_id',profile);
-   query=sent?query.not('sent_at','is',null):query.is('sent_at',null);
-   const {error,count}=await query;if(error)fail(503,'Summary unavailable');counts[key]=count;
-  }
-  await Promise.all([['total','recipients',null,null],['active','recipients','active',true],['opened','recipient_progress',null,null],['invitation','recipient_progress','first_invitation_opened_at','not-null'],['completed','recipient_progress','first_completed_at','not-null'],...['yes','maybe','no'].map(c=>[c,'recipient_progress','latest_attendance_choice',c])].map(async([key,table,field,value])=>{
-   let query=db.from(table).select('*',{count:'exact',head:true}).eq('profile_id',profile);
-   if(field) query=value==='not-null'?query.not(field,'is',null):query.eq(field,value);
-   const {error,count}=await query;if(error) fail(503,'Summary unavailable');counts[key]=count;
-  }));
-  const anonymous={};
-  const since=new Date(Date.now()-90*86400000).toISOString();
-  await Promise.all([['visits',null,null],['invitation','invitation_opened',true],['completed','completed',true],...['yes','maybe','no'].map(c=>[c,'latest_attendance_choice',c])].map(async([key,field,value])=>{
-   let query=db.from('anonymous_sessions').select('*',{count:'exact',head:true}).eq('profile_id',profile).gte('started_at',since);
-   if(field)query=query.eq(field,value);
-   const {error,count}=await query;if(error)fail(503,'Anonymous summary unavailable');anonymous[key]=count;
-  }));
-  return res.json({...counts,anonymous});
+  const started=performance.now();
+  const {data,error}=await db.rpc('invitation_admin_summary',{p_actor:user.id,p_profile:profile});
+  if(error)fail(error.code==='42501'?403:503,'Summary unavailable');
+  res.setHeader('Server-Timing',`db;dur=${(performance.now()-started).toFixed(1)}`);
+  return res.json(data);
  }
  if(action==='detail'&&req.method==='GET') {
   const id=url.searchParams.get('id');

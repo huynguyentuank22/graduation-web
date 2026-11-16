@@ -1,0 +1,33 @@
+# Tối ưu admin — 17/11/2026
+
+## Đã triển khai để thử
+
+- `summary`: 16 lượt gọi PostgREST count → một RPC `invitation_admin_summary`, aggregate một lần trên mỗi bảng recipients/progress/anonymous. Mọi số đếm vẫn exact; giữ bộ lọc profile và cửa sổ anonymous 90 ngày.
+- Bảng người nhận không chờ summary. Lỗi list/stats độc lập; nút retry stats không gọi lại list. Filter/page chỉ tải list; manual refresh/ghi dữ liệu/chuyển profile tải cả hai song song.
+- Abort danh sách cũ khi lọc liên tục; abort cả hai phần khi chuyển profile/đăng xuất. Response phải khớp generation/profile hiện tại mới được render.
+- Login trả sẵn email/memberships/trackingEnabled để không gọi me ngay lần nữa. Chuyển profile dùng thông tin tài khoản đang mở trong bộ nhớ trang; API vẫn xác thực getUser và membership thật cho mọi request. Logout xóa thông tin và hủy request.
+- Endpoint summary thêm Server-Timing cho thời gian gọi DB. Không đổi region, Auth, retention, RLS hoặc dữ liệu người nhận; chưa thêm index khi chưa có bằng chứng cần.
+
+## Database và thứ tự phát hành
+
+- Migration tạo bằng Supabase CLI: `20261116170556_admin_summary.sql` (timestamp UTC; ngày làm việc Việt Nam là 17/11).
+- Đã áp dụng vào grad-web trước khi dùng API mới. Đây chỉ là hàm đọc additive; site production cũ vẫn dùng count như trước cho đến khi được deploy code mới.
+- Hàm SECURITY INVOKER, search_path rỗng, actor/profile membership guard; EXECUTE bị thu hồi khỏi PUBLIC/anon/authenticated và chỉ cấp service_role. Không thêm schema/table public hoặc cấp quyền mới.
+- Triển khai sau này phải áp dụng migration trước code API. Không có fallback quay lại 16 truy vấn nếu RPC thiếu/lỗi: hiển thị lỗi stats rõ, list vẫn dùng được.
+- Rollback ứng dụng về commit trước vẫn hoạt động khi giữ hàm additive. Chỉ drop hàm sau khi tất cả môi trường đã rollback và không còn caller.
+
+## Kiểm tra và số đo
+
+- Kết quả cuối đợt: 57 test Node đạt, `test:admin-performance` và `test:admin-sent` đạt; build Huy/Lina đạt. Bộ test performance đã thêm vào CI, chưa chạy CI remote vì chưa push.
+
+- DB local dựng từ migrations: hơn 1.200 recipients, exact sent/unsent/attendance/milestones, empty profile, anonymous cutoff; viewer được xem đúng profile, actor không có quyền và anon/authenticated bị từ chối.
+- API test: xác thực trước khi gọi đúng một RPC, actor lấy từ Auth, profile lấy từ request được guard; 401/403 không gọi RPC và lỗi DB không trả dữ liệu cũ.
+- Browser test `npm run test:admin-performance`: chủ động giữ request để kiểm tra list hiện trước stats, filter không gọi stats, retry riêng, lỗi list không cản stats, response cũ không ghi đè và logout/login/profile isolation. CI chạy test này cùng `test:admin-sent` cho owner/editor/viewer.
+- Trên kết nối máy hiện tại tới DB thật: luồng cũ 4 mẫu = 2360/2172/2216/1755ms; RPC mới 6 mẫu = 305/125/127/205/129/127ms. Đây là thời gian phần summary qua mạng, chưa gồm Auth, tải trang hoặc cold start Vercel; không coi là cam kết độ trễ production.
+- RPC trên cả hai profile khớp 16 phép count độc lập trong cùng SQL snapshot. So sánh ảnh chụp cũ cách vài phút có thể lệch do tương tác mới, nên không dùng làm oracle.
+- EXPLAIN ANALYZE gọi RPC Lina trên DB thật: execution khoảng 2,43ms trong một mẫu. Chưa có bằng chứng cần nâng gói DB hoặc thêm index cho đợt này.
+- Browser regression không dùng tài khoản/key hay recipient thật; benchmark lưu trong private/qa-previews, không commit.
+
+## Giới hạn
+
+Code mới ở local, chưa push/deploy hai website. Trang admin production chỉ nhanh hơn sau khi phát hành ứng dụng. Mỗi API vẫn xác thực thật; chưa đo hoặc thay region Vercel. Sau phát hành cần đo Network/Server-Timing của phiên admin thực tế để đánh giá tổng thời gian khởi tạo.

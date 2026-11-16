@@ -13,4 +13,13 @@ Trạng thái: đã có `/admin` local, Auth tài khoản chủ thiệp/owner ha
 - [x] Audit thao tác admin; loading/empty/error/stale state, dữ liệu cập nhật khi tải lại, chưa cần Realtime.
 - [x] Test CRUD/import/quyền/IDOR/CSRF/concurrent edits/export; keyboard/mobile và không lộ dữ liệu trên route hoặc API chưa đăng nhập.
 
+## Tối ưu 17/11/2026
+
+- [x] Gộp 16 truy vấn count thành một RPC; exact count, anonymous 90 ngày và scope không đổi.
+- [x] Danh sách hiện độc lập với thống kê; lọc/phân trang không gọi summary.
+- [x] Abort/guard response cũ và tách retry/lỗi; tránh me trùng sau login/chuyển profile.
+- [x] Test DB/API quyền/scoping và browser request chậm/lỗi, profile/account isolation; thêm CI regression.
+- [x] Áp dụng RPC additive trên DB chung, đối chiếu chỉ số cùng snapshot và đo trước/sau; không sửa người nhận/events.
+- [ ] Chủ thiệp thử giao diện local trước khi giao push/deploy.
+
 Hoàn thành khi chủ thiệp quản lý được người nhận và đọc đúng dữ liệu từ phase 23; chưa tự deploy.

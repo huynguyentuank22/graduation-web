@@ -2,6 +2,8 @@
 
 # SPEC.md — Pixel Graduation Invitation
 
+> **Tối ưu admin 17/11/2026:** Thống kê chính xác toàn profile dùng một RPC aggregate, không tải 16 count riêng. Danh sách và thống kê render độc lập; lọc/phân trang chỉ tải danh sách. Tải lại, đổi profile và ghi thay đổi tải lại các phần cần thiết. Request cũ được abort/kiểm tra generation khi đổi bộ lọc/profile hoặc đăng xuất. Dùng kết quả login để tránh gọi me trùng, giữ thông tin tài khoản trong bộ nhớ trang cho chuyển profile; mọi API vẫn xác thực và kiểm tra membership hiện hành. Không cache dữ liệu admin lên CDN/localStorage hay giảm kiểm tra quyền. Xem phase-24-admin-monitoring/PERFORMANCE.md về migration, phép đo và giới hạn.
+
 > **Xưng hô trong UI:** chooseCeremony, inputLabel và invalidInput dùng token recipient.address (cách người mời gọi khách), theo link ?to đã resolve. Token đầu câu viết hoa, giữa câu giữ nguyên; mặc định bạn/Bạn. Tên ở lời chào/closing và cuối câu chooseCeremony Huy vẫn theo recipient.name. Nhãn accessibility và thông báo lỗi dùng cùng context, hiển thị dạng text.
 
 > **Vị trí cụm trả lời:** Option và ô Tự nhập/Gửi neo đáy vùng chữ của khung hội thoại, giữ padding đáy hiện hành, áp dụng cả Huy/Lina. Câu nói ở phía trên; khoảng trống dư nằm giữa câu và cụm trả lời. Giữ cơ chế chiều cao khung cố định và portrait hiện tại; nội dung dài không chồng lên lựa chọn.

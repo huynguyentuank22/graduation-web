@@ -10,6 +10,7 @@
     "test:invitation-download": "node scripts/verify-invitation-download.mjs",
     "test:invitation-iphone": "node scripts/verify-invitation-iphone.mjs",
     "test:admin-sent": "node scripts/verify-admin-sent.mjs",
+    "test:admin-performance": "node scripts/verify-admin-performance.mjs",
     "import:dialogue": "python scripts/import-dialogue-workbook.py",
     "test:personalization": "node scripts/verify-personalization.mjs",
     "links:recipients": "node scripts/export-recipient-links.mjs",

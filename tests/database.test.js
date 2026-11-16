@@ -19,6 +19,29 @@ export async function testDatabase() {
  return db;
 }
 
+test('admin summary is exact, scoped, empty-safe and restricted to the trusted API',async()=>{
+ const db=await testDatabase();
+ try {
+  const owner=randomUUID(),viewer=randomUUID(),outsider=randomUUID();
+  await db.query('insert into auth.users values ($1),($2),($3)',[owner,viewer,outsider]);
+  await db.query("insert into admin_memberships values ($1,'huy','owner'),($1,'lina','owner'),($2,'huy','viewer')",[owner,viewer]);
+  const summary=async(actor=owner,profile='huy')=>(await db.query('select invitation_admin_summary($1,$2) summary',[actor,profile])).rows[0].summary;
+  const zero=await summary();assert.equal(zero.total,0);assert.equal(zero.sent,0);assert.equal(zero.anonymous.visits,0);
+  await db.exec(`insert into recipients(profile_id,code,name,self,address,recipient_self,recipient_address,dialogue_type,active,sent_at)
+   select 'huy','summary-'||i,'Test','tui','ban','tui','ban','friend',i%2=0,case when i%3=0 then now() end from generate_series(1,1203) i;
+   insert into recipient_progress(profile_id,recipient_id,first_invitation_opened_at,first_completed_at,latest_attendance_choice)
+   select profile_id,id,case when active then now() end,case when sent_at is not null then now() end,case when active then 'yes' else 'maybe' end from recipients;
+   insert into anonymous_sessions(id,profile_id,token_hash,flow_revision,graph_snapshot,current_node_id,started_from_beginning,invitation_opened,completed,latest_attendance_choice,started_at)
+   select gen_random_uuid(),'huy',repeat('a',64),'test','{}','end',true,true,true,'no',now()-i*interval '1 day' from generate_series(1,91) i;`);
+  const counts=await summary();assert.equal(counts.total,1203);assert.equal(counts.active,601);assert.equal(counts.sent,401);assert.equal(counts.unsent,802);assert.equal(counts.opened,1203);assert.equal(counts.invitation,601);assert.equal(counts.completed,401);assert.equal(counts.yes,601);assert.equal(counts.maybe,602);assert.equal(counts.no,0);
+  assert.equal(counts.anonymous.visits,89);assert.equal(counts.anonymous.no,89);
+  assert.deepEqual(await summary(viewer),counts);assert.deepEqual(await summary(owner,'lina'),zero);
+  await assert.rejects(summary(viewer,'lina'));await assert.rejects(summary(outsider));await assert.rejects(summary(null));
+  for(const role of ['anon','authenticated']){await db.exec(`set role ${role}`);await assert.rejects(summary(owner));await db.exec('reset role');}
+  await db.exec('set role service_role');assert.deepEqual(await summary(owner),counts);await db.exec('reset role');
+ }finally{await db.close();}
+});
+
 test('ver3 runtime graphs persist named and anonymous choices and complete only at the ending',async()=>{
  const db=await testDatabase();
  try {

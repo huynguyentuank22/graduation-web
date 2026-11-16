@@ -1,5 +1,13 @@
 # Phase 24 — Kế hoạch
 
+## Đợt tối ưu 17/11/2026
+
+1. Đo luồng count hiện tại, giữ mẫu thời gian trong private/qa-previews; không ghi PII/key vào báo cáo.
+2. Tạo migration additive cho RPC aggregate, kiểm tra scope, exact count >1.000 hàng, zero-state và quyền service-only trên DB local.
+3. Tách render list/stats và abort request cũ; giảm me trùng sau login/chuyển profile, giữ server guard cho mỗi API.
+4. Đưa test request chậm/lỗi/out-of-order và account/profile isolation vào CI; giữ test sent owner/editor/viewer.
+5. Áp dụng hàm đọc vào DB chung để local thử, đối chiếu snapshot và đo RPC. Không tự push/deploy web. Chi tiết kết quả/rollback tại PERFORMANCE.md.
+
 1. Chốt membership/URL/Auth và wireframe tối thiểu dựa trên API contract, không tự cấp quyền tài khoản thật.
 2. Làm login và guard trước; kiểm tra truy cập API trực tiếp không qua UI.
 3. Thực hiện danh sách/detail/CRUD/disable/link export với version conflict và audit.

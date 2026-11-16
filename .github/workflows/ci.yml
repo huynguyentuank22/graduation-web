@@ -46,3 +46,4 @@ jobs:
           npm run test:invitation-download
           npm run test:invitation-iphone
           npm run test:admin-sent
+          npm run test:admin-performance

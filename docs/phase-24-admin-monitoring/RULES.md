@@ -1,5 +1,10 @@
 # Phase 24 — Quy tắc
 
+- Summary dùng invitation_admin_summary(actor,profile), count chính xác từ ba bảng trong cùng snapshot, giữ ngữ nghĩa mốc chồng nhau và anonymous 90 ngày. SECURITY INVOKER, chỉ service_role gọi; membership actor/profile được kiểm tra cả API và RPC. Không thêm quyền đọc public.
+- Danh sách/statistics tải và báo lỗi riêng; một phần chậm/lỗi không ngăn phần kia hiển thị. Filter/page không tải lại summary toàn profile. Ghi dữ liệu, manual refresh và chuyển profile refresh summary. Có retry riêng cho thống kê.
+- Abort request danh sách cũ khi filter/page; abort cả hai khi đổi profile/đăng xuất. Kiểm tra generation và profile trước render; không để response chậm của profile/tài khoản trước xuất hiện ở màn mới.
+- Thông tin login/me chỉ dùng trong bộ nhớ trang để chọn profile/vẽ controls. Không cache quyền ở server; mọi API vẫn getUser và đọc membership hiện hành. Không đưa dữ liệu admin vào localStorage, CDN hoặc cache chung nhiều người.
+
 - Đã gửi là marker thủ công sent_at, không phải delivery receipt và không tự bật khi copy/mở link. Owner/editor bật/tắt có audit/version, viewer chỉ xem. Chỉ số sent/unsent toàn profile, filter sent tách khỏi stage/attendance, áp dụng cả export. Import/edit không overwrite marker. Không tự backfill từ lịch sử tương tác.
 
 - Ẩn nút không thay thế phân quyền API/DB. Không tin profile chọn trong UI hoặc role tự khai.

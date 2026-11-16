@@ -5,14 +5,17 @@ const button=(text,fn,cls)=>{const n=el('button',text,cls);n.type='button';n.onc
 let savedProfile='huy';try{const value=localStorage.getItem('grad-admin-profile');if(['huy','lina'].includes(value))savedProfile=value;}catch{/* Admin login does not require localStorage. */}
 const state={profile:savedProfile,page:0,search:'',kind:'',active:'',stage:'',attendance:'',sent:'',memberships:[],role:'viewer'};
 let status,toastTimer;
-let activeAccount=null;
+let activeAccount=null,accountInfo=null;
+let summaryGeneration=0,dashboardGeneration=0,listController,summaryController;
+function cancelLoads(){generation++;summaryGeneration++;dashboardGeneration++;listController?.abort();summaryController?.abort();}
 const toast=el('div','','admin-toast');toast.hidden=true;toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.append(toast);
 function notify(message,error=false){clearTimeout(toastTimer);(document.querySelector('dialog[open]')||document.body).append(toast);toast.textContent=message;toast.className=`admin-toast ${error?'admin-toast--error':''}`;toast.hidden=false;toastTimer=setTimeout(()=>{toast.hidden=true;},error?8000:4500);}
-async function api(action,{method='GET',body,params={}}={}) {
- const url=new URL('/api/admin',location.origin);url.searchParams.set('action',action);url.searchParams.set('profile',state.profile);
+async function api(action,{method='GET',body,params={},signal,profile=state.profile}={}) {
+ const url=new URL('/api/admin',location.origin);url.searchParams.set('action',action);url.searchParams.set('profile',profile);
  for(const [k,v] of Object.entries(params)) if(v!=='')url.searchParams.set(k,String(v));
- const response=await fetch(url,{method,credentials:'same-origin',cache:'no-store',headers:{'X-Admin-Request':'1',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
+ const response=await fetch(url,{method,signal,credentials:'same-origin',cache:'no-store',headers:{'X-Admin-Request':'1',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
  let data;try{data=await response.json();}catch{throw Error('Máy chủ không trả dữ liệu hợp lệ.');}
+ signal?.throwIfAborted();
  if(!response.ok){if(response.status===401&&action!=='login')login();throw Error(data.error||'Không thể thực hiện.');}
  return data;
 }
@@ -24,10 +27,11 @@ const time=value=>value?new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeS
 function progress(row){return Array.isArray(row.recipient_progress)?row.recipient_progress[0]||{}:row.recipient_progress||{};}
 function link(row){const domains={huy:'grad.huynguyentuan.id.vn',lina:'grad.myvanvotran.id.vn'};return `https://${domains[row.profile_id]}/?to=${encodeURIComponent(row.code)}`;}
 function login(){
+ cancelLoads();accountInfo=null;activeAccount=null;
  app.replaceChildren();app.removeAttribute('aria-busy');const form=el('form',undefined,'login');status=el('p','', 'status');status.setAttribute('role','status');
  form.append(el('h1','Graduation · Admin'),el('p','Quản lý người nhận và hoạt động trên link.'),field('Email','email','','email'),field('Mật khẩu','password','','password'));
  form.querySelector('[name=email]').autocomplete='username';form.querySelector('[name=password]').autocomplete='current-password';
- const submit=el('button','Đăng nhập','primary');submit.type='submit';form.append(submit,status);form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{const body=Object.fromEntries(new FormData(form));const data=await api('login',{method:'POST',body});state.memberships=data.memberships;state.profile=data.memberships[0].profile_id;await dashboard();}catch(error){report(error.message,true);}finally{submit.disabled=false;}};app.append(form);
+ const submit=el('button','Đăng nhập','primary');submit.type='submit';form.append(submit,status);form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{const body=Object.fromEntries(new FormData(form));const data=await api('login',{method:'POST',body});state.memberships=data.memberships;state.profile=data.memberships[0].profile_id;await dashboard({me:data});}catch(error){report(error.message,true);}finally{submit.disabled=false;}};app.append(form);
 }
 function editRecipient(row){
  const d=modal(row?'Sửa người nhận':'Thêm người nhận'),form=el('form'),fields=el('div',undefined,'fields');
@@ -39,7 +43,7 @@ function editRecipient(row){
  const update=()=>{const data=Object.fromEntries(new FormData(form));preview.textContent=`Hello ${data.name||'…'}!\n${data.self||'…'} gọi khách: ${data.address||'…'}\nKhách: Chốt kèo luôn, ${data.recipient_self||'…'} sẽ đến!\nKhách hỏi: Còn ${data.recipient_address||'…'} sao rồi?`;};
  form.append(fields,preview);form.addEventListener('input',update);update();
  const save=el('button','Lưu thay đổi','primary');save.type='submit';form.append(save,message);form.onsubmit=async e=>{e.preventDefault();save.disabled=true;try{const data=Object.fromEntries(new FormData(form));if(row?.active&&data.active==='false'&&!confirm('Vô hiệu hóa link và dừng ghi nhận phiên mới? Lịch sử vẫn được giữ.'))return;
- await api('save',{method:'POST',body:{...data,active:data.active==='true',...(row?{id:row.id,version:row.version}:{})}});d.close();await load();report(row?'Đã lưu thay đổi người nhận.':'Đã thêm người nhận.',false,true);}catch(error){message.textContent=error.message;message.classList.add('error');}finally{save.disabled=false;}};d.append(form);
+ await api('save',{method:'POST',body:{...data,active:data.active==='true',...(row?{id:row.id,version:row.version}:{})}});d.close();await load({refreshSummary:true});report(row?'Đã lưu thay đổi người nhận.':'Đã thêm người nhận.',false,true);}catch(error){message.textContent=error.message;message.classList.add('error');}finally{save.disabled=false;}};d.append(form);
 }
 async function detail(row){
  const d=modal(`Hoạt động trên link · ${row.name}`),content=el('div','Đang tải…');d.append(content);
@@ -58,7 +62,7 @@ async function importRecipients(file){
  const rows=raw?Object.entries(raw).map(([code,r])=>({code,name:r.name,self:r.self,address:r.address,recipient_self:r.recipientSelf,recipient_address:r.recipientAddress,dialogue_type:r.dialogueType,active:true})):json.rows||json;
  const preview=await api('import-preview',{method:'POST',body:{rows}});content.replaceChildren();
  content.append(el('p',`${preview.changes.length} thay đổi · ${preview.unchanged.length} không đổi · ${preview.absent.length} mã không có trong file (giữ nguyên).`),el('p','Import giữ trạng thái vô hiệu hóa; không xóa người vắng trong file. Xem diff trước khi áp dụng.'),el('pre',JSON.stringify(preview.changes,null,2)));
- const apply=button('Áp dụng toàn bộ thay đổi đã xem',async()=>{if(!confirm('Áp dụng các thay đổi trong bản xem trước?'))return;apply.disabled=true;try{const data=await api('import-apply',{method:'POST',body:{plan:preview.plan,signature:preview.signature}});d.close();await load();report(`Đã áp dụng ${data.count} thay đổi.`,false,true);}catch(error){content.append(el('p',error.message,'error'));}finally{apply.disabled=false;}},'primary');apply.disabled=!preview.changes.length;content.append(apply);
+ const apply=button('Áp dụng toàn bộ thay đổi đã xem',async()=>{if(!confirm('Áp dụng các thay đổi trong bản xem trước?'))return;apply.disabled=true;try{const data=await api('import-apply',{method:'POST',body:{plan:preview.plan,signature:preview.signature}});d.close();await load({refreshSummary:true});report(`Đã áp dụng ${data.count} thay đổi.`,false,true);}catch(error){content.append(el('p',error.message,'error'));}finally{apply.disabled=false;}},'primary');apply.disabled=!preview.changes.length;content.append(apply);
  }catch(error){content.textContent=error.message;}
 }
 async function exportLinks(){
@@ -76,7 +80,7 @@ function appendSentControl(ops,row){
   try{
    await api('sent',{method:'POST',body:{id:row.id,version:row.version,sent:!row.sent_at}});
    if(state.profile!==profile)return;
-   await load();
+   await load({refreshSummary:true});
    notify(row.sent_at?'Đã bỏ đánh dấu gửi thiệp.':'Đã đánh dấu gửi thiệp.');
   }catch(error){report(error.message,true);}
   finally{control.disabled=false;}
@@ -85,10 +89,7 @@ function appendSentControl(ops,row){
  control.title=row.sent_at?`Đã đánh dấu lúc ${time(row.sent_at)}. Bấm để bỏ đánh dấu.`:'Chỉ đánh dấu sau khi bạn đã tự gửi link cho người nhận.';
  ops.append(control);
 }
-async function load({announce=false}={}){
- const ticket=++generation;
- report('Đang tải…');try{
- const [data,counts]=await Promise.all([api('recipients',{params:{page:state.page,search:state.search,kind:state.kind,active:state.active,stage:state.stage,attendance:state.attendance,sent:state.sent}}),api('summary')]);if(ticket!==generation)return;state.role=data.role;
+function renderSummary(counts){
  stats.replaceChildren();for(const [label,value,description] of [
  ['Người nhận',counts.total,'Tổng số mã người nhận, gồm cả link đã vô hiệu hóa.'],
  ['Đã gửi',counts.sent,'Số người nhận được admin đánh dấu đã tự gửi link; không tự tăng khi copy link hoặc khách mở thiệp.'],
@@ -103,19 +104,52 @@ async function load({announce=false}={}){
  ]){const box=el('div',undefined,'stat');box.append(el('strong',String(value)),el('span',label),el('p',description,'stat-help'));stats.append(box);}
  anonymousStats.replaceChildren();const anonymous=counts.anonymous||{};
  for(const [key,label,help] of [['visits','Lượt default','Số phiên truy cập link mặc định đã ghi nhận.'],['invitation','Lượt mở thiệp','Số phiên đã mở phần thiệp mời.'],['completed','Lượt hoàn tất','Số phiên đi từ đầu đến cuối hội thoại và đã mở thiệp.'],['yes','Chọn sẽ đến','Lựa chọn gần nhất trong từng phiên.'],['maybe','Chọn chưa chắc','Lựa chọn gần nhất trong từng phiên.'],['no','Chọn không đến','Lựa chọn gần nhất trong từng phiên.']]){const box=el('div',undefined,'stat');box.append(el('strong',String(anonymous[key]??0)),el('span',label),el('p',help,'stat-help'));anonymousStats.append(box);}
+}
+async function loadSummary(){
+ const ticket=++summaryGeneration,profile=state.profile;
+ summaryController?.abort();const controller=new AbortController();summaryController=controller;
+ stats.setAttribute('aria-busy','true');anonymousStats.setAttribute('aria-busy','true');
+ if(!stats.children.length)stats.textContent='Đang tải thống kê…';
+ try {
+  const counts=await api('summary',{signal:controller.signal,profile});
+  if(ticket!==summaryGeneration||profile!==state.profile)return false;
+  renderSummary(counts);return true;
+ }catch(error){
+  if(controller.signal.aborted||ticket!==summaryGeneration||profile!==state.profile)return false;
+  stats.replaceChildren(el('p','Không tải được thống kê. Danh sách vẫn có thể sử dụng.','error'),button('Thử lại thống kê',()=>void loadSummary()));
+  anonymousStats.replaceChildren();notify(error.message,true);return false;
+ }finally{if(ticket===summaryGeneration&&profile===state.profile){stats.removeAttribute('aria-busy');anonymousStats.removeAttribute('aria-busy');}}
+}
+async function loadRecipients(){
+ const ticket=++generation,profile=state.profile;
+ listController?.abort();const controller=new AbortController();listController=controller;
+ report('Đang tải danh sách…');
+ try {
+  const data=await api('recipients',{signal:controller.signal,profile,params:{page:state.page,search:state.search,kind:state.kind,active:state.active,stage:state.stage,attendance:state.attendance,sent:state.sent}});
+  if(ticket!==generation||profile!==state.profile)return false;
+  state.role=data.role;
  tbody.replaceChildren();for(const row of data.rows){const p=progress(row),tr=el('tr'),name=el('td');name.append(el('strong',row.name),el('small',row.code));const tag=el('td');tag.append(el('span',row.active?'Hoạt động':'Vô hiệu hóa',`tag ${row.active?'':'muted'}`));const ops=el('td');ops.append(button('Lịch sử',()=>detail(row)),button('Copy link',async()=>{try{await navigator.clipboard.writeText(link(row));report(`Đã copy link của ${row.name}.`,false,true);}catch{const d=modal('Không thể tự copy link');d.append(el('p','Chọn và sao chép đường dẫn bên dưới:'));const input=el('input');input.value=link(row);input.readOnly=true;input.setAttribute('aria-label','Link người nhận');d.append(input);input.focus();input.select();notify('Trình duyệt không cho phép copy tự động. Hãy sao chép link trong hộp thoại.',true);}}));if(state.role!=='viewer')ops.append(button('Sửa',()=>editRecipient(row)));
  appendSentControl(ops,row);tag.append(el('small',row.sent_at?'\u0110\u00e3 g\u1eedi':'Ch\u01b0a g\u1eedi'));tr.append(name,el('td',row.dialogue_type),tag,el('td',p.first_completed_at?'Đã hoàn tất':p.first_invitation_opened_at?'Đã mở thiệp':p.first_opened_at?'Đang xem':'Chưa có tương tác'),el('td',p.latest_attendance_choice||'—'),el('td',time(p.last_seen_at)),ops);tbody.append(tr);}
  if(!data.rows.length){const tr=el('tr'),td=el('td','Không có người nhận phù hợp.','empty');td.colSpan=7;tr.append(td);tbody.append(tr);}
- pager.replaceChildren();const previous=button('Trước',()=>{state.page--;void load();}),next=button('Sau',()=>{state.page++;void load();});previous.disabled=state.page===0;next.disabled=(state.page+1)*50>=data.count;pager.append(previous,el('span',`${data.count} kết quả · Trang ${state.page+1}`),next);report(`Cập nhật lúc ${time(new Date())}. Các mốc mở thiệp/hoàn tất có thể chồng nhau.`);if(announce)notify('Đã tải lại dữ liệu.');
- }catch(error){report(error.message,true);}
+ pager.replaceChildren();const previous=button('Trước',()=>{state.page--;void load();}),next=button('Sau',()=>{state.page++;void load();});previous.disabled=state.page===0;next.disabled=(state.page+1)*50>=data.count;pager.append(previous,el('span',`${data.count} kết quả · Trang ${state.page+1}`),next);report(`Cập nhật lúc ${time(new Date())}. Các mốc mở thiệp/hoàn tất có thể chồng nhau.`);
+  return true;
+ }catch(error){if(!controller.signal.aborted&&ticket===generation&&profile===state.profile)report(error.message,true);return false;}
 }
-async function dashboard(){
- const me=await api('me');state.memberships=me.memberships;
+async function load({announce=false,refreshSummary=false}={}){
+ const profile=state.profile;
+ const results=await Promise.all([loadRecipients(),refreshSummary?loadSummary():Promise.resolve(true)]);
+ if(announce&&profile===state.profile&&results.every(Boolean))notify('Đã tải lại dữ liệu.');
+}
+
+async function dashboard({me:provided}={}){
+ cancelLoads();const ticket=dashboardGeneration;
+ const me=provided||await api('me');if(ticket!==dashboardGeneration)return;
+ accountInfo=me;state.memberships=me.memberships;
  if(activeAccount!==me.email) {state.profile=me.memberships[0].profile_id;activeAccount=me.email;state.page=0;}
  if(!me.memberships.some(m=>m.profile_id===state.profile))state.profile=me.memberships[0].profile_id;
  app.replaceChildren();app.removeAttribute('aria-busy');const bar=el('header',undefined,'bar'),heading=el('div');heading.append(el('h1','Graduation · Quản trị'),el('p','Người nhận & hoạt động trên link'));const controls=el('div',undefined,'actions');
- const profile=select('Website','profile',me.memberships.map(m=>[m.profile_id,m.profile_id==='huy'?'Hy':'Lina']),state.profile);profile.querySelector('select').onchange=async e=>{state.profile=e.target.value;try{localStorage.setItem('grad-admin-profile',state.profile);}catch{}state.page=0;await dashboard();};
- controls.append(profile,button('Tải lại',async function(){this.disabled=true;this.setAttribute('aria-busy','true');try{await load({announce:true});}finally{this.disabled=false;this.removeAttribute('aria-busy');}}),button('Đăng xuất',async()=>{try{await api('logout',{method:'POST',body:{}});login();notify('Đã đăng xuất.');}catch(error){report(error.message,true);}}));bar.append(heading,controls);app.append(bar);
+ const profile=select('Website','profile',me.memberships.map(m=>[m.profile_id,m.profile_id==='huy'?'Hy':'Lina']),state.profile);profile.querySelector('select').onchange=async e=>{state.profile=e.target.value;try{localStorage.setItem('grad-admin-profile',state.profile);}catch{}state.page=0;await dashboard({me:accountInfo});};
+ controls.append(profile,button('Tải lại',async function(){this.disabled=true;this.setAttribute('aria-busy','true');try{await load({announce:true,refreshSummary:true});}finally{this.disabled=false;this.removeAttribute('aria-busy');}}),button('Đăng xuất',async()=>{try{await api('logout',{method:'POST',body:{}});login();notify('Đã đăng xuất.');}catch(error){report(error.message,true);}}));bar.append(heading,controls);app.append(bar);
  if(!me.trackingEnabled)app.append(el('p','Ghi nhận tương tác đang tắt. Quản lý người nhận vẫn hoạt động; số liệu chỉ phản ánh các lần đã ghi trước đó.','notice'));
  stats=el('section',undefined,'stats');stats.setAttribute('aria-label','Tổng quan');app.append(stats,el('p','Các số trên tính theo mã người nhận của toàn bộ website đang chọn, không theo bộ lọc bên dưới. Các mốc tương tác, mở thiệp và hoàn tất có thể chồng nhau nên không cộng lại. Lựa chọn tham dự là câu trả lời gần nhất trên link, không xác nhận khách thực tế có mặt; link có thể được chuyển tiếp.','stats-help'));
  anonymousStats=el('section',undefined,'stats');anonymousStats.setAttribute('aria-label','Thống kê link default');app.append(el('h2','Link default · Thống kê ẩn danh trong 90 ngày'),anonymousStats,el('p','Tính riêng theo phiên của website đang chọn; không cộng vào người nhận hoặc khách sẽ đến phía trên. Tải lại cùng tab tiếp tục phiên; Home tạo phiên mới, tab mới hoặc phiên hết hạn có thể được tính thêm. Đây không phải số người duy nhất. Gồm link không có mã và link sai/vô hiệu hóa được chuyển về mặc định. Không lưu tên, IP hoặc nội dung tự nhập.','stats-help'));
@@ -131,6 +165,6 @@ async function dashboard(){
  }
  actions.append(button('Nhật ký admin',async()=>{const d=modal('Nhật ký quản trị');try{const data=await api('audit');d.append(el('p','100 thao tác mới nhất. Không bao gồm mật khẩu hoặc khóa dịch vụ.'),el('pre',JSON.stringify(data.rows,null,2)));}catch(error){d.append(el('p',error.message));}}));
  if(role==='owner')actions.append(button('Quyền admin',()=>{const d=modal('Phân quyền tài khoản đã có trong Auth'),form=el('form');form.append(field('User UUID từ Supabase Auth','userId'),select('Quyền trong website này','role',[['viewer','Chỉ xem'],['editor','Quản lý người nhận'],['owner','Chủ sở hữu'],['none','Thu hồi quyền']],'viewer'));const save=el('button','Cập nhật quyền','primary');save.type='submit';const msg=el('p','', 'status');form.append(save,msg);form.onsubmit=async e=>{e.preventDefault();save.disabled=true;try{await api('membership',{method:'POST',body:Object.fromEntries(new FormData(form))});d.close();await dashboard();}catch(error){msg.textContent=error.message;}finally{save.disabled=false;}};d.append(form);}));
- const table=el('table'),head=el('thead'),tr=el('tr');for(const title of ['Tên / mã','Nhóm','Link','Tiến trình','Lựa chọn','Gần nhất','Thao tác'])tr.append(el('th',title));head.append(tr);tbody=el('tbody');table.append(head,tbody);const scroll=el('div',undefined,'table-scroll');scroll.append(table);pager=el('div',undefined,'pager');status=el('p','', 'status');status.setAttribute('role','status');panel.append(filters,el('hr'),actions,scroll,pager,status);app.append(panel);await load();
+ const table=el('table'),head=el('thead'),tr=el('tr');for(const title of ['Tên / mã','Nhóm','Link','Tiến trình','Lựa chọn','Gần nhất','Thao tác'])tr.append(el('th',title));head.append(tr);tbody=el('tbody');table.append(head,tbody);const scroll=el('div',undefined,'table-scroll');scroll.append(table);pager=el('div',undefined,'pager');status=el('p','', 'status');status.setAttribute('role','status');panel.append(filters,el('hr'),actions,scroll,pager,status);app.append(panel);await load({refreshSummary:true});
 }
 try{await dashboard();}catch{login();}
