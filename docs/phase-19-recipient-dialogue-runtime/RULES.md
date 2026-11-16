@@ -1,5 +1,7 @@
 # Phase 19 — Quy tắc
 
+- Thiệp dùng recipient.name cùng lời chào tại eyebrow, cuối chooseCeremony và closing note qua token rõ ràng; không replace toàn bộ từ “bạn”. Default vẫn bạn. Lina không thêm câu chọn lễ không tồn tại. Story/quick view/PNG dùng cùng nội dung đã render và textContent để không inject HTML.
+
 - URL chỉ cung cấp mã lookup, không truyền tên, tone, profile, HTML hoặc node ID để cấp quyền/điều hướng.
 - Không có to hoặc mã không resolve dùng friend/default; không quay về kịch bản Cay hoi thoai.
 - Chọn context trước engine; tránh render chớp copy default rồi mới đổi người nhận.

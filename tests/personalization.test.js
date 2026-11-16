@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readProfileData } from '../server/profile.js';
 import { resolveRecipient } from '../server/recipient-context.js';
-import { defaultContext, prepareFlow } from '../src/dialogue/personalization.js';
+import { defaultContext, prepareFlow, invitationRecipientText } from '../src/dialogue/personalization.js';
 import { createDialogueEngine } from '../src/dialogue/engine.js';
 import { inspectDialogue } from '../src/dialogue/validate.js';
 import { createProgress } from '../src/experience/progress.js';
@@ -14,6 +14,22 @@ const people={senior:{name:'Chị Test',self:'em',address:'chị',recipientSelf:
  friend:{name:'Bạn Test',self:'tao',address:'mày',recipientSelf:'mày',recipientAddress:'tao',dialogueType:'friend'}};
 const registry={schemaVersion:'1.0',profiles:{huy:people,lina:{...people,junior:{...people.junior,self:'chị',recipientAddress:'chị'}}}};
 const read=()=>registry;
+
+test('invitation uses greeting name only at explicit placeholders, with default fallback',()=>{
+ for(const profile of ['huy','lina']) {
+  const ui=readProfileData('ui.vi.json',profile), event=readProfileData('event.json',profile);
+  for(const kind of ['friend','senior','junior']) {
+   const context=resolveRecipient(`?to=${kind}`,profile,read);
+   assert.equal(invitationRecipientText(ui.invitationEyebrow,context),`Thân mời ${context.tokens.name} đến chung vui`);
+   assert.equal(invitationRecipientText(event.note,context),`Rất mong được gặp ${context.tokens.name} trong dịp đặc biệt này!`);
+   if(profile==='huy') assert.equal(invitationRecipientText(ui.chooseCeremony,context),`Bạn ghé buổi nào thuận tiện cũng được, Huy đều có mặt để đón ${context.tokens.name}.`);
+   else assert.equal(invitationRecipientText(ui.chooseCeremony,context),null);
+  }
+  assert.equal(invitationRecipientText(ui.invitationEyebrow,defaultContext(profile)),'Thân mời bạn đến chung vui');
+ }
+ assert.equal(invitationRecipientText('{{recipient.name}}',{}),'bạn');
+ assert.equal(invitationRecipientText('{{recipient.name}}',{tokens:{name:'<b>A & B</b>'}}),'<b>A & B</b>');
+});
 
 test('recipient query resolves within profile; invalid, duplicate and unknown codes use friend',()=>{
  for(const search of ['', '?to=', '?to=missing','?to=senior&to=friend','?to=../senior','?to=%252e%252e','?to=__proto__','?to=Senior']) assert.deepEqual(resolveRecipient(search,'huy',read),defaultContext('huy'));

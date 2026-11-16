@@ -3,8 +3,8 @@
   "continue": "Tiếp tục",
   "openInvitation": "Mở thiệp mời",
   "replay": "Xem lại hội thoại",
-  "invitationEyebrow": "Thân mời bạn đến chung vui",
-  "chooseCeremony": "Bạn ghé buổi nào thuận tiện cũng được, Huy đều có mặt để đón bạn.",
+  "invitationEyebrow": "Thân mời {{recipient.name}} đến chung vui",
+  "chooseCeremony": "Bạn ghé buổi nào thuận tiện cũng được, Huy đều có mặt để đón {{recipient.name}}.",
   "venue": "Địa điểm",
   "contacts": "Liên hệ khi tới",
   "time": "Thời gian",
@@ -22,6 +22,7 @@
   "close": "Đóng",
   "closeInvitation": "Đóng thiệp",
   "downloadInvitation": "Tải ảnh thiệp",
+  "downloadInvitationAppleHint": "Trên iPhone, chọn Lưu hình ảnh hoặc Lưu vào Tệp trong bảng chia sẻ.",
   "downloadingInvitation": "Đang tạo ảnh…",
   "downloadInvitationError": "Chưa tải được ảnh. Bạn thử lại nhé.",
   "navigationIconCrops": {

@@ -41,36 +41,78 @@ export async function invitationPng(card) {
   document.body.append(copy);
   try {
     await Promise.all([...copy.querySelectorAll('img')].map(img => img.decode()));
+    const origin = copy.getBoundingClientRect();
+    const artwork = [...copy.querySelectorAll('img')].map(img => {
+      const bounds = img.getBoundingClientRect();
+      img.style.visibility = 'hidden';
+      return { img, x: bounds.left-origin.left, y: bounds.top-origin.top, width: bounds.width, height: bounds.height };
+    });
     // SVG foreignObject does not reliably paint border-image. Rasterize the same
     // nine slices as a border-box background, retaining the real frame and fill.
     const css = getComputedStyle(copy);
+    const paperColor = css.backgroundColor;
     const source = css.borderImageSource.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
+    let frame;
     if (source) {
       const background = await frameBackground(source, copy.offsetWidth, copy.offsetHeight,
         parseFloat(css.borderTopWidth), parseFloat(css.borderImageSlice));
+      frame = new Image(); frame.src = background; await frame.decode();
       Object.assign(copy.style, { borderImage:'none', borderColor:'transparent',
-        backgroundImage:`url("${background}")`, backgroundSize:'100% 100%',
+        backgroundImage:'none', backgroundColor:'transparent', backgroundSize:'100% 100%',
         backgroundOrigin:'border-box', backgroundClip:'border-box' });
     }
     const blob = await api.toBlob(copy, { pixelRatio: 2, width: copy.offsetWidth, height: copy.offsetHeight,
       style: { position: 'relative', inset: 'auto', insetBlock: 'auto', insetInline: 'auto',
         top: '0', left: '0', transform: 'none', filter: 'none',
         borderColor:'transparent', borderBlockColor:'transparent', borderInlineColor:'transparent',
+        backgroundColor:source?'transparent':paperColor, backgroundImage:'none',
         backgroundOrigin:'border-box', backgroundClip:'border-box' } });
     if (!blob?.size) throw new Error('empty image');
-    return blob;
+    // Safari may omit raster images inside SVG foreignObject. Paint decoded
+    // artwork directly on the final canvas, outside the SVG rendering path.
+    const image = new Image();
+    const url = URL.createObjectURL(blob);
+    try {
+      image.src = url; await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = copy.offsetWidth*2; canvas.height = copy.offsetHeight*2;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = paperColor; ctx.fillRect(0,0,canvas.width,canvas.height);
+      if(frame) ctx.drawImage(frame,0,0,canvas.width,canvas.height);
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      ctx.scale(2,2); ctx.imageSmoothingEnabled = false;
+      for(const art of artwork) {
+        const scale = Math.min(art.width/art.img.naturalWidth,art.height/art.img.naturalHeight);
+        const w = art.img.naturalWidth*scale, h = art.img.naturalHeight*scale;
+        ctx.drawImage(art.img,art.x+(art.width-w)/2,art.y+(art.height-h)/2,w,h);
+      }
+      return await new Promise((resolve,reject)=>canvas.toBlob(result=>result?resolve(result):reject(new Error('empty image')),'image/png'));
+    } finally { URL.revokeObjectURL(url); }
   } finally { copy.remove(); }
 }
 
-export async function downloadInvitation(card, profileId) {
-  const blob = await invitationPng(card);
+export const usesAppleSave = () => /iPad|iPhone|iPod/.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+export async function prepareInvitationFile(card, profileId) {
+  return new File([await invitationPng(card)],`graduation-${profileId}.png`,{type:'image/png'});
+}
+
+export function saveInvitationFile(blob) {
+  // Called directly within the click, with a file prepared beforehand. Awaiting
+  // rendering here can exhaust Safari's transient user activation.
+  if (usesAppleSave() && navigator.canShare?.({files:[blob]})) return navigator.share({files:[blob]});
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `graduation-${profileId}.png`;
+  link.download = blob.name;
   document.body.append(link);
   link.click();
   link.remove();
   // Keep the URL alive long enough for mobile browsers to begin their download.
   setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+export async function downloadInvitation(card, profileId) {
+  return saveInvitationFile(await prepareInvitationFile(card,profileId));
 }

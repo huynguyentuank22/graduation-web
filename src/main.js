@@ -3,9 +3,9 @@ import { normalizeMessage } from './dialogue/input.js';
 import { createDialogueEngine } from './dialogue/engine.js';
 import { inspectDialogue } from './dialogue/validate.js';
 import { createProgress } from './experience/progress.js';
-import { defaultContext, prepareFlow } from './dialogue/personalization.js';
+import { defaultContext, prepareFlow, invitationRecipientText } from './dialogue/personalization.js';
 import { createInteractionRecorder } from './experience/tracking.js';
-import { downloadInvitation } from './invitation-download.js';
+import { downloadInvitation, prepareInvitationFile, saveInvitationFile, usesAppleSave } from './invitation-download.js';
 
 const app = document.querySelector('#app');
 const fetchJson = async path => {
@@ -291,11 +291,11 @@ try {
     }
     if (event.ceremonies.length === 1) card.classList.add('single-ceremony-card');
     appendImage(card, assets['INV-02-SOURCE'], '', 'cap-icon decorative');
-    card.append(el('p', ui.invitationEyebrow, 'eyebrow'));
+    card.append(el('p', invitationRecipientText(ui.invitationEyebrow, context), 'eyebrow'));
     card.append(el('h1', event.ceremonyTitle));
     card.append(el('p', event.graduateName, 'graduate-name'));
     card.append(el('p', event.institution, 'institution'));
-    card.append(el('p', ui.chooseCeremony, 'invitation-intro'));
+    card.append(el('p', invitationRecipientText(ui.chooseCeremony, context), 'invitation-intro'));
 
     const contacts = (Array.isArray(event.contacts) ? event.contacts : [])
       .map((contact) => {
@@ -405,7 +405,7 @@ try {
       appendContacts(sharedDetails);
       card.append(sharedDetails);
     }
-    card.append(el('p', event.note, 'closing-note'));
+    card.append(el('p', invitationRecipientText(event.note, context), 'closing-note'));
     const actions = el('div', '', 'card-actions');
     const closeQuick = () => {
       invitationObserver?.disconnect(); invitationObserver = null;
@@ -419,12 +419,33 @@ try {
     actions.append(continueButton);
     const downloadStatus = el('span', '', 'download-status');
     downloadStatus.setAttribute('role', 'status');
+    let preparedFile = null, exportKey = '', exportJob = 0;
+    const prepareAppleFile = async () => {
+      const job = ++exportJob;
+      preparedFile = null;
+      downloadButton.disabled = true;
+      downloadButton.textContent = ui.downloadingInvitation;
+      try {
+        const file = await prepareInvitationFile(card,profile.id);
+        if(job===exportJob) preparedFile = file;
+      } catch {
+        if(job===exportJob) downloadStatus.textContent = ui.downloadInvitationError;
+      } finally {
+        if(job===exportJob) { downloadButton.disabled=false; downloadButton.textContent=ui.downloadInvitation; }
+      }
+    };
     const downloadButton = button(ui.downloadInvitation, async () => {
+      if(usesAppleSave() && !preparedFile) { await prepareAppleFile(); return; }
       downloadButton.disabled = true;
       downloadButton.textContent = ui.downloadingInvitation;
       downloadStatus.textContent = '';
-      try { await downloadInvitation(card, profile.id); }
-      catch { downloadStatus.textContent = ui.downloadInvitationError; }
+      try {
+        if(preparedFile) {
+          await saveInvitationFile(preparedFile);
+          downloadStatus.textContent = ui.downloadInvitationAppleHint;
+        } else await downloadInvitation(card, profile.id);
+      }
+      catch(error) { if(error.name!=='AbortError') downloadStatus.textContent = ui.downloadInvitationError; }
       finally {
         downloadButton.disabled = false;
         downloadButton.textContent = ui.downloadInvitation;
@@ -448,6 +469,8 @@ try {
     const fitCard = () => {
       const scale = Math.min(1, (page.clientWidth - 24) / card.offsetWidth, (page.clientHeight - 24) / card.offsetHeight);
       card.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      const key = `${window.innerWidth}:${window.innerHeight}:${card.offsetWidth}`;
+      if(usesAppleSave() && exportKey!==key) { exportKey=key; void prepareAppleFile(); }
     };
     invitationObserver = new ResizeObserver(fitCard);
     invitationObserver.observe(page);

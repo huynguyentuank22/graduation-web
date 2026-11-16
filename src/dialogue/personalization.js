@@ -8,6 +8,13 @@ export function defaultContext(profileId) {
   return { profileId, recipientKey: 'default', dialogueType: 'friend', tokens: { ...defaultTokens } };
 }
 
+export function invitationRecipientText(text, context) {
+  if (typeof text !== 'string') return text;
+  const name = context?.tokens?.name;
+  const value = typeof name === 'string' && name.trim() ? name : defaultTokens.name;
+  return text.replaceAll('{{recipient.name}}', value);
+}
+
 export function prepareFlow(template, context) {
   if (!dialogueTypes.includes(context.dialogueType) || template.dialogueType !== context.dialogueType || template.profileId !== context.profileId) throw Error('Dialogue context mismatch');
   const flow = structuredClone(template);

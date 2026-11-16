@@ -35,5 +35,5 @@
   ],
   "contactUrl": null,
   "sourceUrl": "https://hcmut.edu.vn/tintuc/thong-bao-to-chuc-le-tot-nghiep-thang-11-nam-2026",
-  "note": "Rất mong được gặp bạn trong dịp đặc biệt này!"
+  "note": "Rất mong được gặp {{recipient.name}} trong dịp đặc biệt này!"
 }

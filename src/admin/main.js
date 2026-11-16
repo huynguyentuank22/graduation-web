@@ -3,8 +3,9 @@ const app=document.querySelector('#admin-app');
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,fn,cls)=>{const n=el('button',text,cls);n.type='button';n.onclick=fn;return n;};
 let savedProfile='huy';try{const value=localStorage.getItem('grad-admin-profile');if(['huy','lina'].includes(value))savedProfile=value;}catch{/* Admin login does not require localStorage. */}
-const state={profile:savedProfile,page:0,search:'',kind:'',active:'',stage:'',attendance:'',memberships:[],role:'viewer'};
+const state={profile:savedProfile,page:0,search:'',kind:'',active:'',stage:'',attendance:'',sent:'',memberships:[],role:'viewer'};
 let status,toastTimer;
+let activeAccount=null;
 const toast=el('div','','admin-toast');toast.hidden=true;toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.append(toast);
 function notify(message,error=false){clearTimeout(toastTimer);(document.querySelector('dialog[open]')||document.body).append(toast);toast.textContent=message;toast.className=`admin-toast ${error?'admin-toast--error':''}`;toast.hidden=false;toastTimer=setTimeout(()=>{toast.hidden=true;},error?8000:4500);}
 async function api(action,{method='GET',body,params={}}={}) {
@@ -61,18 +62,37 @@ async function importRecipients(file){
  }catch(error){content.textContent=error.message;}
 }
 async function exportLinks(){
- try{const all=[];for(let page=0;;page++){const data=await api('recipients',{params:{page,search:state.search,kind:state.kind,active:state.active,stage:state.stage,attendance:state.attendance}});all.push(...data.rows);if(all.length>=data.count||!data.rows.length)break;}
+ try{const all=[];for(let page=0;;page++){const data=await api('recipients',{params:{page,search:state.search,kind:state.kind,active:state.active,stage:state.stage,attendance:state.attendance,sent:state.sent}});all.push(...data.rows);if(all.length>=data.count||!data.rows.length)break;}
  const csv=exportCsv([['Profile','Mã','Tên gọi','Nhóm','Hoạt động','Link'],...all.map(r=>[r.profile_id,r.code,r.name,r.dialogue_type,r.active,link(r)])]);
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=el('a');a.href=url;a.download=`recipient-links-${state.profile}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);report(`Đã tạo CSV gồm ${all.length} người nhận và gửi yêu cầu tải xuống.`,false,true);
  }catch(error){report(error.message,true);}
 }
 let tbody,pager,stats,anonymousStats,generation=0;
+function appendSentControl(ops,row){
+ if(state.role==='viewer')return;
+ const control=button(row.sent_at?'Đã gửi ✓':'Đánh dấu đã gửi',async()=>{
+  const profile=state.profile;
+  control.disabled=true;
+  try{
+   await api('sent',{method:'POST',body:{id:row.id,version:row.version,sent:!row.sent_at}});
+   if(state.profile!==profile)return;
+   await load();
+   notify(row.sent_at?'Đã bỏ đánh dấu gửi thiệp.':'Đã đánh dấu gửi thiệp.');
+  }catch(error){report(error.message,true);}
+  finally{control.disabled=false;}
+ });
+ control.setAttribute('aria-pressed',String(Boolean(row.sent_at)));
+ control.title=row.sent_at?`Đã đánh dấu lúc ${time(row.sent_at)}. Bấm để bỏ đánh dấu.`:'Chỉ đánh dấu sau khi bạn đã tự gửi link cho người nhận.';
+ ops.append(control);
+}
 async function load({announce=false}={}){
  const ticket=++generation;
  report('Đang tải…');try{
- const [data,counts]=await Promise.all([api('recipients',{params:{page:state.page,search:state.search,kind:state.kind,active:state.active,stage:state.stage,attendance:state.attendance}}),api('summary')]);if(ticket!==generation)return;state.role=data.role;
+ const [data,counts]=await Promise.all([api('recipients',{params:{page:state.page,search:state.search,kind:state.kind,active:state.active,stage:state.stage,attendance:state.attendance,sent:state.sent}}),api('summary')]);if(ticket!==generation)return;state.role=data.role;
  stats.replaceChildren();for(const [label,value,description] of [
  ['Người nhận',counts.total,'Tổng số mã người nhận, gồm cả link đã vô hiệu hóa.'],
+ ['Đã gửi',counts.sent,'Số người nhận được admin đánh dấu đã tự gửi link; không tự tăng khi copy link hoặc khách mở thiệp.'],
+ ['Chưa gửi',counts.unsent,'Số người nhận chưa được admin đánh dấu đã gửi, gồm cả link vô hiệu hóa.'],
  ['Chưa có tương tác',Math.max(0,counts.total-counts.opened),'Chưa ghi nhận hoạt động trên link; không có nghĩa khách chưa nhận hoặc đọc tin nhắn.'],
  ['Đã tương tác',counts.opened,'Số mã link đã ghi nhận hoạt động. Xem nhiều lượt vẫn chỉ tính một lần cho mỗi mã.'],
  ['Đã mở thiệp',counts.invitation,'Số mã link đã mở phần thiệp mời ít nhất một lần.'],
@@ -84,13 +104,14 @@ async function load({announce=false}={}){
  anonymousStats.replaceChildren();const anonymous=counts.anonymous||{};
  for(const [key,label,help] of [['visits','Lượt default','Số phiên truy cập link mặc định đã ghi nhận.'],['invitation','Lượt mở thiệp','Số phiên đã mở phần thiệp mời.'],['completed','Lượt hoàn tất','Số phiên đi từ đầu đến cuối hội thoại và đã mở thiệp.'],['yes','Chọn sẽ đến','Lựa chọn gần nhất trong từng phiên.'],['maybe','Chọn chưa chắc','Lựa chọn gần nhất trong từng phiên.'],['no','Chọn không đến','Lựa chọn gần nhất trong từng phiên.']]){const box=el('div',undefined,'stat');box.append(el('strong',String(anonymous[key]??0)),el('span',label),el('p',help,'stat-help'));anonymousStats.append(box);}
  tbody.replaceChildren();for(const row of data.rows){const p=progress(row),tr=el('tr'),name=el('td');name.append(el('strong',row.name),el('small',row.code));const tag=el('td');tag.append(el('span',row.active?'Hoạt động':'Vô hiệu hóa',`tag ${row.active?'':'muted'}`));const ops=el('td');ops.append(button('Lịch sử',()=>detail(row)),button('Copy link',async()=>{try{await navigator.clipboard.writeText(link(row));report(`Đã copy link của ${row.name}.`,false,true);}catch{const d=modal('Không thể tự copy link');d.append(el('p','Chọn và sao chép đường dẫn bên dưới:'));const input=el('input');input.value=link(row);input.readOnly=true;input.setAttribute('aria-label','Link người nhận');d.append(input);input.focus();input.select();notify('Trình duyệt không cho phép copy tự động. Hãy sao chép link trong hộp thoại.',true);}}));if(state.role!=='viewer')ops.append(button('Sửa',()=>editRecipient(row)));
- tr.append(name,el('td',row.dialogue_type),tag,el('td',p.first_completed_at?'Đã hoàn tất':p.first_invitation_opened_at?'Đã mở thiệp':p.first_opened_at?'Đang xem':'Chưa có tương tác'),el('td',p.latest_attendance_choice||'—'),el('td',time(p.last_seen_at)),ops);tbody.append(tr);}
+ appendSentControl(ops,row);tag.append(el('small',row.sent_at?'\u0110\u00e3 g\u1eedi':'Ch\u01b0a g\u1eedi'));tr.append(name,el('td',row.dialogue_type),tag,el('td',p.first_completed_at?'Đã hoàn tất':p.first_invitation_opened_at?'Đã mở thiệp':p.first_opened_at?'Đang xem':'Chưa có tương tác'),el('td',p.latest_attendance_choice||'—'),el('td',time(p.last_seen_at)),ops);tbody.append(tr);}
  if(!data.rows.length){const tr=el('tr'),td=el('td','Không có người nhận phù hợp.','empty');td.colSpan=7;tr.append(td);tbody.append(tr);}
  pager.replaceChildren();const previous=button('Trước',()=>{state.page--;void load();}),next=button('Sau',()=>{state.page++;void load();});previous.disabled=state.page===0;next.disabled=(state.page+1)*50>=data.count;pager.append(previous,el('span',`${data.count} kết quả · Trang ${state.page+1}`),next);report(`Cập nhật lúc ${time(new Date())}. Các mốc mở thiệp/hoàn tất có thể chồng nhau.`);if(announce)notify('Đã tải lại dữ liệu.');
  }catch(error){report(error.message,true);}
 }
 async function dashboard(){
  const me=await api('me');state.memberships=me.memberships;
+ if(activeAccount!==me.email) {state.profile=me.memberships[0].profile_id;activeAccount=me.email;state.page=0;}
  if(!me.memberships.some(m=>m.profile_id===state.profile))state.profile=me.memberships[0].profile_id;
  app.replaceChildren();app.removeAttribute('aria-busy');const bar=el('header',undefined,'bar'),heading=el('div');heading.append(el('h1','Graduation · Quản trị'),el('p','Người nhận & hoạt động trên link'));const controls=el('div',undefined,'actions');
  const profile=select('Website','profile',me.memberships.map(m=>[m.profile_id,m.profile_id==='huy'?'Hy':'Lina']),state.profile);profile.querySelector('select').onchange=async e=>{state.profile=e.target.value;try{localStorage.setItem('grad-admin-profile',state.profile);}catch{}state.page=0;await dashboard();};
@@ -101,7 +122,8 @@ async function dashboard(){
  const panel=el('section',undefined,'panel'),filters=el('form',undefined,'filters');const search=field('Tìm tên','search',state.search);search.querySelector('input').required=false;
  const kind=select('Nhóm','kind',[['','Tất cả'],['friend','Bạn bè'],['senior','Senior'],['junior','Junior']],state.kind),active=select('Trạng thái','active',[['','Tất cả'],['true','Hoạt động'],['false','Vô hiệu hóa']],state.active),stage=select('Tiến trình','stage',[['','Tất cả'],['unopened','Chưa tương tác'],['opened','Đã tương tác'],['invitation','Đã mở thiệp'],['completed','Đã hoàn tất']],state.stage);
  const attendance=select('Tham dự','attendance',[['','Tất cả'],['yes','Sẽ đến'],['maybe','Chưa chắc'],['no','Không đến']],state.attendance);
- const filter=el('button','Lọc');filter.type='submit';filters.append(search,kind,active,stage,attendance,filter);filters.onsubmit=e=>{e.preventDefault();Object.assign(state,Object.fromEntries(new FormData(filters)),{page:0});void load();};
+ const sent=select('Gửi thiệp','sent',[['','Tất cả'],['true','Đã gửi'],['false','Chưa gửi']],state.sent);
+ const filter=el('button','Lọc');filter.type='submit';filters.append(search,kind,active,stage,attendance,sent,filter);filters.onsubmit=e=>{e.preventDefault();Object.assign(state,Object.fromEntries(new FormData(filters)),{page:0});void load();};
  const actions=el('div',undefined,'actions');actions.append(button('Xuất CSV theo bộ lọc',exportLinks));const role=me.memberships.find(m=>m.profile_id===state.profile)?.role;
  if(role!=='viewer'){
   actions.append(button('Thêm người nhận',()=>editRecipient(null),'primary'));

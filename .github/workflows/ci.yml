@@ -26,3 +26,23 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Invitation PNG and iPhone WebKit regression
+        shell: bash
+        run: |
+          PORT=8061 INVITATION_PROFILE=huy node scripts/dev.mjs > /tmp/grad-huy.log 2>&1 &
+          HUY_PID=$!
+          PORT=8062 INVITATION_PROFILE=lina node scripts/dev.mjs > /tmp/grad-lina.log 2>&1 &
+          LINA_PID=$!
+          trap 'kill "$HUY_PID" "$LINA_PID" 2>/dev/null || true' EXIT
+          for port in 8061 8062; do
+            ready=false
+            for attempt in {1..30}; do
+              if curl --fail --silent "http://127.0.0.1:$port/" > /dev/null; then ready=true; break; fi
+              sleep 1
+            done
+            if [ "$ready" != true ]; then cat /tmp/grad-huy.log /tmp/grad-lina.log; exit 1; fi
+          done
+          npm run test:invitation-download
+          npm run test:invitation-iphone
+          npm run test:admin-sent

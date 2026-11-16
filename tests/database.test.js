@@ -16,6 +16,33 @@ export async function testDatabase() {
  return db;
 }
 
+test('manual sent marker is scoped, audited, idempotent and survives recipient edits',async()=>{
+ const db=await testDatabase();
+ try{
+  const owner=randomUUID(),viewer=randomUUID(),editor=randomUUID();
+  for(const user of [owner,viewer,editor])await db.query('insert into auth.users values ($1)',[user]);
+  await db.query("insert into admin_memberships values ($1,'huy','owner'),($2,'huy','viewer'),($3,'huy','editor')",[owner,viewer,editor]);
+  const row={code:'sent-test',name:'Test',self:'tui',address:'ban',recipient_self:'tui',recipient_address:'ban',dialogue_type:'friend',active:true};
+  const save=async data=>(await db.query("select invitation_save_recipients($1,'huy',$2::jsonb) rows",[owner,JSON.stringify([data])])).rows[0].rows[0];
+  const person=await save(row);
+  assert.equal(person.sent_at,null);
+  const mark=async(actor,sent,version=person.version,profile='huy')=>(await db.query('select (invitation_mark_sent($1,$2,$3,$4,$5)).*',[actor,profile,person.id,sent,version])).rows[0];
+  await assert.rejects(mark(viewer,true));await assert.rejects(mark(owner,true,1,'lina'));await assert.rejects(mark(owner,true,0));
+  const sent=await mark(editor,true);assert.ok(sent.sent_at);assert.equal(sent.version,2);
+  assert.equal((await mark(editor,true)).sent_at.getTime(),sent.sent_at.getTime());
+  assert.equal((await db.query("select count(*)::int n from admin_audit_events where action='mark_sent'")).rows[0].n,1);
+  const edited=await save({...row,id:person.id,version:sent.version,name:'Edited'});
+  assert.ok(edited.sent_at);
+  await assert.rejects(mark(editor,false,sent.version));
+  const unsent=await mark(owner,false,edited.version);assert.equal(unsent.sent_at,null);
+  assert.equal((await db.query('select count(*)::int n from recipient_progress')).rows[0].n,0);
+  assert.equal((await db.query('select count(*)::int n from recipients where sent_at is null')).rows[0].n,1);
+  for(const role of ['anon','authenticated']){
+   await db.exec(`set role ${role}`);await assert.rejects(mark(owner,true,unsent.version));await db.exec('reset role');
+  }
+ }finally{await db.close();}
+});
+
 test('anonymous visits validate graph, isolate profiles, retry once, and expire without touching recipients',async()=>{
  const db=await testDatabase();
  try {

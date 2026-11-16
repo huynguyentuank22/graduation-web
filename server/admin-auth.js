@@ -1,5 +1,6 @@
 import { supabaseClient, result } from './supabase.js';
 import { cookies, fail } from './http.js';
+import { orderedAdminMemberships } from './admin-preference.js';
 
 export function setAdminCookies(req,res,session) {
  const secure=process.env.VERCEL||req.headers.origin?.startsWith('https:')?'; Secure':'';
@@ -21,7 +22,7 @@ export async function requireAdmin(req,res,profile,{write=false,owner=false}={})
  }
  if(!user) fail(401,'Please sign in');
  const db=supabaseClient();
- const memberships=await result(db.from('admin_memberships').select('profile_id,role').eq('user_id',user.id));
+ const memberships=orderedAdminMemberships(await result(db.from('admin_memberships').select('profile_id,role').eq('user_id',user.id)),user);
  const membership=memberships.find(x=>x.profile_id===profile);
  if(!memberships.length||(profile&&(!membership||(write&&membership.role==='viewer')||(owner&&membership.role!=='owner')))) fail(403,'Profile access denied');
  return {db,user,membership,memberships};

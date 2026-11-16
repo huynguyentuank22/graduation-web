@@ -1,9 +1,10 @@
 import { endpoint, sameOrigin, bodyJson, rateLimit, fail, cookies } from '../server/http.js';
 import { supabaseClient, result, databaseConfig } from '../server/supabase.js';
 import { requireAdmin, setAdminCookies } from '../server/admin-auth.js';
+import { orderedAdminMemberships } from '../server/admin-preference.js';
 import { validateRecipient, importDiff, signPlan, verifyPlan } from '../server/recipient-import.js';
 
-const recipientFields='id,profile_id,code,name,self,address,recipient_self,recipient_address,dialogue_type,active,version,created_at,updated_at,disabled_at';
+const recipientFields='id,profile_id,code,name,self,address,recipient_self,recipient_address,dialogue_type,active,version,created_at,updated_at,disabled_at,sent_at';
 export default endpoint(async(req,res)=>{
  const url=new URL(req.url,'http://local'),action=url.searchParams.get('action')||'me';
  if(!['GET','POST'].includes(req.method)) fail(405,'Method not allowed');
@@ -15,7 +16,7 @@ export default endpoint(async(req,res)=>{
   if(typeof body.email!=='string'||body.email.length>254||typeof body.password!=='string'||body.password.length>1024) fail(400,'Invalid credentials');
   const {data,error}=await auth.auth.signInWithPassword({email:body.email,password:body.password});
   if(error||!data.session) fail(401,'Sign-in failed');
-  const memberships=await result(supabaseClient().from('admin_memberships').select('profile_id,role').eq('user_id',data.user.id));
+  const memberships=orderedAdminMemberships(await result(supabaseClient().from('admin_memberships').select('profile_id,role').eq('user_id',data.user.id)),data.user);
   if(!memberships.length) fail(403,'No admin membership');
   setAdminCookies(req,res,data.session);return res.json({ok:true,memberships});
  }
@@ -43,12 +44,20 @@ export default endpoint(async(req,res)=>{
   if(search) query=query.ilike('name',`%${search.replace(/[%_\\]/g,'')}%`);
   const kind=url.searchParams.get('kind');if(['friend','senior','junior'].includes(kind)) query=query.eq('dialogue_type',kind);
   if(['true','false'].includes(url.searchParams.get('active'))) query=query.eq('active',url.searchParams.get('active')==='true');
+  const sent=url.searchParams.get('sent');
+  if(sent==='true') query=query.not('sent_at','is',null);
+  if(sent==='false') query=query.is('sent_at',null);
   const {data,error,count}=await query;if(error) fail(503,'List unavailable');
   return res.json({rows:data,count,page,role:membership.role});
  }
  if(action==='summary'&&req.method==='GET') {
   // Exact filtered counts, not a silently truncated PostgREST 1000-row download.
   const counts={};
+  for(const [key,sent] of [['sent',true],['unsent',false]]) {
+   let query=db.from('recipients').select('*',{count:'exact',head:true}).eq('profile_id',profile);
+   query=sent?query.not('sent_at','is',null):query.is('sent_at',null);
+   const {error,count}=await query;if(error)fail(503,'Summary unavailable');counts[key]=count;
+  }
   await Promise.all([['total','recipients',null,null],['active','recipients','active',true],['opened','recipient_progress',null,null],['invitation','recipient_progress','first_invitation_opened_at','not-null'],['completed','recipient_progress','first_completed_at','not-null'],...['yes','maybe','no'].map(c=>[c,'recipient_progress','latest_attendance_choice',c])].map(async([key,table,field,value])=>{
    let query=db.from(table).select('*',{count:'exact',head:true}).eq('profile_id',profile);
    if(field) query=value==='not-null'?query.not(field,'is',null):query.eq(field,value);
@@ -71,6 +80,12 @@ export default endpoint(async(req,res)=>{
   const events=await result(db.from('interaction_events').select('*').eq('profile_id',profile).eq('recipient_id',id).order('received_at',{ascending:false}).range(offset,offset+99));
   const sessions=await result(db.from('visit_sessions').select('id,flow_revision,current_node_id,started_at,last_seen_at,completed,started_from_beginning').eq('profile_id',profile).eq('recipient_id',id).order('started_at',{ascending:false}).limit(100));
   return res.json({recipient,events,sessions});
+ }
+ if(action==='sent'&&req.method==='POST') {
+  if(typeof body.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(body.id)||typeof body.sent!=='boolean'||!Number.isInteger(body.version)||body.version<1)fail(400,'Invalid sent marker');
+  const {data,error}=await db.rpc('invitation_mark_sent',{p_actor:user.id,p_profile:profile,p_id:body.id,p_sent:body.sent,p_version:body.version});
+  if(error)fail(/version conflict/.test(error.message)?409:error.code==='P0002'?404:400,'Update rejected; reload to check the current version');
+  return res.json({row:data});
  }
  if(action==='save'&&req.method==='POST') {
   const row=validateRecipient(body);

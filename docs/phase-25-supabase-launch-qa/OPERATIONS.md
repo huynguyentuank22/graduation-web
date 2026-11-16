@@ -81,4 +81,6 @@ Project Auth không có giao diện đăng ký ở app; user Auth không members
 
 ## Tính chính xác của dashboard
 
+Ngày 16/11: theo lệnh chủ thiệp, tài khoản My Vân hiện có owner cả Huy/Lina qua RPC có audit; app_metadata.admin_default_profile=lina đã lưu trên hosted Auth. Code sắp membership theo preference và chọn lại mặc định khi mở trang/đổi tài khoản đã sửa local, 45 tests/build pass, browser mock xác nhận vào/reload Lina, vẫn chuyển Huy được. Phần chọn mặc định cần deploy API/UI mới để có hiệu lực production; cấp quyền DB có hiệu lực ngay. Không ghi email/UUID thật vào tài liệu public.
+
 “Chưa có tương tác” không có nghĩa chưa đọc tin nhắn. Mở thiệp và hoàn tất có thể chồng nhau; không cộng thành tổng khách. History hiển thị node/option/revision khi không có snapshot copy lịch sử; không gán lời thoại phiên bản mới cho event cũ. Nhiều người cùng dùng một link vẫn cùng recipient; không xác thực danh tính bằng mã to.

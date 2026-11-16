@@ -8,8 +8,12 @@ try {
   for (const [profile, port] of [['huy',8061],['lina',8062]]) {
     for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
       const page = await browser.newPage({ viewport, reducedMotion:'reduce', acceptDownloads:true });
-      await page.route('**/api/invitation-context*', route => route.fulfill({status:503,json:{}}));
-      await page.goto(`http://127.0.0.1:${port}`);
+      const recipientName=viewport.width===1440?'Trung Kiên & <b>Test</b>':'bạn';
+      await page.route('**/api/invitation-context*', route => viewport.width===1440
+        ? route.fulfill({json:{profileId:profile,recipientKey:'qa-recipient',dialogueType:'friend',
+          tokens:{name:recipientName,self:'tui',address:'bạn',recipientSelf:'tui',recipientAddress:'bạn'}}})
+        : route.fulfill({status:503,json:{}}));
+      await page.goto(`http://127.0.0.1:${port}${viewport.width===1440?'/?to=qa-recipient':''}`);
       for(let guard=0;guard<100;guard++) {
         if(await page.locator('.invitation-card').count()) break;
         if(await page.locator('.choice-button:visible').count()) await page.locator('.choice-button:visible').first().click();
@@ -18,6 +22,10 @@ try {
         else await page.waitForTimeout(100);
       }
       await expect(page.locator('.invitation-card')).toBeVisible();
+      await expect(page.locator('.eyebrow')).toHaveText(`Thân mời ${recipientName} đến chung vui`);
+      await expect(page.locator('.closing-note')).toHaveText(`Rất mong được gặp ${recipientName} trong dịp đặc biệt này!`);
+      assert.equal(await page.locator('.eyebrow b').count(),0,'name must be literal text, not injected HTML');
+      if(profile==='huy') await expect(page.locator('.invitation-intro')).toHaveText(`Bạn ghé buổi nào thuận tiện cũng được, Huy đều có mặt để đón ${recipientName}.`);
       await expect(page.locator('.card-actions button')).toHaveCount(2);
       await expect(page.locator('.card-actions button').first()).toHaveText('Tiếp tục');
       await page.evaluate(()=>document.fonts.ready);
@@ -51,14 +59,14 @@ try {
         const original=window.htmlToImage.toBlob;
         window.htmlToImage.toBlob=async(node,options)=>{
           window.exportCheck={actions:node.querySelectorAll('button,.card-actions').length,
-            cards:node.matches('.invitation-card'), ratio:options.pixelRatio};
+            cards:node.matches('.invitation-card'), ratio:options.pixelRatio, name:node.querySelector('.eyebrow').textContent};
           throw Error('simulated export failure');
         };
         window.restoreExport=()=>{window.htmlToImage.toBlob=original;};
       });
       await page.locator('.download-invitation').click();
       await expect(page.locator('.download-status')).toContainText('thử lại');
-      assert.deepEqual(await page.evaluate(()=>window.exportCheck),{actions:0,cards:true,ratio:2});
+      assert.deepEqual(await page.evaluate(()=>window.exportCheck),{actions:0,cards:true,ratio:2,name:`Thân mời ${recipientName} đến chung vui`});
       await expect(page.locator('.download-invitation')).toBeEnabled();
       await page.evaluate(()=>window.restoreExport());
       assert.equal(await page.locator('body > .invitation-card').count(),0,'clone cleaned after failure');
@@ -66,6 +74,7 @@ try {
       await page.locator('.toolbar-button').first().waitFor();
       await page.locator('.toolbar-button').nth(1).click();
       await expect(page.locator('.card-actions button').first()).toHaveText('Đóng thiệp');
+      await expect(page.locator('.eyebrow')).toHaveText(`Thân mời ${recipientName} đến chung vui`);
       const quickStorage=await page.evaluate(()=>JSON.stringify(localStorage));
       const quickDownload=page.waitForEvent('download');
       await page.locator('.download-invitation').click();

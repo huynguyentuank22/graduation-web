@@ -2,7 +2,15 @@
 
 # SPEC.md — Pixel Graduation Invitation
 
-> **Tải ảnh thiệp (phase 26):** Cả hai profile có nút Tải ảnh thiệp sau Tiếp tục (lần đầu) hoặc Đóng thiệp (quick view). PNG giữ bố cục responsive đang xem, xuất ở kích thước trước transform với mật độ 2x, chỉ khung/nội dung; bỏ toàn bộ hàng nút và không có sân trường/toolbar. Không đổi tiến trình khi tải; xử lý local, có trạng thái đang tạo/lỗi để thử lại. Chưa dùng bố cục xuất cố định.
+> **Admin đánh dấu đã gửi:** Owner/editor tự bấm Đánh dấu đã gửi sau khi gửi link bên ngoài; copy link/khách mở thiệp không tự đổi trạng thái. Lưu sent_at riêng, hỗ trợ bỏ đánh dấu khi bấm nhầm, audit actor/thời gian, kiểm tra version. Dashboard có Đã gửi/Chưa gửi theo toàn profile; bộ lọc Gửi thiệp áp dụng danh sách, phân trang và CSV. Viewer chỉ xem. Import/sửa thông tin không ghi đè sent_at; mặc định tất cả chưa gửi, không suy từ event cũ.
+
+> **Thử chiều rộng thiệp Huy:** Chiều rộng gốc desktop là 800px theo yêu cầu chủ thiệp (thay 840px). Chiều cao theo nội dung; giữ cơ chế scale fit viewport, Lina 700px và breakpoint mobile 500px.
+
+> **Profile mặc định admin:** Quyền xem/quản lý lấy từ admin_memberships. Server sắp profile ưu tiên theo app_metadata.admin_default_profile (nếu nằm trong quyền đã cấp). Khi mở admin/đổi tài khoản, chọn profile ưu tiên trước; người dùng vẫn chuyển profile bình thường. Không lấy lựa chọn localStorage của tài khoản cũ làm mặc định cho tài khoản khác.
+
+> **Tên người nhận trong thiệp:** Dùng cùng `recipient.name` (Tên gọi trong lời chào) đã resolve từ ?to cho “Thân mời … đến chung vui”, cuối câu Huy “để đón …” và “Rất mong được gặp …”. Chỉ ba vị trí được đánh dấu; “Bạn ghé…” đầu câu giữ nguyên. Lina không có câu chọn hai lễ, chỉ thay hai vị trí hiện có. Không có mã/mã sai dùng “bạn”. Story, quick view và ảnh tải cùng nội dung; tên là textContent, không HTML, không đưa tên vào filename.
+
+> **Tải ảnh thiệp (phase 26):** Cả hai profile có nút Tải ảnh thiệp sau Tiếp tục (lần đầu) hoặc Đóng thiệp (quick view). PNG giữ bố cục responsive đang xem, xuất ở kích thước trước transform với mật độ 2x, chỉ khung/nội dung; bỏ toàn bộ hàng nút và không có sân trường/toolbar. Không đổi tiến trình khi tải; xử lý local, có trạng thái đang tạo/lỗi để thử lại. iPhone/iPad chuẩn bị ảnh trước để nút mở bảng chia sẻ trong click, người dùng chọn Lưu hình ảnh/Lưu vào Tệp; không tự ghi vào Photos. Không hỗ trợ share thì dùng download. Hủy bảng chia sẻ không coi là lỗi; đổi viewport tạo lại ảnh. Icon/viền vẽ trực tiếp lên canvas để tránh mất hình trên Safari. Chưa dùng bố cục xuất cố định.
 
 > **Thống kê default ẩn danh (16/11/2026):** Khi bật tracking với nguồn Supabase, link không có mã hoặc mã sai/vô hiệu hóa về friend mặc định được lưu theo phiên ngẫu nhiên trong `anonymous_sessions`/`anonymous_events`, không tạo recipient default. Ghi nhận khi trang sẵn sàng, cùng tab reload tiếp tục phiên nếu checkpoint/revision còn khớp; Home tạo phiên mới. Retry start dùng cùng UUID/token, retry event giữ ID/sequence để không đếm trùng. Admin có khối riêng 90 ngày gồm lượt truy cập, mở thiệp, hoàn tất và lựa chọn gần nhất mỗi phiên; không gộp vào số người nhận hoặc khách sẽ đến. Không lưu tên, IP, fingerprint, URL gốc hoặc nội dung tự nhập. Cron hiện có xóa phiên ẩn danh cùng events sau 90 ngày; DB lookup lỗi không tự bật ghi ẩn danh. Phạm vi này không đổi bố cục/hiệu ứng hội thoại.
 
