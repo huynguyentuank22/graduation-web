@@ -11,6 +11,10 @@ try {
   page.on('pageerror',error=>console.error(`WebKit page error: ${error.message}`));
   page.on('console',message=>{if(message.type()==='error')console.error(`WebKit console: ${message.text()}`);});
   await page.addInitScript(()=>{
+   // Optional font failure must never prevent entering the invitation flow.
+   const load=document.fonts.load.bind(document.fonts);
+   document.fonts.load=(font,...args)=>font.includes('DeArPix')
+    ? Promise.reject(new DOMException('Simulated optional font failure','NetworkError')):load(font,...args);
    window.sharedFiles=[]; window.shareMode='success';
    Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true});
    Object.defineProperty(navigator,'share',{value:({files})=>{

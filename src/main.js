@@ -762,7 +762,8 @@ try {
       app.querySelector(node.type === 'reveal' ? '.open-button' : '.continue-button')?.click();
     }
   });
-  await document.fonts.load('400 20px DeArPix');
+  try { await document.fonts.load('400 20px DeArPix'); }
+  catch(error) { console.warn('Preferred invitation font unavailable; using the CSS fallback.',error.message); }
   await document.fonts.ready;
   let resizeFrame = 0;
   window.addEventListener('resize', () => {
