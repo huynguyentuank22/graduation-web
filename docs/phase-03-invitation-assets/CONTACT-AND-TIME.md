@@ -34,3 +34,10 @@
 - [x] Nhận và thêm hai số liên hệ vào từng profile, giữ số dưới dạng chuỗi.
 - [x] Tích hợp mảng contacts, manifest và renderer; từng số là link gọi riêng.
 - [ ] Kiểm tra liên kết gọi và fit thiệp trên desktop/mobile cho hai profile.
+# Dòng liên hệ trong thiệp một lễ
+
+Icon điện thoại căn tâm theo line-height dòng đầu, dùng margin-top = (1lh - 36px) / 2. Không căn giữa toàn khối nhiều dòng; áp dụng cả Huy/Lina và PNG.
+
+Khoảng cách địa điểm → liên hệ cộng max(0px, 36px - 1lh) vào margin chuẩn của hàng, bù phần chiều cao chữ thấp hơn ô icon. Giữ khoảng cách giữa hai số như cũ.
+
+Nhãn ở cột trái, danh sách liên hệ ở cột phải; không dùng chiều rộng tối thiểu 220px làm cả danh sách xuống dưới nhãn. Số đầu ngang nhãn; số tiếp theo xuống dòng sát bên dưới, thẳng lề số đầu. Giữ mỗi cặp tên/số liền nhau và không thay nội dung liên hệ.

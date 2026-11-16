@@ -2,9 +2,19 @@
 
 # SPEC.md — Pixel Graduation Invitation
 
-> **Ngắt dòng lời mời Lina:** Trong chooseCeremony, câu “Sự hiện diện…” bắt đầu dòng mới bằng newline trong JSON; invitation-intro dùng white-space: pre-line, áp dụng cả thiệp và ảnh tải.
+> **Khoảng cách địa điểm/liên hệ:** Sau địa chỉ nhiều dòng, bù khoảng trống bằng chênh lệch ô icon 36px và line-height chữ để dòng liên hệ không sát dòng địa chỉ cuối hơn các hàng thông tin phía trên. Áp dụng Huy/Lina, mobile/desktop và PNG; không giãn khoảng cách giữa hai số liên hệ.
 
-> **Thử scale mobile đồng bộ Huy/Lina:** Ở viewport ≤650px, giữ rộng gốc 500px và thêm mốc chiều cao thiết kế chung 900px khi tính scale. Thiệp ngắn không tự hiển thị lớn hơn chỉ vì ít nội dung; nếu nội dung thực tế cao hơn 900px vẫn thu nhỏ thêm để không cắt thiệp. Mốc này chỉ tính scale, không thêm khoảng trống hay ép chiều cao thật; desktop và bố cục PNG giữ nguyên.
+> **Hội thoại ver4.0:** Dùng senior/junior/friend từ cay-hoi-thoai-v2-ver4.0.xlsm cho cả hai profile. Cập nhật câu mời, phản hồi trước thiệp, hướng dẫn toolbar và lời kết theo nguồn; friend/invite_custom_day chuyển happy → playful. Giữ ID, option, cạnh và điều kiện nhánh; không đổi registry hoặc schema tracking.
+
+> **Căn icon điện thoại:** Tâm icon liên hệ căn theo line-height của dòng chữ đầu tiên, không theo chiều cao khối hai số. Tự tính lại theo line-height desktop/mobile và giữ tỷ lệ icon hiện tại.
+
+> **Nhóm tiêu đề mobile:** Tiêu đề lễ và tên người mời nằm gần nhau trong cùng một nhóm. Space-between chia khoảng trống giữa nhóm này với các khối khác, không giãn riêng khoảng cách giữa tiêu đề và tên. Desktop giữ bố cục cũ.
+
+> **Liên hệ Lina:** Nhãn nằm ở cột trái, danh sách liên hệ ở cột phải; số đầu ngang nhãn, số sau xuống hàng sát bên dưới và thẳng lề với số đầu, không về lề nhãn. Không dùng flex-basis 220px làm cả danh sách rơi xuống dưới nhãn. Giữ nguyên bố trí Huy.
+
+> **Lời mời Lina:** chooseCeremony hiện chỉ giữ câu “Sự hiện diện của bạn đến chung vui là niềm hạnh phúc rất lớn đối với Vân!”. invitation-intro vẫn hỗ trợ newline trong JSON bằng white-space: pre-line, áp dụng cả thiệp và ảnh tải.
+
+> **Thử chiều cao mobile đồng bộ Huy/Lina:** Ở viewport ≤650px, giữ rộng gốc 500px và đặt min-height thật 900px chung cho hai thiệp. Flex cột/space-between chia khoảng trống giữa các khối để thiệp Lina dài hơn; giữ cỡ chữ/icon. Nội dung dài hơn mốc tự tăng chiều cao và scale fit viewport. Desktop giữ chiều cao tự nhiên; PNG giữ nguyên kích thước khung trước transform.
 
 > **Admin đánh dấu đã gửi:** Owner/editor tự bấm Đánh dấu đã gửi sau khi gửi link bên ngoài; copy link/khách mở thiệp không tự đổi trạng thái. Lưu sent_at riêng, hỗ trợ bỏ đánh dấu khi bấm nhầm, audit actor/thời gian, kiểm tra version. Dashboard có Đã gửi/Chưa gửi theo toàn profile; bộ lọc Gửi thiệp áp dụng danh sách, phân trang và CSV. Viewer chỉ xem. Import/sửa thông tin không ghi đè sent_at; mặc định tất cả chưa gửi, không suy từ event cũ.
 
@@ -14,7 +24,7 @@
 
 > **Tên người nhận trong thiệp:** Dùng cùng `recipient.name` (Tên gọi trong lời chào) đã resolve từ ?to cho “Thân mời … đến chung vui”, chooseCeremony và “Rất mong được gặp …”. Huy giữ “Bạn ghé…” đầu câu và thay tên ở cuối “để đón …”; Lina có câu hướng dẫn chọn giờ ghé do chủ thiệp viết, bắt đầu bằng token tên. Token đầu câu viết hoa chữ đầu, giữa câu giữ cách viết gốc. Không có mã/mã sai dùng “bạn” (đầu câu là “Bạn”). Story, quick view và ảnh tải cùng nội dung; tên là textContent, không HTML, không đưa tên vào filename.
 
-> **Tải ảnh thiệp (phase 26):** Cả hai profile có nút Tải ảnh thiệp sau Tiếp tục (lần đầu) hoặc Đóng thiệp (quick view). PNG giữ bố cục responsive đang xem, xuất ở kích thước trước transform với mật độ 2x, chỉ khung/nội dung; bỏ toàn bộ hàng nút và không có sân trường/toolbar. Không đổi tiến trình khi tải; xử lý local, có trạng thái đang tạo/lỗi để thử lại. iPhone/iPad chuẩn bị ảnh trước để nút mở bảng chia sẻ trong click, người dùng chọn Lưu hình ảnh/Lưu vào Tệp; không tự ghi vào Photos. Không hỗ trợ share thì dùng download. Hủy bảng chia sẻ không coi là lỗi; đổi viewport tạo lại ảnh. Icon/viền vẽ trực tiếp lên canvas để tránh mất hình trên Safari. Chưa dùng bố cục xuất cố định.
+> **Tải ảnh thiệp (phase 26):** Cả hai profile có nút Tải ảnh thiệp sau Tiếp tục (lần đầu) hoặc Đóng thiệp (quick view). PNG giữ nguyên chiều rộng/chiều cao khung đang xem, chỉ bỏ hàng nút và chia đều khoảng trống dọc giữa các khối nội dung; giữ bố cục responsive, xuất ở kích thước trước transform với mật độ 2x, chỉ khung/nội dung; bỏ toàn bộ hàng nút và không có sân trường/toolbar. Không đổi tiến trình khi tải; xử lý local, có trạng thái đang tạo/lỗi để thử lại. iPhone/iPad chuẩn bị ảnh trước để nút mở bảng chia sẻ trong click, người dùng chọn Lưu hình ảnh/Lưu vào Tệp; không tự ghi vào Photos. Không hỗ trợ share thì dùng download. Hủy bảng chia sẻ không coi là lỗi; đổi viewport tạo lại ảnh. Icon/viền vẽ trực tiếp lên canvas để tránh mất hình trên Safari. Chưa dùng bố cục xuất cố định.
 
 > **Thống kê default ẩn danh (16/11/2026):** Khi bật tracking với nguồn Supabase, link không có mã hoặc mã sai/vô hiệu hóa về friend mặc định được lưu theo phiên ngẫu nhiên trong `anonymous_sessions`/`anonymous_events`, không tạo recipient default. Ghi nhận khi trang sẵn sàng, cùng tab reload tiếp tục phiên nếu checkpoint/revision còn khớp; Home tạo phiên mới. Retry start dùng cùng UUID/token, retry event giữ ID/sequence để không đếm trùng. Admin có khối riêng 90 ngày gồm lượt truy cập, mở thiệp, hoàn tất và lựa chọn gần nhất mỗi phiên; không gộp vào số người nhận hoặc khách sẽ đến. Không lưu tên, IP, fingerprint, URL gốc hoặc nội dung tự nhập. Cron hiện có xóa phiên ẩn danh cùng events sau 90 ngày; DB lookup lỗi không tự bật ghi ẩn danh. Phạm vi này không đổi bố cục/hiệu ứng hội thoại.
 

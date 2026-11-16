@@ -1,6 +1,6 @@
 # Phase 19 — Quy tắc
 
-- chooseCeremony giữ dấu xuống dòng từ JSON bằng white-space: pre-line. Lina bắt đầu câu “Sự hiện diện…” trên dòng mới; giữ trong story/quick view/PNG.
+- chooseCeremony giữ dấu xuống dòng từ JSON bằng white-space: pre-line trong story/quick view/PNG. Lina hiện chỉ giữ câu “Sự hiện diện…” theo nội dung chủ thiệp cập nhật.
 
 - Thiệp dùng recipient.name cùng lời chào tại eyebrow, chooseCeremony và closing note qua token rõ ràng; không replace toàn bộ từ “bạn”. Lina dùng câu hướng dẫn chọn giờ ghé do chủ thiệp viết. Token đứng đầu câu viết hoa chữ đầu (kể cả default Bạn), giữa câu giữ cách viết gốc. Story/quick view/PNG dùng cùng nội dung đã render và textContent để không inject HTML.
 

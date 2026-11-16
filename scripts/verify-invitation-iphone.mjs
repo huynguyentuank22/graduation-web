@@ -16,6 +16,15 @@ try {
    document.fonts.load=(font,...args)=>font.includes('DeArPix')
     ? Promise.reject(new DOMException('Simulated optional font failure','NetworkError')):load(font,...args);
    window.sharedFiles=[]; window.shareMode='success';
+   new MutationObserver(()=>{
+    const copy=document.querySelector('body > .invitation-card[aria-hidden="true"]');
+    if(!copy)return;
+    const bounds=copy.getBoundingClientRect();
+    window.exportGeometry={width:bounds.width,height:bounds.height,originalWidth:document.querySelector('.invitation-page .invitation-card')?.offsetWidth,originalHeight:document.querySelector('.invitation-page .invitation-card')?.offsetHeight,icons:[...copy.querySelectorAll('img')].map(img=>{
+     const r=img.getBoundingClientRect();
+     return {name:img.className,x:r.left-bounds.left,y:r.top-bounds.top,width:r.width,height:r.height};
+    })};
+   }).observe(document,{childList:true,subtree:true});
    Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true});
    Object.defineProperty(navigator,'share',{value:({files})=>{
     window.shareActivation=navigator.userActivation?.isActive;
@@ -44,15 +53,15 @@ try {
    const image=new Image();image.src=data;await image.decode();
    const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
    const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
-   const card=document.querySelector('.invitation-card'), bounds=card.getBoundingClientRect();
+   const bounds=window.exportGeometry;
+   if(image.width!==bounds.originalWidth*2 || image.height!==bounds.originalHeight*2)throw Error(`export frame size changed: ${image.width}x${image.height}, expected ${bounds.originalWidth*2}x${bounds.originalHeight*2}`);
    const sx=image.width/bounds.width;
-   const icons=[...card.querySelectorAll('img')].map(img=>{
-    const r=img.getBoundingClientRect();
-    const x=Math.max(0,Math.round((r.left-bounds.left)*sx)), y=Math.max(0,Math.round((r.top-bounds.top)*sx));
+   const icons=bounds.icons.map(r=>{
+    const x=Math.max(0,Math.round(r.x*sx)), y=Math.max(0,Math.round(r.y*sx));
     const w=Math.round(r.width*sx),h=Math.round(r.height*sx);
     const pixels=ctx.getImageData(x,y,w,h).data;let dark=0;
     for(let i=0;i<pixels.length;i+=4) if(pixels[i+3]>200 && Math.max(pixels[i],pixels[i+1],pixels[i+2])<160) dark++;
-    return {name:img.className,dark};
+    return {name:r.name,dark};
    });
    const frame=ctx.getImageData(30,30,1,1).data;
    return {data,name:file.name,icons,frame:[...frame],activation:window.shareActivation};

@@ -373,7 +373,8 @@ def write_json(path, data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", nargs="?", default="outputs/dialogue-tree-v2/cay-hoi-thoai-v2-ver3.0.xlsm")
+    parser.add_argument("source", nargs="?", default="outputs/dialogue-tree-v2/cay-hoi-thoai-v2-ver4.0.xlsm")
+    parser.add_argument("--skip-recipients", action="store_true", help="Update dialogue only; leave the private registry untouched")
     args = parser.parse_args()
     source = ROOT / args.source
     checksum = hashlib.sha256(source.read_bytes()).hexdigest()
@@ -405,9 +406,10 @@ def main():
     # Validate every input before writing any output. No recipient values in the report.
     for path, data in outputs:
         write_json(path, data)
-    write_json(ROOT / "private/recipients.json", people)
+    if not args.skip_recipients:
+        write_json(ROOT / "private/recipients.json", people)
     write_json(ROOT / "docs/phase-18-recipient-dialogue-data/import-report.json", report)
-    print(f"Imported {len(outputs)} public dialogue files; private recipient registry updated. Source {checksum[:12]}.")
+    print(f"Imported {len(outputs)} public dialogue files; private registry {'unchanged' if args.skip_recipients else 'updated'}. Source {checksum[:12]}.")
 
 
 if __name__ == "__main__":

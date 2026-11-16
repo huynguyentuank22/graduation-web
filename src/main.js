@@ -293,8 +293,9 @@ try {
     if (event.ceremonies.length === 1) card.classList.add('single-ceremony-card');
     appendImage(card, assets['INV-02-SOURCE'], '', 'cap-icon decorative');
     card.append(el('p', invitationRecipientText(ui.invitationEyebrow, context), 'eyebrow'));
-    card.append(el('h1', event.ceremonyTitle));
-    card.append(el('p', event.graduateName, 'graduate-name'));
+    const heading = el('div', '', 'invitation-heading');
+    heading.append(el('h1', event.ceremonyTitle), el('p', event.graduateName, 'graduate-name'));
+    card.append(heading);
     card.append(el('p', event.institution, 'institution'));
     card.append(el('p', invitationRecipientText(ui.chooseCeremony, context), 'invitation-intro'));
 

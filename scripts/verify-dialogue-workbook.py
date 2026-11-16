@@ -7,7 +7,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location("importer", ROOT / "scripts/import-dialogue-workbook.py")
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
-source = ROOT / "outputs/dialogue-tree-v2/cay-hoi-thoai-v2-ver3.0.xlsm"
+source = ROOT / "outputs/dialogue-tree-v2/cay-hoi-thoai-v2-ver4.0.xlsm"
 checksum = hashlib.sha256(source.read_bytes()).hexdigest()
 sheets = m.read_sheets(source)
 structure = json.loads((ROOT / "scripts/data/dialogue-structure.json").read_text(encoding="utf-8"))

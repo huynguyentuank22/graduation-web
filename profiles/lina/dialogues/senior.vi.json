@@ -242,7 +242,7 @@
       "speakerId": "lina",
       "portraitMood": "happy",
       "next": "envelope_intro_1",
-      "text": "Dạaa, nghe vậy là {{speaker.self}} mừng quá ạ! Nhưng vẫn phải gửi {{recipient.address}} chiếc thiệp {{speaker.self}} chuẩn bị nữa nè!"
+      "text": "Dạaa, nghe vậy là {{speaker.self}} mừng quá ạ! Để {{speaker.self}} gửi thông tin cụ thể cho {{recipient.address}} luôn nha!"
     },
     {
       "id": "invite_maybe",
@@ -250,7 +250,7 @@
       "speakerId": "lina",
       "portraitMood": "neutral",
       "next": "envelope_intro_1",
-      "text": "Dạ được luôn ạ! {{speaker.self}} đã chuẩn bị một chiếc thiệp nho nhỏ cho {{recipient.address}} á."
+      "text": "Dạ được luôn ạ! Vậy để {{speaker.self}} bật mí thông tin chi tiết ngay đây nè!"
     },
     {
       "id": "invite_question",
@@ -275,7 +275,7 @@
           "label": "Tự nhập..."
         }
       ],
-      "text": "Không biết {{recipient.address}} có muốn chốt kèo chung vui với {{speaker.self}} luôn hông, hay muốn ngó qua chiếc thiệp mời nho nhỏ trước ạ?"
+      "text": "Không biết {{recipient.address}} muốn chốt kèo luôn, hay xem qua thiệp mời của {{speaker.self}} trước rồi quyết định sau ạ?"
     },
     {
       "id": "invite_custom_yes",
@@ -299,7 +299,7 @@
       "speakerId": "lina",
       "portraitMood": "thoughtful",
       "next": "envelope_intro_1",
-      "text": "Dạ tiếc một xíu nhưng không sao đâu ạ. {{speaker.self}} vẫn muốn gửi {{recipient.address}} chiếc thiệp để chia sẻ cột mốc này nè!"
+      "text": "Dạ hơi tiếc một xíu, nhưng không sao đâu ạ. {{speaker.self}} vẫn muốn chia sẻ cột mốc này với {{recipient.address}} nè!"
     },
     {
       "id": "invite_custom_far",
@@ -315,7 +315,7 @@
       "speakerId": "lina",
       "portraitMood": "happy",
       "next": "envelope_intro_1",
-      "text": "Dạ tất cả thông tin {{speaker.self}} đã để trong thiệp rồi ạ! Để {{speaker.self}} gửi {{recipient.address}} xem ngay nè!"
+      "text": "Dạ có ngay ạ! Ngày giờ và địa điểm cụ thể đều có ở phần tiếp theo nha!"
     },
     {
       "id": "invite_custom_late",
@@ -331,7 +331,7 @@
       "speakerId": "lina",
       "portraitMood": "neutral",
       "next": "envelope_intro_1",
-      "text": "Dạaa, vậy để {{speaker.self}} gửi thiệp trước nha! {{recipient.address}} xem rồi quyết định sau cũng được ạ!"
+      "text": "Dạaa, vậy {{recipient.address}} cứ xem thông tin trước rồi quyết định sau cũng được ạ!"
     },
     {
       "id": "invite_custom_fallback",
@@ -524,7 +524,7 @@
           "whenVisited": [
             "post_rsvp_yes"
           ],
-          "text": "Vậy nhen! Cảm ơn {{recipient.address}} đã dành thời gian nghe {{speaker.self}} kể chuyện vui hôm nay. {{speaker.self}} rất mong đợi đến ngày được gặp {{recipient.address}} và chụp vài chiếc ảnh thật đẹp làm kỷ niệm! Mong là {{speaker.self}} cũng sớm được nghe tin vui từ {{recipient.address}} nữa chứ ạ, hihi!",
+          "text": "Vậy nhen! Hẹn gặp {{recipient.address}} hôm đó ạ. Cảm ơn {{recipient.address}} đã dành thời gian nghe {{speaker.self}} kể chuyện vui hôm nay. {{speaker.self}} rất mong đợi đến ngày được gặp {{recipient.address}} và chụp vài chiếc ảnh thật đẹp làm kỷ niệm! Mong là {{speaker.self}} cũng sớm được nghe tin vui từ {{recipient.address}} nữa chứ, hihi!",
           "portraitMood": "happy"
         },
         {
@@ -546,10 +546,10 @@
       ]
     }
   ],
-  "contentRevision": "personalized-d4c186560d92-3",
+  "contentRevision": "personalized-46d03627e5a2-3",
   "postInvitationStartNodeId": "post_rsvp_question",
   "completionNodeId": "experience_complete",
   "dialogueType": "senior",
   "profileId": "lina",
-  "sourceRevision": "d4c186560d924d2857f00508226600a3567097b6855d0371f08a4acb942d3ed4"
+  "sourceRevision": "46d03627e5a25107f691fde199d97deefa438b51cc95463a5706830ec6946e5d"
 }

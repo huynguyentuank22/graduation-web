@@ -26,6 +26,11 @@ async function finishExperience(page) {
  throw Error('Completion not reached');
 }
 async function assertInvitationViewportFill(page) {
+ if(page.viewportSize()?.width<=650) {
+  const size=await page.locator('.invitation-card').evaluate(card=>({height:card.offsetHeight,minHeight:parseFloat(getComputedStyle(card).minHeight),overflow:card.scrollHeight>card.clientHeight+1}));
+  assert.equal(size.minHeight,900,'both mobile profiles use the same minimum frame height');
+  assert.ok(size.height>=900 && !size.overflow,'mobile frame grows to fit all content without clipping');
+ }
  if(page.viewportSize()?.width===573 && page.viewportSize()?.height===867) {
   const width=await page.locator('.invitation-card').evaluate(node=>node.getBoundingClientRect().width);
   assert.ok(width<=470,'Short mobile invitations must not expand beyond the shared design scale');
@@ -212,6 +217,8 @@ try {
    if(entries.length<2)return {count:entries.length};
    const headingTop=copy.querySelector('strong').getBoundingClientRect().top;
    const firstTop=entries[0].getBoundingClientRect().top;
+   const actualFirst=entries[0].getBoundingClientRect(),actualSecond=entries[1].getBoundingClientRect();
+   if(actualSecond.top>actualFirst.top+2 && Math.abs(actualFirst.left-actualSecond.left)>1)throw Error('wrapped contacts must align with the first contact, not the label');
    const inlineGap=Math.abs(firstTop-headingTop);
    const narrowWidth=Math.ceil(Math.max(...entries.map(entry=>entry.offsetWidth))+2);
    const fixture=document.createElement('div');fixture.className='contact-list';
@@ -223,7 +230,7 @@ try {
    return {count:entries.length,inlineGap,wrapped:second.top>first.top,wrapGap:second.top-first.bottom};
   });
   if(contactLayout.count>1){
-   if(viewport.width>=900)assert.ok(contactLayout.inlineGap<6,`contact label and first number should flow together: gap=${contactLayout.inlineGap}px`);
+   if(viewport.width>=900||profile.id==='lina')assert.ok(contactLayout.inlineGap<6,`contact label and first number should flow together: gap=${contactLayout.inlineGap}px`);
    assert.ok(contactLayout.wrapped,`narrow contact list should wrap its second entry`);
    assert.ok(contactLayout.wrapGap<=2,`wrapped contacts should stay on adjacent lines: gap=${contactLayout.wrapGap}px`);
   }

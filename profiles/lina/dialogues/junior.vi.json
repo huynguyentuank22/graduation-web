@@ -242,7 +242,7 @@
       "speakerId": "lina",
       "portraitMood": "happy",
       "next": "envelope_intro_1",
-      "text": "Trời, nghe vậy {{speaker.self}} mừng quá nha! Nhưng vẫn phải gửi {{recipient.address}} chiếc thiệp {{speaker.self}} chuẩn bị nữa nè!"
+      "text": "Trời, nghe vậy {{speaker.self}} mừng quá! Để {{speaker.self}} gửi thông tin cụ thể cho {{recipient.address}} luôn nha!"
     },
     {
       "id": "invite_maybe",
@@ -250,7 +250,7 @@
       "speakerId": "lina",
       "portraitMood": "neutral",
       "next": "envelope_intro_1",
-      "text": "Được luôn nha! {{speaker.self}} đã chuẩn bị một chiếc thiệp nho nhỏ cho {{recipient.address}} á."
+      "text": "Được luôn! Vậy để {{speaker.self}} bật mí thông tin chi tiết cho {{recipient.address}} ngay đây."
     },
     {
       "id": "invite_question",
@@ -275,7 +275,7 @@
           "label": "Tự nhập..."
         }
       ],
-      "text": "Không biết {{recipient.address}} có muốn chốt kèo chung vui với {{speaker.self}} luôn hông, hay muốn ngó qua chiếc thiệp mời nho nhỏ trước nhỉ?"
+      "text": "Không biết {{recipient.address}} muốn chốt kèo với {{speaker.self}} luôn, hay xem qua thiệp mời trước rồi quyết định sau nè?"
     },
     {
       "id": "invite_custom_yes",
@@ -299,7 +299,7 @@
       "speakerId": "lina",
       "portraitMood": "thoughtful",
       "next": "envelope_intro_1",
-      "text": "Tiếc một xíu nhưng không sao đâu nha. {{speaker.self}} vẫn muốn gửi {{recipient.address}} chiếc thiệp để chia sẻ cột mốc này nè!"
+      "text": "Hơi tiếc một xíu nhưng không sao đâu nha! {{speaker.self}} vẫn muốn chia sẻ cột mốc này với {{recipient.address}} nè!"
     },
     {
       "id": "invite_custom_far",
@@ -315,7 +315,7 @@
       "speakerId": "lina",
       "portraitMood": "happy",
       "next": "envelope_intro_1",
-      "text": "Tất cả thông tin {{speaker.self}} đã để trong thiệp rồi đó! Để {{speaker.self}} gửi {{recipient.address}} xem ngay nè!"
+      "text": "Có ngay! Ngày giờ với địa điểm cụ thể đều ở phần tiếp theo nha!"
     },
     {
       "id": "invite_custom_late",
@@ -331,7 +331,7 @@
       "speakerId": "lina",
       "portraitMood": "neutral",
       "next": "envelope_intro_1",
-      "text": "Ừa, vậy để {{speaker.self}} gửi thiệp trước nha! {{recipient.address}} xem rồi quyết định sau cũng được, hihi."
+      "text": "Ừa, vậy {{recipient.address}} cứ xem thông tin trước rồi quyết định sau cũng được nha!"
     },
     {
       "id": "invite_custom_fallback",
@@ -484,7 +484,7 @@
       "type": "dialogue",
       "next": "post_toolbar_home",
       "speakerId": "lina",
-      "text": "À khoan, trước khi kết thúc, {{speaker.self}} đã để sẵn 3 nút nhỏ ở góc phải để {{recipient.address}} tiện theo dõi lại thông tin nếu cần nhen.",
+      "text": "À khoan, trước khi kết thúc, {{speaker.self}} đã để sẵn 3 nút nhỏ ở góc phải để {{recipient.address}} tiện theo dõi lại thông tin nếu cần nè.",
       "portraitMood": "neutral"
     },
     {
@@ -508,14 +508,14 @@
       "type": "dialogue",
       "next": "experience_complete",
       "speakerId": "lina",
-      "text": "Nút Bãi đậu xe là Danh sách gợi ý bãi đậu xe máy. {{speaker.self}} có tổng hợp một vài chỗ gửi xe để {{recipient.address}} tham khảo nè! Hôm đó chắc bãi gửi xe sẽ đông và chật lắm nên nếu được, {{recipient.address}} ưu tiên gửi xe trong trường hoặc đi chung xe với mọi người cho tiện nha!",
+      "text": "Nút Bãi đậu xe có vài gợi ý chỗ gửi xe máy mà {{speaker.self}} đã tổng hợp. {{recipient.address}} nhớ tham khảo trước để hôm đó đỡ mất công tìm chỗ gửi xe. Nếu được, {{recipient.address}} hãy ưu tiên gửi xe trong trường hoặc đi chung xe với mọi người cho tiện nha!",
       "portraitMood": "neutral"
     },
     {
       "id": "experience_complete",
       "type": "end",
       "speakerId": "lina",
-      "text": "Vậy nhen! Cảm ơn {{recipient.address}} đã dành thời gian nghe {{speaker.self}} kể chuyện vui hôm nay. {{recipient.address}} cứ cân nhắc lịch trình thoải mái nha. Dù thế nào, {{speaker.self}} vẫn rất vui vì được chia sẻ cột mốc này với {{recipient.address}}. Mong là {{speaker.self}} cũng sớm được nghe tin vui từ {{recipient.address}} nữa chứ, hihi!",
+      "text": "Vậy nhen! Dù hôm đó có gặp được nhau hay không, {{speaker.self}} vẫn rất vui vì được chia sẻ cột mốc này với {{recipient.address}}. Mong là {{speaker.self}} cũng sớm được nghe tin vui từ {{recipient.address}} nữa, hihi!",
       "portraitMood": "thoughtful",
       "sourceNodeId": "end_maybe",
       "variants": [
@@ -524,7 +524,7 @@
           "whenVisited": [
             "post_rsvp_yes"
           ],
-          "text": "Vậy nhen! Cảm ơn {{recipient.address}} đã dành thời gian nghe {{speaker.self}} kể chuyện vui hôm nay. {{speaker.self}} rất mong đợi đến ngày được gặp {{recipient.address}} và chụp vài chiếc ảnh thật đẹp làm kỷ niệm! Mong là {{speaker.self}} cũng sớm được nghe tin vui từ {{recipient.address}} nữa chứ nhỉ, hihi!",
+          "text": "Vậy hẹn gặp {{recipient.address}} hôm đó nhen! Cảm ơn {{recipient.address}} đã dành thời gian nghe {{speaker.self}} kể chuyện vui hôm nay. {{speaker.self}} rất mong đợi đến ngày được gặp {{recipient.address}} và chụp vài chiếc ảnh thật đẹp làm kỷ niệm! Mong là {{speaker.self}} cũng sớm được nghe tin vui từ {{recipient.address}} nữa chứ nhỉ, hihi!",
           "portraitMood": "happy"
         },
         {
@@ -532,7 +532,7 @@
           "whenVisited": [
             "post_rsvp_maybe"
           ],
-          "text": "Vậy nhen! Cảm ơn {{recipient.address}} đã dành thời gian nghe {{speaker.self}} kể chuyện vui hôm nay. {{recipient.address}} cứ cân nhắc lịch trình thoải mái nha. Dù thế nào, {{speaker.self}} vẫn rất vui vì được chia sẻ cột mốc này với {{recipient.address}}. Mong là {{speaker.self}} cũng sớm được nghe tin vui từ {{recipient.address}} nữa chứ, hihi!",
+          "text": "Vậy nhen! Dù hôm đó có gặp được nhau hay không, {{speaker.self}} vẫn rất vui vì được chia sẻ cột mốc này với {{recipient.address}}. Mong là {{speaker.self}} cũng sớm được nghe tin vui từ {{recipient.address}} nữa, hihi!",
           "portraitMood": "thoughtful"
         },
         {
@@ -546,10 +546,10 @@
       ]
     }
   ],
-  "contentRevision": "personalized-d4c186560d92-3",
+  "contentRevision": "personalized-46d03627e5a2-3",
   "postInvitationStartNodeId": "post_rsvp_question",
   "completionNodeId": "experience_complete",
   "dialogueType": "junior",
   "profileId": "lina",
-  "sourceRevision": "d4c186560d924d2857f00508226600a3567097b6855d0371f08a4acb942d3ed4"
+  "sourceRevision": "46d03627e5a25107f691fde199d97deefa438b51cc95463a5706830ec6946e5d"
 }

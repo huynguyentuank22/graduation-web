@@ -25,9 +25,8 @@ test('invitation uses greeting name only at explicit placeholders, with default 
    if(profile==='huy') assert.equal(invitationRecipientText(ui.chooseCeremony,context),`Bạn ghé buổi nào thuận tiện cũng được, Huy đều có mặt để đón ${context.tokens.name}.`);
    else {
     const intro=invitationRecipientText(ui.chooseCeremony,context);
-    assert.ok(intro.startsWith(`${context.tokens.name} hãy thoải mái chọn giờ ghé`));
     assert.ok(!intro.includes('{{recipient.name}}'));
-    assert.ok(intro.includes('\nSự hiện diện'),'Lina second sentence begins on a new line');
+    assert.equal(intro,'Sự hiện diện của bạn đến chung vui là niềm hạnh phúc rất lớn đối với Vân!');
    }
   }
   assert.equal(invitationRecipientText(ui.invitationEyebrow,defaultContext(profile)),'Thân mời bạn đến chung vui');
@@ -43,8 +42,7 @@ test('invitation name capitalizes at sentence starts and preserves mid-sentence 
  assert.equal(invitationRecipientText('“{{recipient.name}} ghé nhé!”',context),'“Chị Vân ghé nhé!”');
  assert.equal(invitationRecipientText(null,context),null);
  assert.equal(invitationRecipientText('Thân mời {{recipient.name}}',{}),'Thân mời bạn');
- const ui=readProfileData('ui.vi.json','lina');
- assert.ok(invitationRecipientText(ui.chooseCeremony,defaultContext('lina')).startsWith('Bạn hãy thoải mái'));
+ assert.equal(invitationRecipientText('{{recipient.name}} ghé nhé.\nSự hiện diện của bạn rất đáng quý.',defaultContext('lina')),'Bạn ghé nhé.\nSự hiện diện của bạn rất đáng quý.');
 });
 
 test('recipient query resolves within profile; invalid, duplicate and unknown codes use friend',()=>{

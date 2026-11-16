@@ -34,7 +34,13 @@ export async function invitationPng(card) {
   const copy = card.cloneNode(true);
   copy.querySelectorAll('.card-actions, dialog').forEach(node => node.remove());
   Object.assign(copy.style, { position: 'fixed', left: '-10000px', top: '0',
-    transform: 'none', filter: 'none', margin: '0', width: `${card.offsetWidth}px`, height: 'auto' });
+    transform: 'none', filter: 'none', margin: '0', boxSizing: 'border-box',
+    width: `${card.offsetWidth}px`, height: `${card.offsetHeight}px`,
+    display: 'flex', flexDirection: 'column', justifyContent: 'space-between' });
+  // Reuse the space freed by controls without shortening the original frame.
+  for (const child of copy.children) child.style.flexShrink = '0';
+  const cap = copy.querySelector('.cap-icon');
+  if (cap) cap.style.alignSelf = 'center';
   copy.setAttribute('aria-hidden', 'true');
   copy.querySelectorAll('a, button, input, select, textarea, [tabindex]').forEach(node => node.setAttribute('tabindex', '-1'));
   copy.style.pointerEvents = 'none';

@@ -10,6 +10,7 @@ import { trackingGraph } from '../server/tracking.js';
 for(const profile of ['huy','lina'])for(const kind of ['friend','senior','junior']){
  test(`${profile}/${kind}: workbook branches and endings survive reload`,()=>{
   const template=readProfileData(`dialogues/${kind}.vi.json`,profile);
+  if(kind==='friend')assert.equal(template.nodes.find(n=>n.id==='invite_custom_day').portraitMood,'playful','ver4 date/detail reply uses playful');
   const flow=prepareFlow(template,{...defaultContext(profile),dialogueType:kind});
   const {banks}=readProfileData('response-bank.vi.json',profile);
   const routes={yes:['invite_yes','invite_custom_yes'],maybe:['invite_maybe','invite_custom_maybe','invite_custom_day','invite_custom_late'],no:['invite_custom_no','invite_custom_far'],default:['invite_custom_other','invite_custom_fallback',null]};

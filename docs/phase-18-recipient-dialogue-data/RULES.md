@@ -1,6 +1,8 @@
 # Phase 18 — Quy tắc
 
-- Bản nguồn hiện hành: `outputs/dialogue-tree-v2/cay-hoi-thoai-v2-ver3.0.xlsm`. Cả ba sheet dùng `playful` cho grad_news, invite_bridge_1 và invite_intro_2. Khác biệt em/Em và <em> ở senior không làm đổi cách xưng hô runtime. Câu lịch Lina dùng thứ theo ngày event.json, kết câu ạ cho senior và á cho friend/junior; giữ lịch riêng của Huy.
+- Ver4.0 chỉ cập nhật lời thoại và friend/invite_custom_day → playful; giữ cấu trúc graph và các nhánh ver3. Chạy import với --skip-recipients khi cập nhật đợt này vì sheet Xưng hô không đổi; không ghi workbook hoặc DB.
+
+- Bản nguồn hiện hành: `outputs/dialogue-tree-v2/cay-hoi-thoai-v2-ver4.0.xlsm`. Cả ba sheet dùng `playful` cho grad_news, invite_bridge_1 và invite_intro_2. Khác biệt em/Em và <em> ở senior không làm đổi cách xưng hô runtime. Câu lịch Lina dùng thứ theo ngày event.json, kết câu ạ cho senior và á cho friend/junior; giữ lịch riêng của Huy.
 
 - Chỉ nguồn copy senior/junior/friend và registry Xưng hô. Không lấy Cay hoi thoai làm default/fallback.
 - Không chạy macro hoặc ghi workbook khi chỉ được giao import/đọc; không force-add outputs để giải quyết CI.

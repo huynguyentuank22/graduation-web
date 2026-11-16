@@ -1,5 +1,5 @@
 {
-  "sourceSha256": "d4c186560d924d2857f00508226600a3567097b6855d0371f08a4acb942d3ed4",
+  "sourceSha256": "46d03627e5a25107f691fde199d97deefa438b51cc95463a5706830ec6946e5d",
   "moodMappings": {
     "neutral": "neutral",
     "happy": "happy",
@@ -223,8 +223,8 @@
         "nodeId": "invite_custom_day",
         "field": "text",
         "source": "friend!F42",
-        "sourceMood": "happy",
-        "resolvedMood": "happy"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "invite_custom_late",
@@ -1456,8 +1456,8 @@
         "nodeId": "invite_custom_day",
         "field": "text",
         "source": "friend!F42",
-        "sourceMood": "happy",
-        "resolvedMood": "happy"
+        "sourceMood": "playful",
+        "resolvedMood": "playful"
       },
       {
         "nodeId": "invite_custom_late",
