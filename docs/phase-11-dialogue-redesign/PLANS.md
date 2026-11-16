@@ -1,6 +1,6 @@
 # Phase 11 — Thiết kế lại khung hội thoại
 
-Ngày: 14/11/2026. Trạng thái: **đã triển khai prototype local; đang bổ sung art, chưa push/deploy**.
+Ngày khởi tạo: 14/11/2026. Nền tảng dialogue đã triển khai; điều chỉnh neo cụm trả lời ngày 16/11/2026 được chủ thiệp giao kiểm tra và push sau khi đạt. Kết quả đợt này xem RESULTS-ANSWER-ANCHOR.md.
 Nguồn: SPEC.md, SPEC-v2.md, ảnh tham chiếu người dùng gửi. Mốc trước thay đổi lớn: commit `6425e54`.
 
 ## 1. Mục tiêu và phạm vi
@@ -106,7 +106,7 @@ Tạo cảm giác hộp thoại RPG theo bố cục tham chiếu: văn bản bê
 - Desktop nhận ra bố cục tham chiếu: chữ trái, portrait khung phải, tên ở dưới.
 - Không còn nút Continue lớn chiếm diện tích; chevron dễ tìm và hoạt động bằng chuột/bàn phím.
 - Choice có hai dòng cố định + ô tự nhập ngay trong panel, không hiện Continue thay cho chọn câu trả lời.
-- Không có khoảng trống lớn giữa câu và option; panel không nhảy do ảnh hoặc font vừa tải.
+- Cụm option/input neo đáy vùng chữ, giữ padding đáy; khoảng trống dư nằm giữa câu và lựa chọn theo yêu cầu mới. Panel không nhảy khi câu ngắn/dài, ảnh hoặc font vừa tải; câu và lựa chọn không chồng nhau.
 - Không cắt mũ/tua/portrait, không méo mặt, không vỡ chữ tiếng Việt.
 - Mobile không tràn ngang; bàn phím không làm mất đường gửi/skip; focus rõ và vùng chạm >=44px.
 - Huy/Lina dùng chung renderer; dữ liệu và domain độc lập; graph, Jev, lịch, thiệp cuối không hồi quy.

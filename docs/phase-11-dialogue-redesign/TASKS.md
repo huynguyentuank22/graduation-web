@@ -1,5 +1,13 @@
 # Phase 11 — Công việc
 
+## Điều chỉnh 16/11 — neo cụm trả lời
+
+- [x] Neo option và form Tự nhập/Gửi sát đáy vùng chữ, giữ padding/khung/portrait.
+- [x] Regression kiểm tra câu ngắn không kéo cụm trả lời lên, panel không co và nội dung không chồng nhau.
+- [x] Test/build và UI cả Huy/Lina trên bảy viewport đạt; đối chiếu [kết quả](RESULTS-ANSWER-ANCHOR.md), SPEC và quy tắc phase.
+
+## Công việc nền tảng
+
 - [x] Đối chiếu ảnh tham chiếu với CSS/renderer và yêu cầu hiện tại.
 - [x] Lập kế hoạch desktop/mobile, menu, input, portrait và kiểm tra hai profile.
 - [x] Hướng bố cục được chấp thuận làm thử; đã chỉnh vùng nhân vật vuông theo yêu cầu tiếp theo.

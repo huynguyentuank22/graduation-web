@@ -2,10 +2,25 @@ import { chromium, expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 const browser=await chromium.launch({channel:process.platform==='win32'?'msedge':'chromium',headless:true});
+async function assertChoicesAtBottom(page) {
+ const layout=await page.locator('.dialogue-content:has(.choice-list)').evaluate(content=>{
+  const choices=content.querySelector('.choice-list'),text=content.querySelector('.dialogue-text');
+  const measure=()=>({bottom:choices.getBoundingClientRect().bottom,panelHeight:content.closest('.dialogue-panel').getBoundingClientRect().height,
+   gap:content.getBoundingClientRect().bottom-choices.getBoundingClientRect().bottom-parseFloat(getComputedStyle(content).paddingBottom),
+   overlap:text.getBoundingClientRect().bottom>choices.getBoundingClientRect().top+.5});
+  const before=measure(),original=text.textContent;
+  text.textContent='Hello!';const short=measure();text.textContent=original;
+  return {before,short};
+ });
+ assert.ok(Math.abs(layout.before.gap)<1,'answer group must sit at the content bottom padding');
+ assert.ok(!layout.before.overlap,'question and answer group must not overlap');
+ assert.ok(Math.abs(layout.before.bottom-layout.short.bottom)<1,'shorter dialogue must not move the answer group');
+ assert.equal(layout.before.panelHeight,layout.short.panelHeight,'anchoring must preserve panel size');
+}
 async function reachInvitation(page) {
  for(let guard=0;guard<100;guard++) {
   if(await page.locator('.invitation-card').count()) return;
-  if(await page.locator('.choice-button').count()) await page.locator('.choice-button').first().click();
+  if(await page.locator('.choice-button').count()) {await assertChoicesAtBottom(page);await page.locator('.choice-button').first().click();}
   else if(await page.locator('.continue-button').count()) {await page.waitForTimeout(190);await page.locator('.continue-button').click();}
   else if(await page.locator('.open-button').count()) await page.locator('.open-button').click();
   await page.waitForTimeout(35);
@@ -77,6 +92,7 @@ try {
   const profile = await profileResponse.json();
   const defaultFlow=await (await page.request.get(new URL('/src/data/conversation.vi.json',baseUrl).toString())).json();
   await expect(page).toHaveTitle(profile.tabTitle);
+  await assertChoicesAtBottom(page);
   const faviconPath = await page.locator('link[rel="icon"]').getAttribute('href');
   assert.equal(faviconPath, '/public/assets/invitation/graduation_cap_icon_source.png');
   assert.equal((await page.request.get(new URL(faviconPath, baseUrl).toString())).status(), 200);

@@ -2,6 +2,8 @@
 
 # SPEC.md — Pixel Graduation Invitation
 
+> **Vị trí cụm trả lời:** Option và ô Tự nhập/Gửi neo đáy vùng chữ của khung hội thoại, giữ padding đáy hiện hành, áp dụng cả Huy/Lina. Câu nói ở phía trên; khoảng trống dư nằm giữa câu và cụm trả lời. Giữ cơ chế chiều cao khung cố định và portrait hiện tại; nội dung dài không chồng lên lựa chọn.
+
 > **Khoảng cách địa điểm/liên hệ:** Sau địa chỉ nhiều dòng, bù khoảng trống bằng chênh lệch ô icon 36px và line-height chữ để dòng liên hệ không sát dòng địa chỉ cuối hơn các hàng thông tin phía trên. Áp dụng Huy/Lina, mobile/desktop và PNG; không giãn khoảng cách giữa hai số liên hệ.
 
 > **Hội thoại ver4.0:** Dùng senior/junior/friend từ cay-hoi-thoai-v2-ver4.0.xlsm cho cả hai profile. Cập nhật câu mời, phản hồi trước thiệp, hướng dẫn toolbar và lời kết theo nguồn; friend/invite_custom_day chuyển happy → playful. Giữ ID, option, cạnh và điều kiện nhánh; không đổi registry hoặc schema tracking.

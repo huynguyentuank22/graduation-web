@@ -198,7 +198,8 @@ html.invitation-active {
   color: #4b2f2a;
   filter: drop-shadow(4px 6px 0 #342332);
 }
-.dialogue-content { min-width: 0; padding: 22px 28px 16px; position: relative; }
+.dialogue-content { min-width: 0; padding: 22px 28px 16px; position: relative; display: flex; flex-direction: column; }
+.dialogue-content > * { flex-shrink: 0; }
 .dialogue-text { font-size: clamp(22px, 1.9vw, 26px); line-height: 1.45; margin: 0 0 14px; min-height: 3.8em; }
 .has-choices .dialogue-text { min-height: 0; }
 .dialogue-content:has(.continue-button) .dialogue-text { cursor: pointer; padding-bottom: 26px; margin-bottom: 20px; }
@@ -211,7 +212,7 @@ html.invitation-active {
 .nameplate-source { background-color: transparent; background-size: 104.42% 231.87%; background-position: 50% 49.67%; padding: 6px 18px; }
 .continue-button { position: absolute; bottom: 8px; right: 12px; min-width: 44px; min-height: 44px; border: 0; background: transparent; box-shadow: none; padding: 2px; }
 .next-icon { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; }
-.choice-list { display: flex; flex-direction: column; align-items: stretch; gap: 9px; }
+.choice-list { display: flex; flex-direction: column; align-items: stretch; gap: 9px; margin-top: auto; }
 .choice-list--pending { visibility: hidden; }
 .choice-button {
  display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center;
