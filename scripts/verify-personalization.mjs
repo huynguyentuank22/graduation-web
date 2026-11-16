@@ -2,7 +2,7 @@ import { chromium, expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
-import { prepareFlow } from '../src/dialogue/personalization.js';
+import { prepareFlow, invitationRecipientText } from '../src/dialogue/personalization.js';
 
 // Only anonymous fixtures enter browser tests. Never load the owner's registry.
 const people = {
@@ -30,13 +30,22 @@ try {
     const context=await response.json();assert.equal(context.dialogueType,kind);
     const template=JSON.parse(await readFile(`profiles/${profile}/dialogues/${kind}.vi.json`,'utf8'));
     const flow=prepareFlow(template,context);
+    const ui=JSON.parse(await readFile(`profiles/${profile}/ui.vi.json`,'utf8'));
+    await expect(page.getByRole('textbox')).toHaveAccessibleName(`Câu trả lời của ${context.tokens.address} (tối đa 200 ký tự)`);
+    await page.getByRole('button',{name:ui.send,exact:true}).click();
+    const capital=context.tokens.address[0].toLocaleUpperCase('vi-VN')+context.tokens.address.slice(1);
+    await expect(page.locator('.input-status')).toHaveText(`${capital} nhập từ 1 đến 200 ký tự nha!`);
+    await page.reload();await page.locator('.choice-button').first().waitFor();
     await expect(page.locator('.dialogue-text')).toHaveText(flow.nodes.find(n=>n.id===flow.startNodeId).text);
     const heights=[];
     // Traverse actual fixed-choice graph, including invitation and post RSVP.
     for(let guard=0;guard<100;guard++) {
      if(await page.locator('.dialogue-panel').count()) heights.push(await page.locator('.dialogue-panel').evaluate(n=>n.getBoundingClientRect().height));
      if(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('graduation:v3:')&&JSON.parse(localStorage[k]).phase==='completed'))) break;
-     if(await page.locator('.card-actions button').count()) await page.locator('.card-actions button').click();
+     if(await page.locator('.card-actions button').count()) {
+      await expect(page.locator('.invitation-intro')).toHaveText(invitationRecipientText(ui.chooseCeremony,context));
+      await page.locator('.card-actions button:not(.download-invitation)').click();
+     }
      else if(await page.locator('.choice-button').count()) await page.locator('.choice-button').first().click();
      else if(await page.locator('.continue-button').count()) {await page.waitForTimeout(190);await page.locator('.continue-button').click();}
      else if(await page.locator('.open-button').count()) await page.locator('.open-button').click();

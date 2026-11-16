@@ -10,11 +10,12 @@ export function defaultContext(profileId) {
 
 export function invitationRecipientText(text, context) {
   if (typeof text !== 'string') return text;
-  const name = context?.tokens?.name;
-  const value = typeof name === 'string' && name.trim() ? name : defaultTokens.name;
-  return text.replace(/\{\{recipient\.name\}\}/g, (token, offset) =>
-    /(?:^|[.!?…])\s*["“(]*$/u.test(text.slice(0, offset))
-      ? value[0].toLocaleUpperCase('vi-VN') + value.slice(1) : value);
+  return text.replace(/\{\{recipient\.(name|address)\}\}/g, (token, field, offset) => {
+    const candidate = context?.tokens?.[field];
+    const value = typeof candidate === 'string' && candidate.trim() && candidate.length<=160 ? candidate : defaultTokens[field];
+    return /(?:^|[.!?…])\s*["“(]*$/u.test(text.slice(0, offset))
+      ? value[0].toLocaleUpperCase('vi-VN') + value.slice(1) : value;
+  });
 }
 
 export function prepareFlow(template, context) {

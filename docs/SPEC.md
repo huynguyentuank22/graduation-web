@@ -2,6 +2,8 @@
 
 # SPEC.md — Pixel Graduation Invitation
 
+> **Xưng hô trong UI:** chooseCeremony, inputLabel và invalidInput dùng token recipient.address (cách người mời gọi khách), theo link ?to đã resolve. Token đầu câu viết hoa, giữa câu giữ nguyên; mặc định bạn/Bạn. Tên ở lời chào/closing và cuối câu chooseCeremony Huy vẫn theo recipient.name. Nhãn accessibility và thông báo lỗi dùng cùng context, hiển thị dạng text.
+
 > **Vị trí cụm trả lời:** Option và ô Tự nhập/Gửi neo đáy vùng chữ của khung hội thoại, giữ padding đáy hiện hành, áp dụng cả Huy/Lina. Câu nói ở phía trên; khoảng trống dư nằm giữa câu và cụm trả lời. Giữ cơ chế chiều cao khung cố định và portrait hiện tại; nội dung dài không chồng lên lựa chọn.
 
 > **Khoảng cách địa điểm/liên hệ:** Sau địa chỉ nhiều dòng, bù khoảng trống bằng chênh lệch ô icon 36px và line-height chữ để dòng liên hệ không sát dòng địa chỉ cuối hơn các hàng thông tin phía trên. Áp dụng Huy/Lina, mobile/desktop và PNG; không giãn khoảng cách giữa hai số liên hệ.
@@ -24,7 +26,7 @@
 
 > **Profile mặc định admin:** Quyền xem/quản lý lấy từ admin_memberships. Server sắp profile ưu tiên theo app_metadata.admin_default_profile (nếu nằm trong quyền đã cấp). Khi mở admin/đổi tài khoản, chọn profile ưu tiên trước; người dùng vẫn chuyển profile bình thường. Không lấy lựa chọn localStorage của tài khoản cũ làm mặc định cho tài khoản khác.
 
-> **Tên người nhận trong thiệp:** Dùng cùng `recipient.name` (Tên gọi trong lời chào) đã resolve từ ?to cho “Thân mời … đến chung vui”, chooseCeremony và “Rất mong được gặp …”. Huy giữ “Bạn ghé…” đầu câu và thay tên ở cuối “để đón …”; Lina có câu hướng dẫn chọn giờ ghé do chủ thiệp viết, bắt đầu bằng token tên. Token đầu câu viết hoa chữ đầu, giữa câu giữ cách viết gốc. Không có mã/mã sai dùng “bạn” (đầu câu là “Bạn”). Story, quick view và ảnh tải cùng nội dung; tên là textContent, không HTML, không đưa tên vào filename.
+> **Tên người nhận trong thiệp:** Dùng `recipient.name` (Tên gọi trong lời chào) đã resolve từ ?to cho “Thân mời … đến chung vui”, cuối chooseCeremony Huy và “Rất mong được gặp …”. Đầu chooseCeremony Huy và đại từ trong chooseCeremony Lina dùng recipient.address theo yêu cầu xưng hô mới. Token đầu câu viết hoa chữ đầu, giữa câu giữ cách viết gốc. Không có mã/mã sai dùng “bạn” (đầu câu là “Bạn”). Story, quick view và ảnh tải cùng nội dung; tên là textContent, không HTML, không đưa tên vào filename.
 
 > **Tải ảnh thiệp (phase 26):** Cả hai profile có nút Tải ảnh thiệp sau Tiếp tục (lần đầu) hoặc Đóng thiệp (quick view). PNG giữ nguyên chiều rộng/chiều cao khung đang xem, chỉ bỏ hàng nút và chia đều khoảng trống dọc giữa các khối nội dung; giữ bố cục responsive, xuất ở kích thước trước transform với mật độ 2x, chỉ khung/nội dung; bỏ toàn bộ hàng nút và không có sân trường/toolbar. Không đổi tiến trình khi tải; xử lý local, có trạng thái đang tạo/lỗi để thử lại. iPhone/iPad chuẩn bị ảnh trước để nút mở bảng chia sẻ trong click, người dùng chọn Lưu hình ảnh/Lưu vào Tệp; không tự ghi vào Photos. Không hỗ trợ share thì dùng download. Hủy bảng chia sẻ không coi là lỗi; đổi viewport tạo lại ảnh. Icon/viền vẽ trực tiếp lên canvas để tránh mất hình trên Safari. Chưa dùng bố cục xuất cố định.
 

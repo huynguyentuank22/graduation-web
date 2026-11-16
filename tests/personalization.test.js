@@ -22,17 +22,31 @@ test('invitation uses greeting name only at explicit placeholders, with default 
    const context=resolveRecipient(`?to=${kind}`,profile,read);
    assert.equal(invitationRecipientText(ui.invitationEyebrow,context),`Thân mời ${context.tokens.name} đến chung vui`);
    assert.equal(invitationRecipientText(event.note,context),`Rất mong được gặp ${context.tokens.name} trong dịp đặc biệt này!`);
-   if(profile==='huy') assert.equal(invitationRecipientText(ui.chooseCeremony,context),`Bạn ghé buổi nào thuận tiện cũng được, Huy đều có mặt để đón ${context.tokens.name}.`);
+   if(profile==='huy') assert.equal(invitationRecipientText(ui.chooseCeremony,context),`${context.tokens.address[0].toLocaleUpperCase('vi-VN')+context.tokens.address.slice(1)} ghé buổi nào thuận tiện cũng được, Huy đều có mặt để đón ${context.tokens.name}.`);
    else {
     const intro=invitationRecipientText(ui.chooseCeremony,context);
     assert.ok(!intro.includes('{{recipient.name}}'));
-    assert.equal(intro,'Sự hiện diện của bạn đến chung vui là niềm hạnh phúc rất lớn đối với Vân!');
+    assert.equal(intro,`Sự hiện diện của ${context.tokens.address} đến chung vui là niềm hạnh phúc rất lớn đối với Vân!`);
    }
   }
   assert.equal(invitationRecipientText(ui.invitationEyebrow,defaultContext(profile)),'Thân mời bạn đến chung vui');
  }
  assert.equal(invitationRecipientText('{{recipient.name}}',{}),'Bạn');
  assert.equal(invitationRecipientText('{{recipient.name}}',{tokens:{name:'<b>A & B</b>'}}),'<b>A & B</b>');
+});
+
+test('UI addresses use sender-to-recipient pronouns with sentence capitalization and safe fallback',()=>{
+ for(const profile of ['huy','lina'])for(const address of ['chị','em','mày','mẹ','thầy','anh chị','bạn']){
+  const context={tokens:{address,name:'Tên Test',recipientSelf:'WRONG ROLE'}};
+  const ui=readProfileData('ui.vi.json',profile),capital=address[0].toLocaleUpperCase('vi-VN')+address.slice(1);
+  assert.equal(invitationRecipientText(ui.inputLabel,context),`Câu trả lời của ${address} (tối đa 200 ký tự)`);
+  assert.equal(invitationRecipientText(ui.invalidInput,context),`${capital} nhập từ 1 đến 200 ký tự nha!`);
+  assert.ok(!invitationRecipientText(ui.chooseCeremony,context).includes('{{'));
+  assert.equal(invitationRecipientText(ui.inputLabel,{}),'Câu trả lời của bạn (tối đa 200 ký tự)');
+  assert.equal(invitationRecipientText(ui.invalidInput,{}),'Bạn nhập từ 1 đến 200 ký tự nha!');
+ }
+ assert.equal(invitationRecipientText('{{recipient.address}}',{tokens:{address:'<b>chị</b>'}}),'<b>chị</b>');
+ assert.equal(invitationRecipientText('{{recipient.address}}',{tokens:{address:'x'.repeat(161)}}),'Bạn');
 });
 
 test('invitation name capitalizes at sentence starts and preserves mid-sentence spelling',()=>{

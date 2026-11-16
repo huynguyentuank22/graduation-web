@@ -574,7 +574,7 @@ try {
     if (node.type === 'input') {
       line.textContent = text;
       const form = el('form', '', 'custom-form');
-      const label = el('label', ui.inputLabel);
+      const label = el('label', invitationRecipientText(ui.inputLabel, context));
       const input = el('textarea'); input.id = 'custom-message'; input.rows = 3; label.htmlFor = input.id;
       input.setAttribute('aria-describedby', 'input-status');
       const status = el('p', '', 'input-status'); status.id = 'input-status'; status.setAttribute('role', 'status');
@@ -584,7 +584,7 @@ try {
       form.addEventListener('submit', async e => {
         e.preventDefault(); if (send.disabled) return;
         const message = normalizeMessage(input.value);
-        if (!message) { status.textContent = ui.invalidInput; input.focus(); return; }
+        if (!message) { status.textContent = invitationRecipientText(ui.invalidInput, context); input.focus(); return; }
         const controller = new AbortController(); pendingRequest = controller;
         send.disabled = true; input.disabled = true; form.setAttribute('aria-busy', 'true'); status.textContent = ui.thinking;
         const id = await routeInput(node, message, controller.signal);
@@ -602,7 +602,7 @@ try {
         if (inputNode) {
           const form = el('form', '', 'inline-custom');
           const input = el('input'); input.type = 'text'; input.placeholder = option.label;
-          input.setAttribute('aria-label', ui.inputLabel);
+          input.setAttribute('aria-label', invitationRecipientText(ui.inputLabel, context));
           const status = el('p', '', 'input-status'); status.id = `status-${inputNode.id}`; status.setAttribute('role', 'status');
           input.setAttribute('aria-describedby', status.id);
           const send = el('button', ui.send, 'primary-button'); send.type = 'submit';
@@ -610,7 +610,7 @@ try {
           form.addEventListener('submit', async e => {
             e.preventDefault(); if (send.disabled) return;
             const message = normalizeMessage(input.value);
-            if (!message) { status.textContent = ui.invalidInput; input.focus(); return; }
+            if (!message) { status.textContent = invitationRecipientText(ui.invalidInput, context); input.focus(); return; }
             clearTimers();
             if (!engine.choose(option.id)) return;
             const controller = new AbortController(); pendingRequest = controller;

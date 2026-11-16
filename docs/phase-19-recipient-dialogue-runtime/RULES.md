@@ -1,8 +1,10 @@
 # Phase 19 — Quy tắc
 
+- chooseCeremony, inputLabel (label/aria-label) và invalidInput dùng recipient.address cho đại từ người mời gọi khách theo context đã resolve. Không dùng recipient.self của câu trả lời hoặc thay mọi từ “bạn” bằng regex. Token đầu câu viết hoa; thiếu/sai mã dùng bạn/Bạn. Giữ recipient.name ở lời chào và các vị trí tên đã chốt; Huy cuối chooseCeremony vẫn dùng tên. Áp dụng cả hai profile, input inline/standalone và thiệp/PNG.
+
 - chooseCeremony giữ dấu xuống dòng từ JSON bằng white-space: pre-line trong story/quick view/PNG. Lina hiện chỉ giữ câu “Sự hiện diện…” theo nội dung chủ thiệp cập nhật.
 
-- Thiệp dùng recipient.name cùng lời chào tại eyebrow, chooseCeremony và closing note qua token rõ ràng; không replace toàn bộ từ “bạn”. Lina dùng câu hướng dẫn chọn giờ ghé do chủ thiệp viết. Token đứng đầu câu viết hoa chữ đầu (kể cả default Bạn), giữa câu giữ cách viết gốc. Story/quick view/PNG dùng cùng nội dung đã render và textContent để không inject HTML.
+- Thiệp dùng recipient.name tại eyebrow, cuối chooseCeremony Huy và closing note; các đại từ khác trong chooseCeremony dùng recipient.address. Chỉ thay token rõ ràng, không replace toàn bộ từ “bạn”. Token đứng đầu câu viết hoa chữ đầu (kể cả default Bạn), giữa câu giữ cách viết gốc. Story/quick view/PNG dùng cùng nội dung đã render và textContent để không inject HTML.
 
 - URL chỉ cung cấp mã lookup, không truyền tên, tone, profile, HTML hoặc node ID để cấp quyền/điều hướng.
 - Không có to hoặc mã không resolve dùng friend/default; không quay về kịch bản Cay hoi thoai.
