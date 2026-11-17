@@ -41,6 +41,11 @@ async function finishExperience(page) {
  throw Error('Completion not reached');
 }
 async function assertInvitationViewportFill(page) {
+ await expect.poll(()=>page.locator('.invitation-card').evaluate(card=>{
+  const frame=card.closest('.invitation-page'),reference=parseFloat(getComputedStyle(card).getPropertyValue('--invitation-reference-height'))||0;
+  const scale=Math.min(1,(frame.clientWidth-24)/card.offsetWidth,(frame.clientHeight-24)/Math.max(card.offsetHeight,reference));
+  return card.style.transform.includes('scale(')&&Math.abs(new DOMMatrix(getComputedStyle(card).transform).a-scale)<.00001;
+ })).toBe(true);
  if(page.viewportSize()?.width<=650) {
   const size=await page.locator('.invitation-card').evaluate(card=>({height:card.offsetHeight,minHeight:parseFloat(getComputedStyle(card).minHeight),overflow:card.scrollHeight>card.clientHeight+1}));
   assert.equal(size.minHeight,900,'both mobile profiles use the same minimum frame height');
@@ -78,6 +83,7 @@ try {
   let apiCalls=0;
   await page.route('**/api/dialogue/route',async route=>{apiCalls++;await route.fulfill({json:{responseNodeId:'invitation'}});});
   const baseUrl = new URL(process.env.UI_BASE_URL || 'http://127.0.0.1:8000');
+  const runtimeFlow=await (await page.request.get(new URL('/src/data/dialogues/friend.vi.json',baseUrl).toString())).json();
   await page.goto(baseUrl.toString());
   await page.locator('.scene').waitFor();
   const sceneFit = await page.evaluate(() => {
@@ -192,14 +198,14 @@ try {
   await expect(page.locator('.continue-button')).toHaveCount(0);
   await page.getByRole('button',{name:'Home',exact:true}).click();
   await expect(page.getByRole('button',{name:'Bỏ qua hội thoại'})).toHaveCount(0);
-  const replayNode=await page.locator('#app').getAttribute('data-node-id');
   await page.getByRole('button',{name:'Thiệp mời',exact:true}).click();
   await expect(page.locator('.invitation-card')).toBeVisible();
   await page.locator('.card-actions button:not(.download-invitation)').click();
-  assert.equal(await page.locator('#app').getAttribute('data-node-id'),replayNode);
+  await expect(page.locator('#app')).toHaveAttribute('data-node-id',runtimeFlow.postInvitationStartNodeId);
   assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('invitation-active')),false,'replaying dialogue should restore the normal root background');
   assert.equal(await page.locator('#app').evaluate(app=>app.classList.contains('invitation-active')),false,'replaying dialogue should restore the normal app background');
   assert.doesNotMatch(await page.locator('#app').evaluate(app=>getComputedStyle(app).backgroundImage),/linear-gradient/i,'replaying dialogue should restore the normal app background');
+  await page.getByRole('button',{name:'Home',exact:true}).click();
   const stableScene = await page.locator('.scene').elementHandle();
   const stablePanel = await page.locator('.dialogue-panel').elementHandle();
   const choiceFrameHeight=await page.locator('.dialogue-panel').evaluate(e=>e.getBoundingClientRect().height);

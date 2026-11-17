@@ -64,7 +64,9 @@ test('disabled tracking does not create sessions and snapshots include validated
  const f=fixture(),recorder=createInteractionRecorder({...f,context:defaultContext('huy'),initialNodeId:'greeting',request:()=>{throw Error('Unexpected request');}});
  recorder.activate();recorder.observe('greet_friendly');recorder.replay();assert.equal(recorder.enabled,false);
  const graph=trackingGraph(f.flow,f.banks);assert.ok(graph.edges.some(e=>e.from==='greeting'&&e.optionId==='custom'&&e.to==='greet_custom_fallback'));
- assert.deepEqual(graph.edges.filter(e=>e.from==='grad_custom_question'),[{from:'grad_custom_question',to:'invite_intro_2'}]);
+ assert.deepEqual(graph.edges.filter(e=>e.from==='grad_custom_question'&&!e.optionId),[{from:'grad_custom_question',to:'invite_intro_2'}]);
+ assert.ok(graph.edges.some(e=>e.from==='greeting'&&e.to===f.flow.invitationNodeId&&e.optionId==='invitation_shortcut'));
+ assert.ok(!graph.edges.some(e=>e.from===f.flow.postInvitationStartNodeId&&e.optionId==='invitation_shortcut'));
 });
 
 test('anonymous recorder keeps start credentials across retry/reload and separates replay visits',async()=>{

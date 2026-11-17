@@ -13,3 +13,5 @@
 
 
 > 17/11: Lưu câu tự nhập ngay khi Gửi, giữ 90 ngày; admin xem theo profile. Quy định này thay thế giới hạn không lưu raw input trước đây. Chi tiết: docs/phase-24-admin-monitoring/CUSTOM-INPUT.md.
+
+- 17/11: Toolbar invitation Continue theo vị trí pre/post, tracking cùng phiên với cạnh invitation_shortcut. Contract/regression: phase-14-v3-navigation-ui/INVITATION-CONTINUE.md.

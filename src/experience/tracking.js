@@ -1,4 +1,5 @@
 import { normalizeMessage } from '../dialogue/input.js';
+import {invitationShortcutEdges} from '../dialogue/invitation-navigation.js';
 // Tracking never changes navigation. Submitted text stays queued only until ack.
 export function createInteractionRecorder({context,flow,banks,initialNodeId,storage,request=fetch}) {
  const enabled=context.trackingEnabled===true;
@@ -21,6 +22,7 @@ export function createInteractionRecorder({context,flow,banks,initialNodeId,stor
   const bank=Object.values(banks).find(b=>b.responseNextOverrides?.[node.id]);
   if(bank) {for(let i=edges.length-1;i>=0;i--)if(edges[i].from===node.id&&!edges[i].optionId)edges.splice(i,1);edges.push({from:node.id,to:bank.responseNextOverrides[node.id]});}
  }
+ edges.push(...invitationShortcutEdges(flow));
  async function flush() {
   if(!enabled||!active||busy||stopped)return;
   clearTimeout(timer);timer=undefined;

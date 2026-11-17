@@ -1,6 +1,7 @@
 {
   "skip": "Bỏ qua hội thoại",
   "continue": "Tiếp tục",
+  "endNote": "Hết òi, quay lại từ đầu nha",
   "openInvitation": "Mở thiệp mời",
   "replay": "Xem lại hội thoại",
   "invitationEyebrow": "Thân mời {{recipient.name}} đến chung vui",

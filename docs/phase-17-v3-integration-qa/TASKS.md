@@ -18,3 +18,5 @@ Trạng thái: đã kiểm tra tự động local; bằng chứng và giới h�
 - [x] Cập nhật README/SPEC/docs phase từ planned sang implemented dựa bằng chứng, ghi fallback art/parking/persona còn thiếu; bàn giao trước quyết định push/deploy.
 
 Điều kiện hoàn tất: toàn bộ acceptance SPEC-v3 được đối chiếu bằng test hoặc kiểm tra thủ công có bằng chứng; mục chưa kiểm chứng còn mở. Không tự push/deploy từ checklist.
+
+- 17/11: Toolbar invitation Continue theo vị trí pre/post, tracking cùng phiên với cạnh invitation_shortcut. Contract/regression: phase-14-v3-navigation-ui/INVITATION-CONTINUE.md.

@@ -51,6 +51,33 @@ test('named and default input logs validate location/token, deduplicate text and
  }finally{await db.close();}
 });
 
+test('toolbar continuation upgrades existing snapshots and records invitation before post RSVP',async()=>{
+ const db=await testDatabase();
+ try{
+  const cases=[],hash='a'.repeat(64);
+  for(const profile of ['huy','lina'])for(const kind of ['friend','senior','junior']){
+   const flow=readProfileData(`dialogues/${kind}.vi.json`,profile),{banks}=readProfileData('response-bank.vi.json',profile),graph=trackingGraph(flow,banks),person=randomUUID();
+   graph.edges=graph.edges.filter(e=>e.optionId!=='invitation_shortcut');
+   await db.query("insert into recipients(id,profile_id,code,name,self,address,recipient_self,recipient_address,dialogue_type) values($1,$2,$3,'Test','tui','ban','tui','ban',$4)",[person,profile,'shortcut-'+kind,kind]);
+   for(const anonymous of [false,true]){
+    const session=randomUUID();
+    if(anonymous)await db.query('insert into anonymous_sessions(id,profile_id,token_hash,flow_revision,graph_snapshot,current_node_id,started_from_beginning) values($1,$2,$3,$4,$5,$6,true)',[session,profile,hash,flow.contentRevision,graph,flow.startNodeId]);
+    else await db.query('insert into visit_sessions(id,profile_id,recipient_id,token_hash,flow_revision,graph_snapshot,current_node_id,started_from_beginning) values($1,$2,$3,$4,$5,$6,$7,true)',[session,profile,person,hash,flow.contentRevision,graph,flow.startNodeId]);
+    cases.push({session,profile,person,flow,anonymous});
+   }
+  }
+  await db.exec(await readFile(new URL('../supabase/migrations/20261117040609_invitation_toolbar_continue.sql',import.meta.url),'utf8'));
+  for(const {session,profile,person,flow,anonymous} of cases){
+   const ingest=events=>db.query(`select invitation_ingest_${anonymous?'anonymous_':''}events($1,$2,$3,$4)`,[session,profile,hash,JSON.stringify(events)]);
+   const events=[{eventId:randomUUID(),sequence:1,type:'transition',fromNodeId:flow.startNodeId,nodeId:flow.invitationNodeId,optionId:'invitation_shortcut'},{eventId:randomUUID(),sequence:2,type:'transition',fromNodeId:flow.invitationNodeId,nodeId:flow.postInvitationStartNodeId}];
+   await ingest(events);await ingest(events);
+   const table=anonymous?'anonymous_sessions':'visit_sessions';const state=(await db.query(`select * from ${table} where id=$1`,[session])).rows[0];assert.equal(state.current_node_id,flow.postInvitationStartNodeId);assert.equal(state.invitation_opened,true);assert.equal(state.completed,false);
+   await assert.rejects(ingest([{eventId:randomUUID(),sequence:3,type:'transition',fromNodeId:flow.postInvitationStartNodeId,nodeId:flow.invitationNodeId,optionId:'invitation_shortcut'}]));
+   const choice=(await db.query(anonymous?'select latest_attendance_choice from anonymous_sessions where id=$1':'select latest_attendance_choice from recipient_progress where recipient_id=$1',[anonymous?session:person])).rows[0];assert.equal(choice.latest_attendance_choice,null);
+  }
+ }finally{await db.close();}
+});
+
 test('admin summary is exact, scoped, empty-safe and restricted to the trusted API',async()=>{
  const db=await testDatabase();
  try {

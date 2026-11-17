@@ -1,8 +1,10 @@
 # Phase 14 — Thiệp tiếp tục, toolbar và overlay
 
+- [x] Thêm ui.endNote cho Huy/Lina: chỉ hiện node end, chữ nhỏ dưới phải, không tương tác. Regression trong verify-custom-input kiểm tra đủ ba variant kết thúc của cả hai profile ở 800px và 390px, đúng vị trí, không chồng lời kết và biến mất sau Home.
+
 Trạng thái: đã triển khai local; bằng chứng tại phase 17/RESULTS.md. Nguồn: [SPEC-v3 §2, §6, §8](../SPEC-v3.md). Phụ thuộc phase 12–13; dùng icon tạm nếu phase 15 chưa xong.
 
-- [x] Giữ renderer thiệp dùng chung, thêm story và quickView; story Continue đi hậu thiệp, quickView đóng về đúng node/phase/mood/lựa chọn.
+- [x] Renderer chung: story Continue đi hậu thiệp. QuickView trước thiệp có Tiếp tục tới hậu thiệp; quickView ở hậu thiệp có Đóng giữ node/phase/mood/lựa chọn; Escape luôn đóng về node gốc.
 - [x] Bỏ nút replay dưới thiệp, bỏ nút Bỏ qua ở mọi giai đoạn; Home phát lại và icon Thiệp mở quickView.
 - [x] Thu thiệp về icon bằng animation ngắn, khóa double click; reduced motion/tab nền/lỗi animation vẫn kết thúc transition đúng một lần.
 - [x] Toolbar đúng ba nút chỉ có icon Home/Thiệp mời/Bãi giữ xe theo thứ tự, neo trên phải với safe area; giữ title/aria-label, không có nút Bỏ qua.

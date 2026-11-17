@@ -8,3 +8,5 @@
 6. Chạy UI test cả profile, kiểm tra regression layout; bàn giao preview cho phase 17.
 
 Danh sách viewport: 1440×900, 1366×768, 390×844, 320×568 và điện thoại ngang. Phần giao diện browser/Android ngoài viewport web cần kiểm tra thiết bị thật, ghi rõ khi chưa có bằng chứng.
+
+- 17/11: Toolbar invitation Continue theo vị trí pre/post, tracking cùng phiên với cạnh invitation_shortcut. Contract/regression: phase-14-v3-navigation-ui/INVITATION-CONTINUE.md.

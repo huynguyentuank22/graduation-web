@@ -2,6 +2,10 @@
 
 # SPEC.md — Pixel Graduation Invitation
 
+> **Chữ báo kết thúc 17/11:** Chỉ node end hiện dòng “Hết òi, quay lại từ đầu nha”, chữ nhỏ tại góc dưới phải vùng lời thoại của cả Huy/Lina. Đây là text thuần, không button/link/cursor hay hành động replay; Home vẫn là điều hướng phát lại. Copy đặt trong ui.vi.json; nội dung dài không đè lên dòng chú thích.
+
+> **Nút thiệp theo vị trí hội thoại 17/11:** Thiệp story luôn có Tiếp tục. Thiệp mở từ toolbar khi đang ở đoạn trước thiệp có Tiếp tục, thu/bay thiệp rồi đi qua invitation tới postInvitationStartNodeId. Khi đang ở đoạn xác nhận hoặc sau đó, thiệp toolbar chỉ có Đóng thiệp, giữ nguyên node. Escape vẫn đóng overlay về node gốc. Giữ gate toolbar lần đầu và không tự chọn RSVP/đánh dấu hoàn tất. Tracking dùng transition invitation_shortcut rồi transition hậu thiệp, giữ cùng phiên; snapshot cũ được bổ sung cạnh trước thiệp hợp lệ.
+
 > **Chi tiết hội thoại 17/11:** Mỗi câu tự nhập được liên kết UUID với một kết quả xử lý: phân loại, fallback kèm lý do, timeout/lỗi hoặc hủy. Log node_view lưu sourceNodeId thực tế, gồm biến thể lời kết/câu hỏi; không backfill nội dung cũ. Admin xem theo người nhận hoặc phiên mặc định với quyền profile hiện hành. Hai event chỉ bổ sung lịch sử, không cập nhật RSVP/completion thay transition. Không thêm log tải thiệp, bãi xe/Maps/điện thoại, đóng thiệp hay Home theo yêu cầu chủ thiệp. Chi tiết tại phase-24-admin-monitoring/CUSTOM-INPUT.md.
 
 > **Tối ưu admin 17/11/2026:** Thống kê chính xác toàn profile dùng một RPC aggregate, không tải 16 count riêng. Danh sách và thống kê render độc lập; lọc/phân trang chỉ tải danh sách. Tải lại, đổi profile và ghi thay đổi tải lại các phần cần thiết. Request cũ được abort/kiểm tra generation khi đổi bộ lọc/profile hoặc đăng xuất. Dùng kết quả login để tránh gọi me trùng, giữ thông tin tài khoản trong bộ nhớ trang cho chuyển profile; mọi API vẫn xác thực và kiểm tra membership hiện hành. Không cache dữ liệu admin lên CDN/localStorage hay giảm kiểm tra quyền. Xem phase-24-admin-monitoring/PERFORMANCE.md về migration, phép đo và giới hạn.

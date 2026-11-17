@@ -6,6 +6,16 @@ import { createDialogueEngine } from '../src/dialogue/engine.js';
 import { inspectDialogue } from '../src/dialogue/validate.js';
 
 const memory = () => { const data=new Map(); return { getItem:k=>data.get(k)??null, setItem:(k,v)=>data.set(k,v) }; };
+test('toolbar continuation is gated and preserves pre-invitation history without skipping post dialogue',()=>{
+ for(const profile of ['huy','lina'])for(const kind of ['friend','senior','junior']){
+  const flow=readProfileData(`dialogues/${kind}.vi.json`,profile),{banks}=readProfileData('response-bank.vi.json',profile);
+  let permitted=false;const engine=createDialogueEngine(flow,{banks,canOpenInvitation:()=>permitted});
+  assert.equal(engine.openInvitation(),false);assert.equal(engine.current().id,flow.startNodeId);
+  permitted=true;assert.equal(engine.openInvitation(),true);assert.equal(engine.current().id,flow.invitationNodeId);
+  assert.equal(engine.advance(),true);assert.equal(engine.current().id,flow.postInvitationStartNodeId);
+  assert.ok(engine.history().includes(flow.startNodeId));assert.equal(engine.openInvitation(),false);
+ }
+});
 for (const profile of ['huy','lina']) {
   const flow=readProfileData('conversation.vi.json',profile);
   const characters=readProfileData('characters.json',profile);

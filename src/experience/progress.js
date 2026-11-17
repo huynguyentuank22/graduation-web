@@ -1,17 +1,11 @@
+import {postInvitationNodes} from '../dialogue/invitation-navigation.js';
 // Durable progress contains only graph checkpoints and the latest local answer.
 export function createProgress(flow, profileId, storage, { recipientKey = 'default' } = {}) {
   if (!/^(?:default|[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(recipientKey) || recipientKey.length > 100) throw Error('Invalid recipient checkpoint key');
   const key = `graduation:v3:${profileId}:${recipientKey}`;
   const nodes = new Map(flow.nodes.map(node => [node.id, node]));
   const routingIds=new Set(flow.nodes.flatMap(n=>(n.variants||[]).flatMap(v=>v.whenVisited)));
-  const post = new Set();
-  const visit = id => {
-    if (post.has(id) || !nodes.has(id)) return;
-    post.add(id);
-    const n = nodes.get(id);
-    for (const target of n.options?.map(o => o.next) ?? (n.next ? [n.next] : [])) visit(target);
-  };
-  visit(flow.postInvitationStartNodeId);
+  const post = postInvitationNodes(flow);
   const phaseFor = id => id === flow.completionNodeId ? 'completed' : id === flow.invitationNodeId ? 'invitation_story' : post.has(id) ? 'post_dialogue' : nodes.get(id)?.type === 'reveal' ? 'envelope' : 'pre_dialogue';
   let state = { version: 3, profileId, recipientKey, flowRevision: flow.contentRevision,
     currentNodeId: flow.startNodeId, phase: phaseFor(flow.startNodeId), invitationOpened: false, experienceCompleted: false, lastPostChoice: null, routingHistory:[] };

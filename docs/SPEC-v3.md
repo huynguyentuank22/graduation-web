@@ -12,7 +12,7 @@
 3. **Bấm Tiếp tục trên thiệp:** thiệp đóng/thu lại bằng hiệu ứng pixel ngắn vào icon Thiệp mời; chuyển đến khung cảnh hội thoại trên nền campus. Thanh công cụ góc **trên bên phải** có đúng ba icon theo thứ tự **Home, Thiệp mời, Bãi giữ xe**.
 4. **Hội thoại sau thiệp:** người mời hỏi người xem có đến chụp ảnh kỷ niệm không. Hiện **3 lựa chọn cố định** `Có`, `Phân vân`, `Không`, **không có ô Tự nhập và không gọi JEV** ở điểm hỏi này.
 5. **Phản hồi riêng cho mỗi lựa chọn**, sau đó hội tụ tại chuỗi node hướng dẫn chức năng của 3 icon và câu cảm ơn cuối.
-6. Chỉ sau khi thực sự tới **node kết thúc của toàn bộ V3**, đánh dấu `experienceCompleted = true`. Home phát lại từ đầu, không có nút Bỏ qua. Người xem dùng icon Thiệp mời để mở xem nhanh và quay về đúng node.
+6. Chỉ sau khi thực sự tới **node kết thúc của toàn bộ V3**, đánh dấu `experienceCompleted = true`. Home phát lại từ đầu, không có nút Bỏ qua. Icon Thiệp tại đoạn trước thiệp mở nút Tiếp tục để chuyển tới postInvitationStartNodeId; tại đoạn xác nhận/sau thiệp mở nút Đóng thiệp để về đúng node.
 7. Từng lời thoại, option, mood, next ID, nhóm xưng hô và nội dung hướng dẫn đều ở **data**. Người chỉnh kịch bản được thêm, bớt, đổi thứ tự node mà không phải sửa `main.js` hay phụ thuộc số slide cố định.
 8. Cùng một frontend áp dụng cho **Huy** và **Lina**. Dữ liệu profile, số buổi lễ, nội dung thiệp, nhân vật và xưng hô giữ riêng.
 9. **Chưa ghi RSVP chính thức về backend.** Các lựa chọn hiện tại là câu trả lời tương tác trên máy người xem; nếu muốn ban tổ chức theo dõi ai đã xác nhận, đó là chức năng backend riêng cần thiết kế tiếp. Không hiển thị hay khẳng định “đã gửi xác nhận cho người mời” khi chưa có API ghi nhận.
@@ -81,8 +81,9 @@ flowchart TD
 |---|---|---|
 | Lần đầu qua phong thư | Tiếp tục | Đóng thiệp -> `postInvitationStartNodeId` |
 | Replay đi lại graph tới phong thư/thiệp | Tiếp tục | Đóng thiệp -> `postInvitationStartNodeId` để có thể chọn lại RSVP |
-| Icon Thiệp khi đang trò chuyện | Tiếp tục (hoặc “Đóng thiệp”) | Đóng thiệp -> **đúng node, mood, lựa chọn và vị trí** trước khi mở; không hỏi RSVP lại |
-| Icon Thiệp tại màn hoàn tất | Tiếp tục (hoặc “Đóng thiệp”) | Đóng thiệp -> màn hoàn tất, giữ toolbar |
+| Icon Thiệp tại đoạn trước thiệp | Tiếp tục | Thu/bay thiệp -> invitation -> postInvitationStartNodeId, giữ lịch sử và cùng phiên; không tự trả lời RSVP |
+| Icon Thiệp tại đoạn xác nhận/sau thiệp | Đóng thiệp | Về đúng node, mood và lựa chọn trước khi mở |
+| Icon Thiệp tại màn hoàn tất | Đóng thiệp | Về màn hoàn tất, giữ toolbar |
 
 ### 2.2. Thanh công cụ sau khi thu thiệp
 
@@ -100,7 +101,7 @@ Toolbar giữ nguyên vị trí, không xáo trộn thứ tự hay di chuyển t
 
 - Bỏ nút Bỏ qua ở mọi phase, kể cả replay sau completion.
 - Home phát lại từ đầu, giữ toolbar đã mở sau story Continue đầu tiên.
-- Icon Thiệp mời mở quickView ngay trong replay; đóng về đúng node, không advance graph hay tự hỏi lại RSVP.
+- Icon Thiệp mời mở ngay trong replay; trước thiệp có Tiếp tục để tới phần xác nhận, từ phần xác nhận trở đi có Đóng thiệp để về đúng node. Escape đóng về node gốc ở cả hai trường hợp.
 - Không dùng hash/query để nhảy qua graph lần đầu. Completion tiếp tục phục vụ lưu tiến trình và màn kết, không tạo nút Bỏ qua.
 - Toolbar chỉ hiện icon; giữ aria-label/title, focus state và vùng chạm tối thiểu 44×44. Chữ dự phòng chỉ hiện khi ảnh không tải được.
 - Ba nút là ô vuông 44×44px, hình nhìn thấy có cạnh dài 36px và canh giữa. Crop metadata trong ui.vi.json loại khoảng alpha dư bằng CSS, giữ tỷ lệ hình gốc để khung sát icon và ba hình cân kích thước.
@@ -410,7 +411,7 @@ Dùng `localStorage` có `try/catch`; khi browser cấm storage, website vẫn h
 | Post-dialogue lần đầu | **Ẩn** | **Hiện** | Xem nhanh/đóng | Bắt đầu lại, nhưng vẫn không cho skip vì chưa hoàn tất |
 | Đã tới end | Không cần | **Hiện** | Xem nhanh/đóng | Replay từ đầu |
 | Đang replay sau khi hoàn tất | **Ẩn** | **Hiện** | Tiếp tục nếu đi qua thiệp theo story; icon mở quickView | Replay lại từ đầu |
-| Thiệp mở từ icon | Ẩn | Có thể ẩn dưới overlay | **Tiếp tục/Đóng**, quay lại đúng node | Không đổi |
+| Thiệp mở từ icon | Ẩn | Có thể ẩn dưới overlay | **Tiếp tục** nếu ở trước thiệp -> hậu thiệp; **Đóng** nếu ở hậu thiệp -> đúng node | Không đổi |
 
 ### 5.4. Hành vi reload, back, chuyển tab
 
@@ -426,7 +427,7 @@ Dùng `localStorage` có `try/catch`; khi browser cấm storage, website vẫn h
 
 **Đến thiệp lần đầu:** `reveal -> invitation_story -> Continue -> animateClose -> postInvitationStartNodeId`; set `invitationOpened=true` khi vào thiệp, nhưng **không** set `experienceCompleted`.
 
-**Phát lại và xem nhanh:** `Home -> startNodeId -> icon Thiệp -> quickView -> đóng -> startNodeId`. Xem thiệp không thay node; để trả lời lại yes/maybe/no, đi tiếp graph tới phần hậu thiệp.
+**Phát lại và mở thiệp:** `Home -> startNodeId -> icon Thiệp -> Tiếp tục -> postInvitationStartNodeId`. Nếu dùng Escape thì trở về startNodeId. Từ đoạn xác nhận hoặc sau đó, icon Thiệp chỉ có Đóng thiệp và không đổi node.
 
 **Xem lại bằng icon:** lưu `returnNodeId`, mở `invitation_quick_view`; nút Tiếp tục khôi phục node cũ, không gọi `engine.advance()` và không xóa lựa chọn đã chọn.
 
@@ -564,11 +565,11 @@ Khuyến nghị tách `src/experience/state.js`, `src/experience/navigation.js`,
 
 ### Navigation / replay
 
-- [ ] Icon Thiệp mở đúng thiệp, Google Maps và sơ đồ trường hoạt động; Tiếp tục/Đóng đưa về **đúng node** không chạy lại RSVP.
+- [ ] Icon Thiệp mở đúng thiệp, Google Maps và sơ đồ trường hoạt động; Tiếp tục ở trước thiệp tới phần xác nhận, Đóng ở sau thiệp giữ đúng node.
 - [ ] Icon Bãi xe mở overlay và hiển thị empty-state khi chưa có dữ liệu; đóng quay lại đúng node.
 - [ ] Home trước completion bắt đầu lại nhưng không cấp quyền skip.
 - [ ] Home sau completion phát lại, không có Bỏ qua; icon Thiệp mở quickView.
-- [ ] Home -> icon Thiệp -> đóng quickView -> giữ node replay; đi lại graph vẫn có thể trả lời RSVP lần nữa.
+- [ ] Home -> icon Thiệp -> Tiếp tục -> phần xác nhận; Escape đóng overlay giữ node replay; đoạn xác nhận/sau đó chỉ có Đóng thiệp.
 - [ ] Sau khi đã complete, refresh mở trạng thái completed với 3 icon; không reset người xem thành lần đầu.
 - [ ] Chuyển overlay, animation, browser back và request abort không làm node chạy hai lần hoặc bỏ qua milestone.
 

@@ -35,15 +35,26 @@ try{
   await expect.poll(()=>events.find(e=>e.type==='input_result'&&e.details.inputEventId===second.eventId)?.details.outcome).toBe('cancelled');
   assert.equal(events.filter(e=>e.type==='input_result'&&e.details.inputEventId===first.eventId).length,1);
   await pending.abort().catch(()=>{});
-  const end=flow.nodes.find(n=>n.id===flow.completionNodeId),variant=end.variants[0];
+  const end=flow.nodes.find(n=>n.id===flow.completionNodeId);
   // Use a new page because the init fixture deliberately starts at greeting on reload.
   await page.close();
-  const variantPage=await browser.newPage();
+  for(const viewport of [{width:800,height:900},{width:390,height:844}])for(const variant of end.variants){
+  const variantPage=await browser.newPage({viewport});
   await variantPage.addInitScript(({profile,revision,end,variant})=>{localStorage.setItem(`graduation:v3:${profile}:default`,JSON.stringify({version:3,profileId:profile,recipientKey:'default',flowRevision:revision,currentNodeId:end.id,phase:'completed',invitationOpened:true,experienceCompleted:true,routingHistory:variant.whenVisited}));},{profile,revision:flow.contentRevision,end,variant});
   const views=[];
   await variantPage.route('**/api/invitation-context*',r=>r.fulfill({json:context}));
   await variantPage.route('**/api/interaction',r=>{const b=r.request().postDataJSON();views.push(...(b.events||[]));return r.fulfill({json:b.action==='start'?{sessionId:'11111111-1111-4111-8111-111111111111',token:'a'.repeat(43)}:{}});});
-  await variantPage.goto(`http://127.0.0.1:${8066+i}`);await expect.poll(()=>views.find(e=>e.type==='node_view')?.details.sourceNodeId).toBe(variant.id);await variantPage.close();
+  await variantPage.goto(`http://127.0.0.1:${8066+i}`);await expect.poll(()=>views.find(e=>e.type==='node_view')?.details.sourceNodeId).toBe(variant.id);
+  await expect(variantPage.locator('.dialogue-end-note')).toHaveText('Hết òi, quay lại từ đầu nha');
+  assert.ok(await variantPage.locator('.dialogue-end-note').evaluate(n=>{
+   const content=n.parentElement,box=content.getBoundingClientRect(),note=n.getBoundingClientRect(),text=content.querySelector('.dialogue-text').getBoundingClientRect(),style=getComputedStyle(content);
+   return n.tagName==='P'&&n.tabIndex===-1&&!n.closest('button,a')&&note.top>=text.bottom-1
+    && Math.abs(note.right-(box.right-parseFloat(style.paddingRight)))<1
+    && Math.abs(note.bottom-(box.bottom-parseFloat(style.paddingBottom)))<1;
+  }),'end note is plain text at bottom right without overlapping the ending');
+  await variantPage.getByRole('button',{name:'Home',exact:true}).click();await expect(variantPage.locator('.dialogue-end-note')).toHaveCount(0);
+  await variantPage.close();
+  }
  }
  const page=await browser.newPage();
  await page.route('**/api/admin?**',r=>{

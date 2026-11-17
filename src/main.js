@@ -102,7 +102,8 @@ try {
     banks: responseBanks.banks,
     initialNodeId: progress.get().currentNodeId,
     initialHistory: progress.get().routingHistory,
-    canSkip: progress.canSkip
+    canSkip: progress.canSkip,
+    canOpenInvitation: progress.toolbarVisible
   });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let visitStorage;try {visitStorage=window.sessionStorage;} catch { /* In-memory tracking fallback. */ }
@@ -237,7 +238,7 @@ try {
     navigate(() => engine.back());
     [...app.querySelectorAll('.toolbar-button')].find(control => control.title === label)?.focus();
   }
-  async function continueStory(control, card) {
+  async function continueStory(control, card, advance=()=>engine.advance(),beforeAdvance=()=>{}) {
     if (transitioning) return;
     transitioning = true; control.disabled = true;
     try {
@@ -254,7 +255,8 @@ try {
     } catch { /* Animation is optional; graph advancement must still finish. */ }
     finally {
       transitioning = false;
-      navigate(() => engine.advance());
+      beforeAdvance();
+      navigate(advance);
       app.querySelector('.choice-button, .continue-button, .toolbar-button')?.focus();
     }
   }
@@ -420,7 +422,14 @@ try {
       app.classList.remove('invitation-active'); app.style.removeProperty('background');
       origin?.focus();
     };
-    const continueButton = button(quickView ? ui.closeInvitation : ui.continue, () => quickView ? closeQuick() : continueStory(continueButton, card), 'primary-button');
+    const canContinue=!quickView||!progress.isPost(engine.current().id);
+    const continueButton = button(canContinue ? ui.continue : ui.closeInvitation, () => {
+      if(!canContinue)return closeQuick();
+      return continueStory(continueButton,card,()=>{
+        if(quickView){if(!engine.openInvitation())return;recorder.observe(engine.current().id);}
+        engine.advance();
+      },quickView?closeQuick:()=>{});
+    }, 'primary-button');
     actions.append(continueButton);
     const downloadStatus = el('span', '', 'download-status');
     downloadStatus.setAttribute('role', 'status');
@@ -459,7 +468,7 @@ try {
     actions.append(downloadButton, downloadStatus);
     if (quickView) page.addEventListener('keydown', e => {
       if (mapDialog?.open) return;
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeQuick(); }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if(!transitioning)closeQuick(); }
       if (e.key === 'Tab') {
         const controls = [...page.querySelectorAll('button, a[href]')].filter(n => !n.closest('dialog'));
         const first = controls[0], last = controls.at(-1);
@@ -650,6 +659,7 @@ try {
       });
     } else if (node.type === 'end') {
       line.textContent = text;
+      content.append(el('p',ui.endNote,'dialogue-end-note'));
     } else {
       const next = button('', () => {
         if (isTyping && completeText) { completeText(); return; }
