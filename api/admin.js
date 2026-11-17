@@ -83,6 +83,16 @@ export default endpoint(async(req,res)=>{
   const [namedRows,anonymousRows]=await Promise.all([enrich(named,'interaction_events'),enrich(anonymous,'anonymous_events')]);
   return res.json({rows:[...namedRows.map(e=>({...e,source:'recipient'})),...anonymousRows.map(e=>({...e,source:'default'}))].sort((a,b)=>b.received_at.localeCompare(a.received_at)).slice(0,100)});
  }
+ if(action==='default-visitors'&&req.method==='GET') {
+  const page=Math.max(0,Math.min(10000,Number(url.searchParams.get('page'))||0));
+  const since=new Date(Date.now()-90*24*60*60*1000).toISOString();
+  const {data,error,count}=await db.from('anonymous_sessions')
+   .select('id,viewer_name,viewer_relation,flow_revision,started_at,last_seen_at,current_node_id,completed,latest_attendance_choice',{count:'exact'})
+   .eq('profile_id',profile).not('viewer_relation','is',null).gte('started_at',since)
+   .order('started_at',{ascending:false}).order('id',{ascending:false}).range(page*50,page*50+49);
+  if(error)fail(503,'Default visitor list unavailable');
+  return res.json({rows:data,count,page,retentionDays:90});
+ }
  if(action==='session-detail'&&req.method==='GET') {
   const session=url.searchParams.get('sessionId'),source=url.searchParams.get('source');
   if(!/^[0-9a-f-]{36}$/i.test(session)||!['default','recipient'].includes(source))fail(400,'Invalid session');

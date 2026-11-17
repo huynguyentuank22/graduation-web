@@ -2,7 +2,7 @@
 
 ## Phạm vi V4 đang chuẩn bị
 
-Đọc [SPEC-v4.md](SPEC-v4.md) và [V4-IMPLEMENTATION.md](V4-IMPLEMENTATION.md) khi làm phase27–30. Chủ thiệp đã giao triển khai toàn bộ phase27–30 ngày 17/11, bao gồm đổi tên/chuyển ba ảnh nguồn. V4 ưu tiên ở guestbook/bốn icon/copy toolbar; các yêu cầu V3 khác giữ nguyên. **Quyết định mới nhất: gửi hợp lệ công khai ngay, admin ẩn nếu cần; guest sửa không tự khôi phục bài đã ẩn.** Owner-read bằng capability và compatibility theo revision theo CONTRACT. Push/deploy vẫn cần chỉ định riêng; chưa chứng nhận ảnh nguồn là native production.
+Đọc [SPEC-v4.md](SPEC-v4.md) và [V4-IMPLEMENTATION.md](V4-IMPLEMENTATION.md) khi làm phase27–30. Chủ thiệp đã giao triển khai toàn bộ phase27–30 ngày 17/11, bao gồm đổi tên/chuyển ba ảnh nguồn. Phase 31 đã triển khai local: link mặc định hỏi tên và quan hệ bắt buộc, lưu cùng phiên anonymous 90 ngày và xem trong admin. Migration đã apply lên Supabase hosted ngày 17/11; xem [phase 31](phase-31-default-visitor-intake/RESULTS.md). **Quyết định V4: gửi hợp lệ công khai ngay, admin ẩn nếu cần; guest sửa không tự khôi phục bài đã ẩn.** Owner-read bằng capability và compatibility theo revision theo CONTRACT. Push/deploy vẫn cần chỉ định riêng; chưa chứng nhận ảnh nguồn là native production.
 
 `SPEC.md` là nguồn sự thật về sản phẩm. Mỗi thư mục `phase-*` có:
 
@@ -13,7 +13,7 @@ Với phạm vi V3, đọc thêm [SPEC-v3.md](SPEC-v3.md) và [V3-IMPLEMENTATION
 
 ## Phạm vi cá nhân hóa mới
 
-Phase 18–20 theo [PERSONALIZATION-IMPLEMENTATION.md](PERSONALIZATION-IMPLEMENTATION.md) đã được giao code và kiểm tra local. Nguồn copy senior/junior/friend, nhóm/đại từ từ Xưng hô qua ?to, no-to dùng friend; không dùng Cay hoi thoai hoặc taxonomy friends/seniors/teachers cũ làm default. Dùng mood hiện có, warm → neutral và excited → happy; không gen thêm portrait, sửa workbook hoặc public registry. Quyền code này không mở rộng sang Supabase/admin khi mới được giao docs.
+Phase 18–20 theo [PERSONALIZATION-IMPLEMENTATION.md](PERSONALIZATION-IMPLEMENTATION.md) đã triển khai local: link `?to=` chọn graph theo registry. Phase 31 bổ sung lựa chọn tự khai cho link mặc định; dùng ba graph hiện có và DB/admin theo phase31, không tạo graph teacher hay sửa workbook/recipient registry. Dùng mood hiện có, warm → neutral và excited → happy; không gen thêm portrait. Push/deploy vẫn cần yêu cầu riêng.
 - `RULES.md`: ràng buộc riêng của phase, bổ sung cho SPEC.
 
 Khi SPEC thay đổi, cập nhật các phase liên quan. Không đánh dấu hoàn thành nếu chưa có bằng chứng kiểm tra. Dùng tên phase theo mục 7 của SPEC, nhưng ưu tiên phụ thuộc kỹ thuật thực tế: khung dữ liệu có thể làm trước khi art hoàn tất.

@@ -8,6 +8,32 @@ export function defaultContext(profileId) {
   return { profileId, recipientKey: 'default', dialogueType: 'friend', tokens: { ...defaultTokens } };
 }
 
+export const defaultVisitorRelations = Object.freeze(['anh','chi','em','ban','thay']);
+
+export function normalizeDefaultVisitorName(value) {
+  if(value===undefined||value===null)return null;
+  if(typeof value!=='string')throw Error('Invalid visitor name');
+  const name=value.normalize('NFC').trim().replace(/\s+/gu,' ');
+  if([...name].length>80||/[\p{Cc}\p{Cs}]/u.test(name))throw Error('Invalid visitor name');
+  return name||null;
+}
+
+export function defaultVisitorContext(profileId,{name,relation,visitorSessionKey,trackingEnabled}={}) {
+  if(!['huy','lina'].includes(profileId)||!defaultVisitorRelations.includes(relation))throw Error('Invalid default visitor relationship');
+  const visitorName=normalizeDefaultVisitorName(name);
+  if(visitorSessionKey!==undefined&&!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(visitorSessionKey))throw Error('Invalid visitor session key');
+  const personAddress={anh:'anh',chi:'chị',em:'em',ban:'bạn',thay:'thầy'}[relation];
+  const dialogueType=['anh','chi','thay'].includes(relation)?'senior':relation==='em'?'junior':'friend';
+  const speakerSelf=dialogueType==='senior'?'em':dialogueType==='junior'?(profileId==='huy'?'anh':'chị'):'tui';
+  const recipientAddress=dialogueType==='senior'?'em':dialogueType==='junior'?speakerSelf:'bạn';
+  return {
+    ...defaultContext(profileId), dialogueType, viewerName:visitorName, viewerRelation:relation,
+    ...(visitorSessionKey?{visitorSessionKey}:{}), ...(trackingEnabled===undefined?{}:{trackingEnabled}),
+    tokens:{name:visitorName||defaultTokens.name,self:speakerSelf,address:personAddress,
+      recipientSelf:relation==='ban'?'tui':personAddress,recipientAddress}
+  };
+}
+
 export function invitationRecipientText(text, context) {
   if (typeof text !== 'string') return text;
   return text.replace(/\{\{recipient\.(name|address)\}\}/g, (token, field, offset) => {

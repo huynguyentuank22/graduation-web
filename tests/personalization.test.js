@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readProfileData } from '../server/profile.js';
 import { resolveRecipient } from '../server/recipient-context.js';
-import { defaultContext, prepareFlow, invitationRecipientText } from '../src/dialogue/personalization.js';
+import { defaultContext, defaultVisitorContext, normalizeDefaultVisitorName, prepareFlow, invitationRecipientText } from '../src/dialogue/personalization.js';
 import { createDialogueEngine } from '../src/dialogue/engine.js';
 import { inspectDialogue } from '../src/dialogue/validate.js';
 import { createProgress } from '../src/experience/progress.js';
@@ -33,6 +33,25 @@ test('invitation uses greeting name only at explicit placeholders, with default 
  }
  assert.equal(invitationRecipientText('{{recipient.name}}',{}),'Bạn');
  assert.equal(invitationRecipientText('{{recipient.name}}',{tokens:{name:'<b>A & B</b>'}}),'<b>A & B</b>');
+});
+
+test('default visitor intake requires a normalized name and maps relationships to the right graph and pronouns',()=>{
+ assert.equal(normalizeDefaultVisitorName('  QA   Visitor  '),'QA Visitor');
+ assert.equal(normalizeDefaultVisitorName('  '),null);
+ assert.throws(()=>normalizeDefaultVisitorName('x'.repeat(81)));
+ for(const profile of ['huy','lina'])for(const [relation,type,address,hostSelf,guestSelf,guestAddress] of [
+  ['anh','senior','anh','em','anh','em'],['chi','senior','chị','em','chị','em'],
+  ['em','junior','em',profile==='huy'?'anh':'chị','em',profile==='huy'?'anh':'chị'],
+  ['ban','friend','bạn','tui','tui','bạn'],['thay','senior','thầy','em','thầy','em']
+ ]) {
+  const context=defaultVisitorContext(profile,{name:'  QA   Visitor ',relation});
+  assert.equal(context.dialogueType,type,`${profile}/${relation}`);
+  assert.equal(context.viewerName,'QA Visitor');assert.equal(context.viewerRelation,relation);
+  assert.deepEqual(context.tokens,{name:'QA Visitor',self:hostSelf,address,recipientSelf:guestSelf,recipientAddress:guestAddress});
+  const template=readProfileData(`dialogues/${type}.vi.json`,profile);
+  assert.equal(prepareFlow(template,context).dialogueType,type);
+ }
+ assert.throws(()=>defaultVisitorContext('huy',{name:'QA',relation:'teacher'}));
 });
 
 test('UI addresses use sender-to-recipient pronouns with sentence capitalization and safe fallback',()=>{

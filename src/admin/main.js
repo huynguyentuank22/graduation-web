@@ -107,6 +107,29 @@ async function customInputs(){
   if(!data.rows.length)content.append(el('p','Chưa có câu tự nhập được ghi nhận.'));
  }catch(error){content.textContent=error.message;}
 }
+async function defaultVisitorsAdmin(){
+ const profile=state.profile,d=modal('Khách link mặc định · '+profile),content=el('div');
+ content.append(el('p','Tên và xưng hô do khách tự khai; mỗi dòng là một lượt xem, không phải một người duy nhất. Lưu tối đa 90 ngày.'));
+ const list=el('div'),status=el('p','','status'),more=button('Tải thêm lượt xem',()=>{page++;void load(false);});
+ status.setAttribute('role','status');let page=0,busy=false;
+ const relations={anh:'Anh',chi:'Chị',em:'Em',ban:'Bạn',thay:'Thầy'},routes={anh:'senior',chi:'senior',thay:'senior',em:'junior',ban:'friend'};
+ async function load(reset){
+  if(busy)return;if(reset)page=0;busy=true;more.disabled=true;status.textContent='Đang tải…';
+  try{
+   const data=await api('default-visitors',{profile,params:{page}});if(!d.open||profile!==state.profile)return;
+   if(reset)list.replaceChildren();
+   for(const row of data.rows){
+    const card=el('section',undefined,'panel');
+    card.append(el('strong',row.viewer_name||'—'),el('p',`Quan hệ: ${relations[row.viewer_relation]||row.viewer_relation} · Hội thoại: ${routes[row.viewer_relation]||'—'}`),el('p',`${time(row.started_at)} · Hoạt động gần nhất: ${time(row.last_seen_at)}`),el('p',`Đang ở ${row.current_node_id} · ${row.completed?'Đã hoàn tất': 'Chưa hoàn tất'} · RSVP: ${row.latest_attendance_choice||'—'}`),button('Lịch sử phiên',()=>sessionDetail(row.id,'default')));
+    list.append(card);
+   }
+   if(reset&&!data.rows.length)list.append(el('p','Chưa có lượt xem nào gửi thông tin tên và quan hệ.'));
+   more.hidden=(page+1)*50>=data.count;status.textContent=`${data.count} lượt trong 90 ngày · Trang ${page+1}`;
+  }catch(error){if(d.open)status.textContent=error.message;}
+  finally{busy=false;more.disabled=false;}
+ }
+ content.append(status,list,more);d.append(content);void load(true);
+}
 async function importRecipients(file){
  const d=modal('Xem trước import người nhận'),content=el('div','Đang đối chiếu…');d.append(content);
  try{
@@ -204,13 +227,13 @@ async function dashboard({me:provided}={}){
  controls.append(profile,button('Tải lại',async function(){this.disabled=true;this.setAttribute('aria-busy','true');try{await load({announce:true,refreshSummary:true});}finally{this.disabled=false;this.removeAttribute('aria-busy');}}),button('Đăng xuất',async()=>{try{await api('logout',{method:'POST',body:{}});login();notify('Đã đăng xuất.');}catch(error){report(error.message,true);}}));bar.append(heading,controls);app.append(bar);
  if(!me.trackingEnabled)app.append(el('p','Ghi nhận tương tác đang tắt. Quản lý người nhận vẫn hoạt động; số liệu chỉ phản ánh các lần đã ghi trước đó.','notice'));
  stats=el('section',undefined,'stats');stats.setAttribute('aria-label','Tổng quan');app.append(stats,el('p','Các số trên tính theo mã người nhận của toàn bộ website đang chọn, không theo bộ lọc bên dưới. Các mốc tương tác, mở thiệp và hoàn tất có thể chồng nhau nên không cộng lại. Lựa chọn tham dự là câu trả lời gần nhất trên link, không xác nhận khách thực tế có mặt; link có thể được chuyển tiếp.','stats-help'));
- anonymousStats=el('section',undefined,'stats');anonymousStats.setAttribute('aria-label','Thống kê link default');app.append(el('h2','Link default · Thống kê ẩn danh trong 90 ngày'),anonymousStats,el('p','Tính riêng theo phiên của website đang chọn; không cộng vào người nhận hoặc khách sẽ đến phía trên. Tải lại cùng tab tiếp tục phiên; Home tạo phiên mới, tab mới hoặc phiên hết hạn có thể được tính thêm. Đây không phải số người duy nhất. Gồm link không có mã và link sai/vô hiệu hóa được chuyển về mặc định. Không tự thu thập tên hay IP. Câu tự nhập được lưu 90 ngày.','stats-help'));
+ anonymousStats=el('section',undefined,'stats');anonymousStats.setAttribute('aria-label','Thống kê link mặc định');app.append(el('h2','Link mặc định · Thống kê lượt xem trong 90 ngày'),anonymousStats,el('p','Tính riêng theo phiên của website đang chọn; không cộng vào người nhận hoặc khách sẽ đến phía trên. Tải lại cùng tab tiếp tục phiên; Home tạo phiên mới, tab mới hoặc phiên hết hạn có thể được tính thêm. Đây không phải số người duy nhất. Tên và xưng hô trong mục Khách link mặc định do người xem tự khai; không thu IP. Câu tự nhập cũng được lưu 90 ngày.','stats-help'));
  const panel=el('section',undefined,'panel'),filters=el('form',undefined,'filters');const search=field('Tìm tên','search',state.search);search.querySelector('input').required=false;
  const kind=select('Nhóm','kind',[['','Tất cả'],['friend','Bạn bè'],['senior','Senior'],['junior','Junior']],state.kind),active=select('Trạng thái','active',[['','Tất cả'],['true','Hoạt động'],['false','Vô hiệu hóa']],state.active),stage=select('Tiến trình','stage',[['','Tất cả'],['unopened','Chưa tương tác'],['opened','Đã tương tác'],['invitation','Đã mở thiệp'],['completed','Đã hoàn tất']],state.stage);
  const attendance=select('Tham dự','attendance',[['','Tất cả'],['yes','Sẽ đến'],['maybe','Chưa chắc'],['no','Không đến']],state.attendance);
  const sent=select('Gửi thiệp','sent',[['','Tất cả'],['true','Đã gửi'],['false','Chưa gửi']],state.sent);
  const filter=el('button','Lọc');filter.type='submit';filters.append(search,kind,active,stage,attendance,sent,filter);filters.onsubmit=e=>{e.preventDefault();Object.assign(state,Object.fromEntries(new FormData(filters)),{page:0});void load();};
- const actions=el('div',undefined,'actions');actions.append(button('Lời chúc',wishesAdmin),button('Câu tự nhập',customInputs),button('Xuất CSV theo bộ lọc',exportLinks));const role=me.memberships.find(m=>m.profile_id===state.profile)?.role;
+ const actions=el('div',undefined,'actions');actions.append(button('Lời chúc',wishesAdmin),button('Khách link mặc định',defaultVisitorsAdmin),button('Câu tự nhập',customInputs),button('Xuất CSV theo bộ lọc',exportLinks));const role=me.memberships.find(m=>m.profile_id===state.profile)?.role;
  if(role!=='viewer'){
   actions.append(button('Thêm người nhận',()=>editRecipient(null),'primary'));
   const upload=el('input');upload.type='file';upload.accept='.json,application/json';upload.hidden=true;upload.onchange=()=>{if(upload.files[0])void importRecipients(upload.files[0]);upload.value='';};actions.append(button('Import JSON từ Excel',()=>upload.click()),upload);

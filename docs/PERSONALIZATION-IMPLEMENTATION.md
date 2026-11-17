@@ -8,9 +8,8 @@ Workbook nguồn: `outputs/dialogue-tree-v2/cay-hoi-thoai-v2.xlsm`. Đối chi�
 
 | Trường hợp | Kịch bản | Xưng hô |
 |---|---|---|
-| Có một mã `?to=` hợp lệ, tồn tại trong profile | Sheet `senior`, `junior` hoặc `friend` theo cột H sheet `Xưng hô` | Cột C–G của đúng dòng |
-| Không có `?to=` | Sheet `friend` | Mặc định: người mời `tui`, gọi khách `bạn`; khách `tui`, gọi người mời `bạn`; không chèn tên riêng |
-| Mã rỗng, sai cú pháp, không tồn tại trong profile hoặc có nhiều tham số `to` | Đề xuất fallback `friend`, cùng xưng hô mặc định | Không lấy tên/đại từ tùy ý từ URL; không mượn dòng của profile khác |
+| Có một mã `?to=` hợp lệ, tồn tại trong profile | Sheet `senior`, `junior` hoặc `friend` theo cột H sheet `Xưng hô` | Cột C–G của đúng dòng; không hiện form tự khai |
+| Không có `?to=`, mã rỗng/sai/không tồn tại hoặc trùng tham số | Form tự khai phase 31; anh/chị/thầy → `senior`, em → `junior`, bạn → `friend` | Tên và quan hệ đều bắt buộc; server validate, lưu anonymous session; không lấy tên/đại từ từ URL |
 
 Không dùng sheet `Cay hoi thoai` làm default hoặc nguồn fallback nữa. `Tat ca node` và `Duong noi` là snapshot cũ, không lấn át ba sheet đã được chỉ định. `friend` là tên nhóm thống nhất, không đổi thành `friends`. `senior` có thể chứa người nhận gọi là thầy; không tự tạo nhóm `teachers`. Có dòng `friend` xưng con/mẹ: giữ phân nhóm do chủ thiệp nhập, không suy ra nhóm từ tuổi, tên hoặc đại từ.
 

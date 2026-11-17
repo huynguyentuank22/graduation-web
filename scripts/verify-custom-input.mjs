@@ -7,6 +7,16 @@ import {prepareFlow} from '../src/dialogue/personalization.js';
 
 const servers=['huy','lina'].map((profile,i)=>spawn(process.execPath,['scripts/dev.mjs'],{env:{...process.env,PORT:String(8066+i),INVITATION_PROFILE:profile},stdio:'ignore'}));
 let browser;
+async function beginDefault(page,profile,flow,state){
+ await page.goto(`http://127.0.0.1:${profile==='huy'?8066:8067}`);
+ await page.locator('input[name="viewerName"]').fill(`QA ${profile}`);
+ await page.locator('select[name="viewerRelation"]').selectOption('ban');
+ await page.getByRole('button',{name:'Bắt đầu hội thoại',exact:true}).click();
+ const visitorSessionKey=await page.evaluate(profile=>JSON.parse(sessionStorage.getItem(`graduation:default-visitor:${profile}`)).visitorSessionKey,profile);
+ await page.evaluate(({profile,visitorSessionKey,flow,state})=>localStorage.setItem(`graduation:v3:${profile}:default-${visitorSessionKey}`,JSON.stringify({version:3,profileId:profile,recipientKey:'default',flowRevision:flow.contentRevision,...state})),{profile,visitorSessionKey,flow,state});
+ await page.reload();
+ return visitorSessionKey;
+}
 try{
  for(const port of [8066,8067])for(let i=0;i<80;i++){try{if((await fetch(`http://127.0.0.1:${port}`)).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
  browser=await chromium.launch({channel:process.platform==='win32'?'msedge':'chromium',headless:true});
@@ -14,11 +24,11 @@ try{
   const page=await browser.newPage(),events=[];let pending;
   const context={...defaultContext(profile),trackingEnabled:true};
   const flow=prepareFlow(readProfileData('dialogues/friend.vi.json',profile),context);
-  await page.addInitScript(({profile,revision})=>{localStorage.setItem(`graduation:v3:${profile}:default`,JSON.stringify({version:3,profileId:profile,recipientKey:'default',flowRevision:revision,currentNodeId:'greeting',phase:'pre_dialogue',invitationOpened:true,experienceCompleted:true,routingHistory:[]}));},{profile,revision:flow.contentRevision});
   await page.route('**/api/invitation-context*',r=>r.fulfill({json:context}));
   await page.route('**/api/interaction',r=>{const b=r.request().postDataJSON();if(b.events)events.push(...b.events);return r.fulfill({json:b.action==='start'?{sessionId:'11111111-1111-4111-8111-111111111111',token:'a'.repeat(43)}:{}});});
   await page.route('**/api/dialogue/route',r=>{pending=r;});
-  await page.goto(`http://127.0.0.1:${8066+i}`);await page.getByRole('textbox').fill('<img src=x onerror=window.inputXss=1>');
+  const visitorSessionKey=await beginDefault(page,profile,flow,{currentNodeId:'greeting',phase:'pre_dialogue',invitationOpened:true,experienceCompleted:true,routingHistory:[]});
+  await page.getByRole('textbox').fill('<img src=x onerror=window.inputXss=1>');
   await page.getByRole('button',{name:'Gửi',exact:true}).click();
   await expect.poll(()=>events.filter(e=>e.type==='custom_input').length).toBe(1);
   assert.equal(events.find(e=>e.type==='custom_input').inputText,'<img src=x onerror=window.inputXss=1>');
@@ -49,11 +59,10 @@ try{
   await page.close();
   for(const viewport of [{width:800,height:900},{width:390,height:844}])for(const variant of end.variants){
   const variantPage=await browser.newPage({viewport});
-  await variantPage.addInitScript(({profile,revision,end,variant})=>{localStorage.setItem(`graduation:v3:${profile}:default`,JSON.stringify({version:3,profileId:profile,recipientKey:'default',flowRevision:revision,currentNodeId:end.id,phase:'completed',invitationOpened:true,experienceCompleted:true,routingHistory:variant.whenVisited}));},{profile,revision:flow.contentRevision,end,variant});
   const views=[];
   await variantPage.route('**/api/invitation-context*',r=>r.fulfill({json:context}));
   await variantPage.route('**/api/interaction',r=>{const b=r.request().postDataJSON();views.push(...(b.events||[]));return r.fulfill({json:b.action==='start'?{sessionId:'11111111-1111-4111-8111-111111111111',token:'a'.repeat(43)}:{}});});
-  await variantPage.goto(`http://127.0.0.1:${8066+i}`);await expect.poll(()=>views.find(e=>e.type==='node_view')?.details.sourceNodeId).toBe(variant.id);
+  const variantVisitorKey=await beginDefault(variantPage,profile,flow,{currentNodeId:end.id,phase:'completed',invitationOpened:true,experienceCompleted:true,routingHistory:variant.whenVisited});await expect.poll(()=>views.find(e=>e.type==='node_view')?.details.sourceNodeId).toBe(variant.id);
   await expect(variantPage.locator('.dialogue-end-note')).toHaveText('Hết òi, quay lại từ đầu nha');
   assert.ok(await variantPage.locator('.dialogue-end-note').evaluate(n=>{
    const content=n.parentElement,box=content.getBoundingClientRect(),note=n.getBoundingClientRect();
@@ -71,7 +80,7 @@ try{
   await expect(variantPage.locator('.dialogue-end-note')).toHaveCount(0);
   await expect(variantPage.locator('#app')).toHaveAttribute('data-node-id',flow.startNodeId);
   await expect(variantPage.getByRole('button',{name:'Home',exact:true})).toBeVisible();
-  assert.equal(await variantPage.evaluate(profile=>JSON.parse(localStorage.getItem(`graduation:v3:${profile}:default`)).experienceCompleted,profile),true);
+  assert.equal(await variantPage.evaluate(({profile,visitorSessionKey})=>JSON.parse(localStorage.getItem(`graduation:v3:${profile}:default-${visitorSessionKey}`)).experienceCompleted,{profile,visitorSessionKey:variantVisitorKey}),true);
   await variantPage.close();
   }
  }
@@ -79,12 +88,17 @@ try{
  await page.route('**/api/admin?**',r=>{
   const action=new URL(r.request().url()).searchParams.get('action');
   const row={session_id:'test-session',sequence:1,input_node_id:'greet_input',input_text:'<img src=x onerror=window.inputXss=1>',received_at:'2026-11-17T01:00:00Z',source:'default'};
-  const json=action==='me'?{email:'test@example.invalid',memberships:[{profile_id:'huy',role:'viewer'}],trackingEnabled:true}:action==='recipients'?{rows:[],count:0,page:0,role:'viewer'}:action==='custom-inputs'?{rows:[{...row,result:{outcome:'cancelled'}}]}:action==='session-detail'?{events:[{...row,event_id:'test',type:'node_view',from_node_id:'experience_complete',node_id:'experience_complete',details:{sourceNodeId:'end_yes'}}]}:{anonymous:{}};
+  const json=action==='me'?{email:'test@example.invalid',memberships:[{profile_id:'huy',role:'viewer'}],trackingEnabled:true}:action==='recipients'?{rows:[],count:0,page:0,role:'viewer'}:action==='custom-inputs'?{rows:[{...row,result:{outcome:'cancelled'}}]}:action==='default-visitors'?{rows:[{id:'11111111-1111-4111-8111-111111111111',viewer_name:'<img src=x onerror=window.visitorXss=1>',viewer_relation:'em',started_at:'2026-11-17T01:00:00Z',last_seen_at:'2026-11-17T01:01:00Z',current_node_id:'junior_intro',completed:false,latest_attendance_choice:null}],count:1,page:0}:action==='session-detail'?{events:[{...row,event_id:'test',type:'node_view',from_node_id:'experience_complete',node_id:'experience_complete',details:{sourceNodeId:'end_yes'}}]}:{anonymous:{}};
   return r.fulfill({json});
  });
  await page.goto('http://127.0.0.1:8066/admin');await page.getByRole('button',{name:'Câu tự nhập',exact:true}).click();
  await expect(page.locator('dialog pre')).toHaveText('<img src=x onerror=window.inputXss=1>');assert.equal(await page.evaluate(()=>window.inputXss),undefined);await expect(page.locator('dialog img')).toHaveCount(0);
  await expect(page.locator('dialog')).toContainText('Đã hủy xử lý');
  await page.getByRole('button',{name:'Lịch sử phiên',exact:true}).click();await expect(page.locator('dialog').last().locator('pre')).toContainText('end_yes');
+ await page.locator('dialog').last().getByRole('button',{name:'Đóng',exact:true}).click();
+ await page.locator('dialog').last().getByRole('button',{name:'Đóng',exact:true}).click();
+ await page.getByRole('button',{name:'Khách link mặc định',exact:true}).click();
+ const visitors=page.locator('dialog').last();await expect(visitors).toContainText('<img src=x onerror=window.visitorXss=1>');await expect(visitors).toContainText('Hội thoại: junior');
+ assert.equal(await page.evaluate(()=>window.visitorXss),undefined);await expect(visitors.locator('img')).toHaveCount(0);
  console.log('Custom input submission before routing and safe admin rendering passed.');
 }finally{await browser?.close();servers.forEach(server=>server.kill());}

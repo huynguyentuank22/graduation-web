@@ -35,6 +35,7 @@ try {
   });
   await page.route('**/api/invitation-context*',r=>r.fulfill({status:503,json:{}}));
   await page.goto(`http://127.0.0.1:${port}`);
+  await page.locator('input[name="viewerName"]').fill(`QA iPhone ${profile}`);await page.locator('select[name="viewerRelation"]').selectOption('ban');await page.getByRole('button',{name:'Bắt đầu hội thoại',exact:true}).click();
   await expect(page.locator('.scene')).toBeVisible({timeout:15000});
   for(let i=0;i<150;i++) {
    if(await page.locator('.invitation-card').count()) break;

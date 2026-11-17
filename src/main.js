@@ -3,7 +3,7 @@ import { normalizeMessage } from './dialogue/input.js';
 import { createDialogueEngine } from './dialogue/engine.js';
 import { inspectDialogue } from './dialogue/validate.js';
 import { createProgress } from './experience/progress.js';
-import { defaultContext, prepareFlow, invitationRecipientText } from './dialogue/personalization.js';
+import { defaultContext, defaultVisitorContext, normalizeDefaultVisitorName, prepareFlow, invitationRecipientText } from './dialogue/personalization.js';
 import { createInteractionRecorder } from './experience/tracking.js';
 import { downloadInvitation, prepareInvitationFile, saveInvitationFile, usesAppleSave } from './invitation-download.js';
 import { createGuestbook } from './guestbook.js';
@@ -69,6 +69,60 @@ const formatDate = value => new Intl.DateTimeFormat('vi-VN', {
   weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
 }).format(new Date(`${value}T00:00:00Z`));
 
+function readDefaultVisitorSession(profileId,store) {
+  const key=`graduation:default-visitor:${profileId}`;
+  try {
+    const navigation=performance.getEntriesByType('navigation')[0]?.type;
+    if(navigation!=='reload') {store?.removeItem(key);return null;}
+    const saved=JSON.parse(store?.getItem(key)||'null');
+    if(saved?.version!==1||!Number.isFinite(saved.createdAt)||Date.now()-saved.createdAt>86400000)return null;
+    if(!defaultVisitorContext(profileId,saved).viewerName)return null;
+    return saved;
+  } catch {return null;}
+}
+
+function askDefaultVisitor(profile,copy,assets,trackingEnabled,store) {
+  if(!copy?.relations||typeof copy.relationLabel!=='string')throw Error('Thiếu nội dung form người xem mặc định');
+  const screen=el('section','','default-visitor-screen');
+  if(assets['BG-01'])screen.style.backgroundImage=`url("${assets['BG-01']}")`;
+  document.documentElement.classList.add('default-visitor-active');
+  document.documentElement.style.setProperty('--default-visitor-background',`url("${assets['BG-01']}")`);
+  const panel=el('section','','default-visitor-panel');
+  const fitScreen=()=>{
+    screen.style.height=`${window.visualViewport?.height||innerHeight}px`;
+    const style=getComputedStyle(screen),width=screen.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),height=screen.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+    panel.style.transform=`translate(-50%,-50%) scale(${Math.min(1,width/Math.max(1,panel.offsetWidth),height/Math.max(1,panel.offsetHeight))})`;
+  };
+  panel.append(el('h1',copy.title),el('p',copy.intro));
+  const form=document.createElement('form');form.className='default-visitor-form';
+  const nameLabel=el('label',copy.nameLabel),nameInput=document.createElement('input');
+  nameInput.type='text';nameInput.name='viewerName';nameInput.autocomplete='name';nameInput.placeholder=copy.namePlaceholder||'';nameInput.maxLength=160;nameInput.required=true;nameInput.setAttribute('aria-label',copy.nameLabel);nameLabel.append(nameInput);
+  const relationLabel=el('label',copy.relationLabel),relationSelect=document.createElement('select');
+  relationSelect.name='viewerRelation';relationSelect.required=true;relationSelect.setAttribute('aria-label',copy.relationLabel);
+  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=copy.relationPlaceholder||copy.relationLabel;relationSelect.append(placeholder);
+  for(const [value,label] of Object.entries(copy.relations)){const option=document.createElement('option');option.value=value;option.textContent=label;relationSelect.append(option);}
+  relationLabel.append(relationSelect);
+  const status=el('p','','default-visitor-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+  const submit=el('button',copy.submit,'primary-button');submit.type='submit';
+  form.append(nameLabel,relationLabel,status,submit);panel.append(form);screen.append(panel);app.replaceChildren(screen);
+  fitScreen();const fitObserver=new ResizeObserver(fitScreen);fitObserver.observe(panel);
+  window.addEventListener('resize',fitScreen);window.visualViewport?.addEventListener('resize',fitScreen);
+  document.fonts.ready.then(fitScreen);
+  nameInput.focus({preventScroll:true});
+  return new Promise(resolve=>form.addEventListener('submit',event=>{
+    event.preventDefault();if(!form.reportValidity())return;
+    let name;
+    try{name=normalizeDefaultVisitorName(nameInput.value);if(!name)throw Error('Name required');}catch{status.textContent=nameInput.value.trim()?copy.nameTooLong:copy.nameRequired;nameInput.focus();return;}
+    const visitor={version:1,name,relation:relationSelect.value,visitorSessionKey:crypto.randomUUID(),createdAt:Date.now()};
+    submit.disabled=true;status.textContent='';
+    window.removeEventListener('resize',fitScreen);window.visualViewport?.removeEventListener('resize',fitScreen);
+    fitObserver.disconnect();
+    document.documentElement.classList.remove('default-visitor-active');document.documentElement.style.removeProperty('--default-visitor-background');
+    try{store?.setItem(`graduation:default-visitor:${profile.id}`,JSON.stringify(visitor));}catch{/* This tab can continue without storage. */}
+    resolve(visitor);
+  }));
+}
+
 try {
   const [event, characters, assets, ui, responseBanks, profile, parking] = await Promise.all([
     fetchJson('./src/data/event.json'),
@@ -88,6 +142,12 @@ try {
     if (candidate.profileId !== profile.id || !['friend','senior','junior'].includes(candidate.dialogueType) || typeof candidate.recipientKey !== 'string' || candidate.recipientKey.length > 100 || !/^(?:default|[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(candidate.recipientKey)) throw Error('Invalid context');
     context = candidate;
   } catch { personalizationUnavailable=new URLSearchParams(location.search).has('to'); /* Never guess recipient identity when lookup fails. */ }
+  if(context.recipientKey==='default') {
+    let visitorStore;try{visitorStore=window.sessionStorage;}catch{/* Intake can still run without tab storage. */}
+    const saved=readDefaultVisitorSession(profile.id,visitorStore);
+    const visitor=saved||await askDefaultVisitor(profile,ui.defaultVisitor,assets,context.trackingEnabled,visitorStore);
+    context=defaultVisitorContext(profile.id,{...visitor,trackingEnabled:context.trackingEnabled});
+  }
   const template = await fetchJson(`./src/data/dialogues/${context.dialogueType}.vi.json`);
   let flow;
   try { flow = prepareFlow(template, context); }
@@ -98,7 +158,8 @@ try {
   if (report.warnings.length) console.warn('Cảnh báo hội thoại:', report.warnings);
   let storage;
   try { storage = window.localStorage; } catch { /* In-memory progress works without storage. */ }
-  const progress = createProgress(flow, profile.id, storage, { recipientKey: context.recipientKey });
+  const progressKey=context.visitorSessionKey?`default-${context.visitorSessionKey}`:context.recipientKey;
+  const progress = createProgress(flow, profile.id, storage, { recipientKey: context.recipientKey,progressKey });
   const engine = createDialogueEngine(flow, {
     banks: responseBanks.banks,
     initialNodeId: progress.get().currentNodeId,

@@ -1,7 +1,17 @@
 import { chromium, expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
+import {defaultVisitorContext,prepareFlow} from '../src/dialogue/personalization.js';
+import {readProfileData} from '../server/profile.js';
 const browser=await chromium.launch({channel:process.platform==='win32'?'msedge':'chromium',headless:true});
+async function submitDefaultIntake(page,name='QA UI',relation='ban'){
+ await expect(page.locator('.default-visitor-screen')).toBeVisible();
+ await page.locator('input[name="viewerName"]').fill(name);
+ await page.locator('select[name="viewerRelation"]').selectOption(relation);
+ await page.getByRole('button',{name:'Bắt đầu hội thoại',exact:true}).click();
+ const profile=await (await page.request.get(new URL('/src/data/profile.json',page.url()).toString())).json();
+ return page.evaluate(profileId=>JSON.parse(sessionStorage.getItem(`graduation:default-visitor:${profileId}`)).visitorSessionKey,profile.id);
+}
 async function assertChoicesAtBottom(page) {
  const layout=await page.locator('.dialogue-content:has(.choice-list)').evaluate(content=>{
   const choices=content.querySelector('.choice-list'),text=content.querySelector('.dialogue-text');
@@ -85,6 +95,21 @@ try {
   const baseUrl = new URL(process.env.UI_BASE_URL || 'http://127.0.0.1:8000');
   const runtimeFlow=await (await page.request.get(new URL('/src/data/dialogues/friend.vi.json',baseUrl).toString())).json();
   await page.goto(baseUrl.toString());
+  await expect(page.locator('.default-visitor-screen')).toBeVisible();
+  const intakeFit=await page.locator('.default-visitor-screen').evaluate(screen=>{
+   const select=screen.querySelector('select').getBoundingClientRect(),button=screen.querySelector('[type=submit]').getBoundingClientRect();
+   return {bottom:screen.getBoundingClientRect().bottom,height:innerHeight,gap:button.top-select.bottom};
+  });
+  assert.ok(intakeFit.bottom>=intakeFit.height-1,'intake background covers tall viewport');
+  assert.ok(intakeFit.gap<=17,'start button stays close to relationship field');
+  await expect(page.locator('.default-visitor-disclosure')).toHaveCount(0);
+  await expect(page.locator('input[name="viewerName"]')).toHaveAttribute('required','');
+  await expect(page.locator('select[name="viewerRelation"]')).toHaveAttribute('required','');
+  await page.getByRole('button',{name:'Bắt đầu hội thoại',exact:true}).click();
+  await expect(page.locator('.default-visitor-screen')).toBeVisible();
+  await page.locator('input[name="viewerName"]').fill('QA UI');
+  await page.locator('select[name="viewerRelation"]').selectOption('ban');
+  await page.getByRole('button',{name:'Bắt đầu hội thoại',exact:true}).click();
   await page.locator('.scene').waitFor();
   const sceneFit = await page.evaluate(() => {
    const app = document.querySelector('#app').getBoundingClientRect();
@@ -122,9 +147,9 @@ try {
    assert.ok(Math.abs(geometry.width-geometry.listWidth)<=1,`single ceremony should fill the card content width; card=${geometry.width}px list=${geometry.listWidth}px`);
   }
   await page.locator('.card-actions button:not(.download-invitation)').click();
-  await expect(page.locator('.experience-toolbar button')).toHaveCount(3);
+  await expect(page.locator('.experience-toolbar button')).toHaveCount(4);
   const toolbarLabels = await page.locator('.experience-toolbar button').evaluateAll(nodes => nodes.map(n=>n.getAttribute('aria-label')));
-  assert.deepEqual(toolbarLabels,['Home','Thiệp mời','Bãi giữ xe']);
+  assert.deepEqual(toolbarLabels,['Home','Thiệp mời','Bãi giữ xe','Lời chúc tốt nghiệp']);
   assert.ok(await page.locator('.toolbar-label').evaluateAll(nodes=>nodes.every(n=>n.getBoundingClientRect().width<=1)),'toolbar captions must be visually hidden');
   const beforeQuick = await page.locator('#app').getAttribute('data-node-id');
   const panelBeforeQuick = await page.locator('.dialogue-panel').elementHandle();
@@ -263,13 +288,15 @@ try {
  const page=await browser.newPage({reducedMotion:'reduce'});
  await page.route('**/api/dialogue/route',async r=>{await new Promise(resolve=>setTimeout(resolve,300));try{await r.fulfill({json:{responseNodeId:'greet_custom_tease'}});}catch{}});
  await page.goto((process.env.UI_BASE_URL || 'http://127.0.0.1:8000')+'/#invitation');
+ const visitorSessionKey=await submitDefaultIntake(page,'QA UI','ban');
  await expect(page.locator('.choice-list')).toBeVisible();
  await expect(page.locator('.invitation-card')).toHaveCount(0);
  await expect(page.locator('.skip-button')).toHaveCount(0);
- const flow=await (await page.request.get(new URL('/src/data/conversation.vi.json',page.url()).toString())).json();
  const profile=await (await page.request.get(new URL('/src/data/profile.json',page.url()).toString())).json();
+ const flow=prepareFlow(readProfileData('dialogues/friend.vi.json',profile.id),defaultVisitorContext(profile.id,{name:'QA UI',relation:'ban',visitorSessionKey}));
   const timingPage=await browser.newPage({reducedMotion:'no-preference'});
   await timingPage.goto(process.env.UI_BASE_URL || 'http://127.0.0.1:8000');
+  await submitDefaultIntake(timingPage);
   const question=timingPage.locator('.dialogue-text');
   const options=timingPage.locator('.choice-list');
   await expect(question).toHaveAttribute('aria-busy','true');
@@ -282,7 +309,7 @@ try {
   await timingPage.close();
   console.log('PASS choices reveal together after the question finishes typing');
  // A separate completed-viewer fixture tests abort during an entitled replay.
- await page.evaluate(({flow,profile})=>localStorage.setItem(`graduation:v3:${profile.id}:default`,JSON.stringify({version:3,profileId:profile.id,recipientKey:'default',flowRevision:flow.contentRevision,currentNodeId:flow.completionNodeId,phase:'completed',invitationOpened:true,experienceCompleted:true,lastPostChoice:'yes'})),{flow,profile});
+ await page.evaluate(({flow,profile,visitorSessionKey})=>localStorage.setItem(`graduation:v3:${profile.id}:default-${visitorSessionKey}`,JSON.stringify({version:3,profileId:profile.id,recipientKey:'default',flowRevision:flow.contentRevision,currentNodeId:flow.completionNodeId,phase:'completed',invitationOpened:true,experienceCompleted:true,lastPostChoice:'yes'})),{flow,profile,visitorSessionKey});
  await page.reload();
  await page.getByRole('button',{name:'Home',exact:true}).click();
  await page.getByLabel('Câu trả lời của bạn').fill('test');
@@ -304,13 +331,15 @@ try {
  for(const failAnimation of [false,true]) {
   const animated=await browser.newPage({reducedMotion:'no-preference'});
   const errors=[]; animated.on('pageerror',e=>errors.push(e.message));
-  await animated.addInitScript(({flow,profile,failAnimation})=>{
-   localStorage.setItem(`graduation:v3:${profile.id}:default`,JSON.stringify({version:3,profileId:profile.id,recipientKey:'default',flowRevision:flow.contentRevision,currentNodeId:flow.invitationNodeId,phase:'invitation_story',invitationOpened:false,experienceCompleted:false,lastPostChoice:null}));
+  await animated.addInitScript(failAnimation=>{
    if(failAnimation) Element.prototype.animate=()=>{throw Error('animation unavailable');};
-  },{flow,profile,failAnimation});
+  },failAnimation);
   await animated.goto(process.env.UI_BASE_URL || 'http://127.0.0.1:8000');
+  const animatedVisitorKey=await submitDefaultIntake(animated);
+  await animated.evaluate(({flow,profile,visitorSessionKey})=>localStorage.setItem(`graduation:v3:${profile.id}:default-${visitorSessionKey}`,JSON.stringify({version:3,profileId:profile.id,recipientKey:'default',flowRevision:flow.contentRevision,currentNodeId:flow.invitationNodeId,phase:'invitation_story',invitationOpened:false,experienceCompleted:false,lastPostChoice:null})),{flow,profile,visitorSessionKey:animatedVisitorKey});
+  await animated.reload();
   await animated.locator('.card-actions button:not(.download-invitation)').evaluate(button=>{button.click();button.click();});
-  await expect(animated.locator('.experience-toolbar button')).toHaveCount(3);
+  await expect(animated.locator('.experience-toolbar button')).toHaveCount(4);
   assert.equal(await animated.locator('#app').getAttribute('data-node-id'),flow.postInvitationStartNodeId);
   assert.deepEqual(errors,[]);
   await animated.close();

@@ -19,6 +19,17 @@ export async function testDatabase() {
  return db;
 }
 
+test('default visitor intake stores required name and allowlisted relation on anonymous sessions',async()=>{
+ const db=await testDatabase();
+ try{
+  const insert=(name,relation)=>db.query("insert into anonymous_sessions(id,profile_id,token_hash,flow_revision,graph_snapshot,current_node_id,started_from_beginning,viewer_name,viewer_relation) values($1,'huy',$2,'rev1','{}','start',true,$3,$4)",[randomUUID(),'a'.repeat(64),name,relation]);
+  const saved=await insert('QA Visitor','em');assert.equal(saved.rowCount,1);
+  await assert.rejects(insert('', 'ban'),e=>e.code==='23514');
+  await assert.rejects(insert('QA Visitor','teacher'),e=>e.code==='23514');
+  await db.query("insert into anonymous_sessions(id,profile_id,token_hash,flow_revision,graph_snapshot,current_node_id,started_from_beginning) values($1,'huy',$2,'rev1','{}','start',true)",[randomUUID(),'b'.repeat(64)]);
+ }finally{await db.close();}
+});
+
 test('guestbook ownership, atomic quotas, moderation, keyset paging and direct access',async()=>{
  const db=await testDatabase();
  try{

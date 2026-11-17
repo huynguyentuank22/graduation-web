@@ -1,8 +1,9 @@
 import {postInvitationNodes} from '../dialogue/invitation-navigation.js';
 // Durable progress contains only graph checkpoints and the latest local answer.
-export function createProgress(flow, profileId, storage, { recipientKey = 'default' } = {}) {
+export function createProgress(flow, profileId, storage, { recipientKey = 'default', progressKey = recipientKey } = {}) {
   if (!/^(?:default|[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(recipientKey) || recipientKey.length > 100) throw Error('Invalid recipient checkpoint key');
-  const key = `graduation:v3:${profileId}:${recipientKey}`;
+  if(typeof progressKey!=='string'||!progressKey.length||progressKey.length>120||!/^[a-z0-9-]+$/.test(progressKey))throw Error('Invalid progress key');
+  const key = `graduation:v3:${profileId}:${progressKey}`;
   const nodes = new Map(flow.nodes.map(node => [node.id, node]));
   const routingIds=new Set(flow.nodes.flatMap(n=>(n.variants||[]).flatMap(v=>v.whenVisited)));
   const post = postInvitationNodes(flow);

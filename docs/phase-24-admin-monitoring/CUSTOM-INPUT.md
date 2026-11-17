@@ -19,7 +19,7 @@ Theo yêu cầu mới, lưu nguyên văn câu hợp lệ khi khách bấm Gửi,
 - Nút Câu tự nhập hiện kết quả tương ứng; Lịch sử phiên đọc cả named/default, phân trang 100 event, thứ tự sequence, có profile scope. Lịch sử người nhận cũng hiện outcome và sourceNodeId. Nội dung render bằng textContent.
 
 - Migration `20261116174538_custom_input_logging.sql`: thêm hai cột nullable vào interaction_events và anonymous_events; mở rộng hai RPC ingest, giữ nguyên RLS và retention 90 ngày. Named events chỉ cho admin có membership của profile đọc; anonymous events chỉ qua server có kiểm tra quyền.
-- Link mặc định dùng phiên ẩn danh riêng, không tạo người nhận giả. Nội dung khách nhập có thể tự chứa thông tin cá nhân; không tự thu thập thêm tên/IP/fingerprint.
+- Link mặc định dùng phiên riêng, không tạo người nhận giả. Từ phase 31, khách bắt buộc khai tên/quan hệ trước hội thoại; dữ liệu lưu theo session. Câu tự nhập có thể tự chứa thông tin cá nhân. Không thu IP/fingerprint/raw URL. Thông tin tên/quan hệ tuân theo retention 90 ngày.
 - Lịch sử người nhận hiển thị câu nhập nguyên văn, cùng phiên, thời gian và các transition. Nút **Câu tự nhập** đọc 100 câu mới nhất của profile đang chọn, gồm cả link mặc định. Chỉ tải khi bấm nút, không làm nặng khởi tạo dashboard.
 - API dùng membership hiện hành và profile scope. UI dùng textContent, không render HTML từ câu nhập.
 

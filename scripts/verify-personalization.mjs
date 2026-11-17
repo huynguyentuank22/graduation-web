@@ -2,7 +2,7 @@ import { chromium, expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
-import { prepareFlow, invitationRecipientText } from '../src/dialogue/personalization.js';
+import { defaultVisitorContext, prepareFlow, invitationRecipientText } from '../src/dialogue/personalization.js';
 
 // Only anonymous fixtures enter browser tests. Never load the owner's registry.
 const people = {
@@ -24,6 +24,7 @@ try {
     const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(`${base}/?to=${kind}`);
+    await expect(page.locator('.default-visitor-screen')).toHaveCount(0);
     await page.locator('.dialogue-text').waitFor();
     const response=await page.request.get(`${base}/api/invitation-context?to=${kind}`);
     assert.match(response.headers()['cache-control'],/no-store/);
@@ -77,6 +78,13 @@ try {
    }
    for(const path of ['/private/recipients.json','/profiles/huy/recipients.vi.json','/src/data/recipients.vi.json']) assert.equal((await page.request.get(base+path)).status(),404);
    await page.close();
+   const intake=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),intakeErrors=[];intake.on('pageerror',error=>intakeErrors.push(error.message));
+   await intake.goto(base);await expect(intake.locator('.default-visitor-screen')).toBeVisible();
+   await intake.locator('input[name="viewerName"]').fill('QA Em');await intake.locator('select[name="viewerRelation"]').selectOption('em');
+   await intake.getByRole('button',{name:'Bắt đầu hội thoại',exact:true}).click();
+   const visitorContext=defaultVisitorContext(profile,{name:'QA Em',relation:'em'}),juniorTemplate=JSON.parse(await readFile(`profiles/${profile}/dialogues/junior.vi.json`,'utf8')),visitorFlow=prepareFlow(juniorTemplate,visitorContext);
+   await expect(intake.locator('.default-visitor-screen')).toHaveCount(0);await expect(intake.locator('.dialogue-text')).toHaveText(visitorFlow.nodes.find(n=>n.id===visitorFlow.startNodeId).text);
+   assert.deepEqual(intakeErrors,[]);await intake.close();console.log(`PASS ${profile}/default intake: required identity and em → junior`);
   } finally { child.kill(); }
  }
 } finally { await browser.close(); }

@@ -5,6 +5,18 @@
   "openInvitation": "Mở thiệp mời",
   "replay": "Xem lại hội thoại",
   "invitationEyebrow": "Thân mời {{recipient.name}} đến chung vui",
+  "defaultVisitor": {
+    "title": "Trước khi bắt đầu",
+    "intro": "Cho Huy biết một chút về bạn nha!",
+    "nameLabel": "Tên của bạn",
+    "namePlaceholder": "Nhập tên gọi",
+    "relationLabel": "Bạn là gì của Huy?",
+    "relationPlaceholder": "Chọn cách xưng hô",
+    "relations": {"anh":"Anh","chi":"Chị","em":"Em","ban":"Bạn","thay":"Thầy"},
+    "submit": "Bắt đầu hội thoại",
+    "nameTooLong": "Tên tối đa 80 ký tự nha!",
+    "nameRequired": "Bạn nhập tên giúp Huy nha!"
+  },
   "chooseCeremony": "{{recipient.address}} ghé buổi nào thuận tiện cũng được, Huy đều có mặt để đón {{recipient.name}}.",
   "venue": "Địa điểm",
   "contacts": "Liên hệ khi tới",

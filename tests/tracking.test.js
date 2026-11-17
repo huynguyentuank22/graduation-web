@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readProfileData } from '../server/profile.js';
-import { prepareFlow, defaultContext } from '../src/dialogue/personalization.js';
+import { prepareFlow, defaultContext, defaultVisitorContext } from '../src/dialogue/personalization.js';
 import { createInteractionRecorder } from '../src/experience/tracking.js';
-import { trackingGraph } from '../server/tracking.js';
+import { startVisit, trackingGraph } from '../server/tracking.js';
 import { importDiff, signPlan, verifyPlan } from '../server/recipient-import.js';
 import { exportCsv } from '../src/admin/csv.js';
 import adminHandler from '../api/admin.js';
@@ -80,6 +80,36 @@ test('anonymous recorder keeps start credentials across retry/reload and separat
  assert.ok(calls.some(c=>c.action==='anonymous-events'));assert.equal(starts[0].code,'default');
  restored.replay();await pause(30);assert.notEqual(calls.filter(c=>c.action==='start').at(-1).startId,starts[0].startId);restored.stop();
  assert.ok(calls.every(c=>!('name' in c)&&!('ip' in c)&&!('message' in c)));
+});
+test('default visitor identity travels with anonymous start without entering event payloads',async()=>{
+ const context={...defaultVisitorContext('huy',{name:'QA Visitor',relation:'em',visitorSessionKey:'11111111-1111-4111-8111-111111111111'}),trackingEnabled:true};
+ const flow=prepareFlow(readProfileData('dialogues/junior.vi.json','huy'),context),calls=[];
+ const recorder=createInteractionRecorder({context,flow,banks:readProfileData('response-bank.vi.json','huy').banks,initialNodeId:flow.startNodeId,storage:null,request:async(_,args)=>{const body=JSON.parse(args.body);calls.push(body);return {ok:true,status:200,json:async()=>body.action==='start'?{sessionId:'visit',token:'token'}:{}};}});
+ recorder.activate();await pause(20);recorder.stop();
+ const start=calls.find(body=>body.action==='start');assert.equal(start.viewerName,'QA Visitor');assert.equal(start.viewerRelation,'em');assert.equal(start.code,'default');
+ assert.ok(calls.filter(body=>body.events).every(body=>body.events.every(event=>!Object.hasOwn(event,'viewerName')&&!Object.hasOwn(event,'viewerRelation'))));
+});
+test('anonymous start rejects missing names and relationships before database access',async()=>{
+ const previous=process.env.INVITATION_TRACKING_ENABLED;process.env.INVITATION_TRACKING_ENABLED='true';
+ const base={code:'default',startId:'11111111-1111-4111-8111-111111111111',startToken:'a'.repeat(43),flowRevision:'rev',initialNodeId:'greeting'};
+ try{
+  for(const metadata of [{viewerName:'',viewerRelation:'ban'},{viewerName:'   ',viewerRelation:'em'},{viewerName:'QA',viewerRelation:'teacher'},{viewerName:'QA'}])
+   await assert.rejects(startVisit({...base,...metadata},'huy',{}),error=>error.status===400);
+ }finally{if(previous===undefined)delete process.env.INVITATION_TRACKING_ENABLED;else process.env.INVITATION_TRACKING_ENABLED=previous;}
+});
+test('anonymous session retries keep the visitor name and relationship immutable',async()=>{
+ const previous=process.env.INVITATION_TRACKING_ENABLED;process.env.INVITATION_TRACKING_ENABLED='true';
+ const context=defaultVisitorContext('huy',{name:'QA Visitor',relation:'em'}),flow=prepareFlow(readProfileData('dialogues/junior.vi.json','huy'),context),rows=new Map();
+ const db={from(table){assert.equal(table,'anonymous_sessions');return {
+  upsert(row){if(!rows.has(row.id))rows.set(row.id,{...row,expires_at:new Date(Date.now()+86400000).toISOString()});return Promise.resolve({data:null,error:null});},
+  select(){const filters={};const query={eq(field,value){filters[field]=value;return query;},single(){const row=[...rows.values()].find(item=>Object.entries(filters).every(([field,value])=>item[field]===value));return Promise.resolve({data:row||null,error:row?null:{message:'missing'}});}};return query;}
+ };}};
+ const body={code:'default',startId:'22222222-2222-4222-8222-222222222222',startToken:'b'.repeat(43),flowRevision:flow.contentRevision,initialNodeId:flow.startNodeId,viewerName:'QA Visitor',viewerRelation:'em'};
+ try{
+  const first=await startVisit(body,'huy',db),retry=await startVisit(body,'huy',db);assert.equal(retry.sessionId,first.sessionId);
+  await assert.rejects(startVisit({...body,viewerName:'Changed Name'},'huy',db),error=>error.status===409);
+  const saved=rows.get(body.startId);assert.equal(saved.viewer_name,'QA Visitor');assert.equal(saved.viewer_relation,'em');
+ }finally{if(previous===undefined)delete process.env.INVITATION_TRACKING_ENABLED;else process.env.INVITATION_TRACKING_ENABLED=previous;}
 });
 test('lost network acknowledgement retries the same event IDs without blocking subsequent navigation',async()=>{
  const f=fixture(),calls=[];let attempts=0;

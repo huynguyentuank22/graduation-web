@@ -8,12 +8,13 @@ try {
   for (const [profile, port] of [['huy',8061],['lina',8062]]) {
     for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
       const page = await browser.newPage({ viewport, reducedMotion:'reduce', acceptDownloads:true });
-      const recipientName=viewport.width===1440?'Trung Kiên & <b>Test</b>':'bạn';
+      const recipientName=viewport.width===1440?'Trung Kiên & <b>Test</b>':'QA Download';
       await page.route('**/api/invitation-context*', route => viewport.width===1440
         ? route.fulfill({json:{profileId:profile,recipientKey:'qa-recipient',dialogueType:'friend',
           tokens:{name:recipientName,self:'tui',address:'bạn',recipientSelf:'tui',recipientAddress:'bạn'}}})
         : route.fulfill({status:503,json:{}}));
       await page.goto(`http://127.0.0.1:${port}${viewport.width===1440?'/?to=qa-recipient':''}`);
+      if(viewport.width!==1440){await page.locator('input[name="viewerName"]').fill('QA Download');await page.locator('select[name="viewerRelation"]').selectOption('ban');await page.getByRole('button',{name:'Bắt đầu hội thoại',exact:true}).click();}
       for(let guard=0;guard<100;guard++) {
         if(await page.locator('.invitation-card').count()) break;
         if(await page.locator('.choice-button:visible').count()) await page.locator('.choice-button:visible').first().click();
