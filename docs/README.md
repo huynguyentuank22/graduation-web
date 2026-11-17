@@ -1,5 +1,20 @@
 # Lộ trình dự án
 
+## Bảng lưu bút V4 — triển khai local và Supabase
+
+Nguồn mới: [SPEC-v4](SPEC-v4.md). Đã được giao triển khai phase27–30; [V4-IMPLEMENTATION](V4-IMPLEMENTATION.md) ghi quyết định hiện hành. Gửi lời chúc công khai ngay, admin có thể ẩn. Bằng chứng tại [RESULTS](phase-30-v4-guestbook-integration-qa/RESULTS.md), vận hành tại [OPERATIONS](phase-30-v4-guestbook-integration-qa/OPERATIONS.md). Chưa push/deploy V4.
+
+| Phase | Phạm vi | Công việc | Quy tắc | Kế hoạch |
+| --- | --- | --- | --- | --- |
+| 27 | Contract, UX, privacy và quyết định moderation | [TASKS](phase-27-v4-guestbook-contract/TASKS.md) | [RULES](phase-27-v4-guestbook-contract/RULES.md) | [PLANS](phase-27-v4-guestbook-contract/PLANS.md) |
+| 28 | Supabase, API, limiter chung, ownership và admin moderation | [TASKS](phase-28-v4-guestbook-backend/TASKS.md) | [RULES](phase-28-v4-guestbook-backend/RULES.md) | [PLANS](phase-28-v4-guestbook-backend/PLANS.md) |
+| 29 | Bốn icon, board/composer/edit, frontend admin và art | [TASKS](phase-29-v4-guestbook-ui-assets/TASKS.md) | [RULES](phase-29-v4-guestbook-ui-assets/RULES.md) | [PLANS](phase-29-v4-guestbook-ui-assets/PLANS.md) |
+| 30 | Copy sáu bộ thoại, compatibility V3, QA và vận hành | [TASKS](phase-30-v4-guestbook-integration-qa/TASKS.md) | [RULES](phase-30-v4-guestbook-integration-qa/RULES.md) | [PLANS](phase-30-v4-guestbook-integration-qa/PLANS.md) |
+
+Thứ tự 27 → 28 → 29 → 30; art và thiết kế compatibility có thể chuẩn bị song song sau contract. Checklist chỉ đánh dấu khi có bằng chứng; RESULTS ghi những mục chưa nghiệm thu, publish cần chỉ định riêng.
+
+## Các phase nền
+
 | Phase | Nội dung | Tài liệu |
 | --- | --- | --- |
 | 01 | Định hướng hình ảnh | [phase-01-art-direction](phase-01-art-direction/PLANS.md) |

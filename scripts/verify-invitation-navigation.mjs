@@ -30,6 +30,18 @@ try{
   await page.getByRole('button',{name:'Thiệp mời',exact:true}).click();await expect(page.locator('.card-actions button').first()).toHaveText('Đóng thiệp');
   await page.locator('.card-actions button').first().click();await expect(page.locator('#app')).toHaveAttribute('data-node-id',flow.postInvitationStartNodeId);
   const stored=await page.evaluate(profile=>JSON.parse(localStorage.getItem(`graduation:v3:${profile}:qa-recipient`)),profile);assert.equal(stored.experienceCompleted,false);
-  await page.close();console.log(`PASS invitation shortcut ${profile}/${kind}`);
+  // All four toolbar introductions are graph nodes, including wishes after parking.
+  await page.locator('.choice-button').first().click();
+  const visited=[];
+  for(let guard=0;guard<35;guard++){
+   const id=await page.locator('#app').getAttribute('data-node-id');if(visited.at(-1)!==id)visited.push(id);
+   if(id===flow.completionNodeId)break;
+   await page.waitForTimeout(200);await page.locator('.continue-button').click();
+  }
+  assert.ok(visited.includes('post_toolbar_wishes'));
+  assert.equal(visited[visited.indexOf('post_toolbar_parking')+1],'post_toolbar_wishes');
+  assert.equal(visited[visited.indexOf('post_toolbar_wishes')+1],flow.completionNodeId);
+  await expect.poll(()=>events.some(e=>e.type==='transition'&&e.nodeId==='post_toolbar_wishes')).toBe(true);
+  await page.close();console.log(`PASS invitation shortcut and four toolbar nodes ${profile}/${kind}`);
  }
 }finally{await browser?.close();servers.forEach(s=>s.kill());}

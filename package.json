@@ -17,7 +17,8 @@
     "import:recipients": "node scripts/import-recipients.mjs",
     "test:supabase": "node scripts/verify-supabase.mjs",
     "test:custom-input": "node scripts/verify-custom-input.mjs",
-    "test:invitation-navigation": "node scripts/verify-invitation-navigation.mjs"
+    "test:invitation-navigation": "node scripts/verify-invitation-navigation.mjs",
+    "test:guestbook": "node scripts/verify-guestbook.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.16",

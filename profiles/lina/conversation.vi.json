@@ -484,7 +484,7 @@
       "type": "dialogue",
       "next": "post_toolbar_home",
       "speakerId": "lina",
-      "text": "À khoan, trước khi kết thúc, tui đã để sẵn 3 nút nhỏ ở góc phải để bạn tiện theo dõi lại thông tin nếu cần nè.",
+      "text": "À khoan, trước khi kết thúc, tui đã để sẵn 4 nút nhỏ ở góc phải để bạn tiện theo dõi lại thông tin nếu cần nè.",
       "portraitMood": "neutral"
     },
     {
@@ -506,9 +506,17 @@
     {
       "id": "post_toolbar_parking",
       "type": "dialogue",
-      "next": "experience_complete",
+      "next": "post_toolbar_wishes",
       "speakerId": "lina",
       "text": "Nút Bãi đậu xe có một vài gợi ý chỗ gửi xe để bạn tham khảo. Hôm đó chắc bãi gửi xe sẽ đông và chật lắm nên nếu được, bạn ưu tiên gửi xe trong trường hoặc đi chung xe với mọi người cho tiện nha!",
+      "portraitMood": "neutral"
+    },
+    {
+      "id": "post_toolbar_wishes",
+      "type": "dialogue",
+      "next": "experience_complete",
+      "speakerId": "lina",
+      "text": "Nút Lời chúc mở bảng lưu bút để bạn gửi lời chúc cho tui, hoặc đọc những lời nhắn mọi người đã ghim trên bảng nha!",
       "portraitMood": "neutral"
     },
     {
@@ -546,10 +554,21 @@
       ]
     }
   ],
-  "contentRevision": "personalized-46d03627e5a2-3:friend",
+  "contentRevision": "personalized-41e2d4e0d955-4:friend",
   "postInvitationStartNodeId": "post_rsvp_question",
   "completionNodeId": "experience_complete",
   "dialogueType": "friend",
   "profileId": "lina",
-  "sourceRevision": "46d03627e5a25107f691fde199d97deefa438b51cc95463a5706830ec6946e5d"
+  "sourceRevision": "41e2d4e0d9556129a6642a52b72ac61bf4ff2a926361d65dc5c826ffbdc885cd",
+  "compatibleContentRevisions": [
+    "personalized-46d03627e5a2-3:friend",
+    "personalized-46d03627e5a2-3-v4:friend",
+    "personalized-46d03627e5a2-3-v4-copy2:friend",
+    "personalized-8d83803d61ff-4:friend"
+  ],
+  "legacyToolbarRevisions": [
+    "personalized-46d03627e5a2-3:friend",
+    "personalized-46d03627e5a2-3-v4:friend",
+    "personalized-46d03627e5a2-3-v4-copy2:friend"
+  ]
 }

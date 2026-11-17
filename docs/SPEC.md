@@ -2,7 +2,17 @@
 
 # SPEC.md — Pixel Graduation Invitation
 
-> **Chữ báo kết thúc 17/11:** Chỉ node end hiện dòng “Hết òi, quay lại từ đầu nha”, chữ nhỏ tại góc dưới phải vùng lời thoại của cả Huy/Lina. Đây là text thuần, không button/link/cursor hay hành động replay; Home vẫn là điều hướng phát lại. Copy đặt trong ui.vi.json; nội dung dài không đè lên dòng chú thích.
+> **V4 đang triển khai:** [SPEC-v4](SPEC-v4.md) và [V4-IMPLEMENTATION](V4-IMPLEMENTATION.md) chia phase27–30. Đã được giao code và DB ngày 17/11. Lời chúc hợp lệ công khai ngay; admin có thể ẩn, guest edit không tự hiện lại bài đã ẩn. Bốn icon chung gate V3; guestbook không đổi RSVP/graph. Chưa tự push/deploy.
+
+> **Sửa giao diện lưu bút theo phản hồi 17/11:** Không phóng nền portrait gỗ thành cả modal. Header parchment tách bảng gỗ CSS dịu, list hai/một cột, composer là giấy ghim tối đa620px ở giữa với nút gửi gọn ở desktop. Giấy/ghim dùng nguồn đã cung cấp; notice dễ đọc nhưng không lấn form. Một vùng cuộn trên mobile. Khi API404 hiển thị lỗi kết nối riêng, giữ nội dung nhập; local server cần restart khi thêm route mới.
+
+> **Điều chỉnh composer tiếp theo17/11:** Bỏ hẳn dòng notice công khai/tên tự khai/retention/liên hệ dưới form. Ghim và Sửa lời chúc của mình nằm cạnh nhau trong cùng nhóm hành động. Chính sách lưu trữ/quyền sửa backend giữ nguyên.
+
+> **Chọn bài sửa17/11:** Chỉ hiện một nút Sửa lời chúc của mình. Một bài mở thẳng editor; nhiều bài mở danh sách có preview nội dung, tên, thời gian và trạng thái để chọn. Tải riêng theo capability tối đa10 bài mỗi lần khi khách mở danh sách, không tải khi vào trang và không công khai bài hidden/pending.
+
+> **Giới thiệu bốn nút17/11:** Chủ thiệp đã giao thêm node post_toolbar_wishes sau post_toolbar_parking rồi tới experience_complete, cho cả sáu bộ thoại. Copy lấy từ segment thứ năm của senior/junior/friend!A70 trong workbook ver4.0 đã được giao cập nhật. Revision mới và snapshot theo revision giữ checkpoint/completion/queue cũ; không đổi RSVP hay first-completion provenance.
+
+> **Dòng kết thúc 17/11:** Chỉ node end hiện “Hết òi, quay lại từ đầu nha”, chữ nhỏ bên trái icon mũi tên cũ. Icon UI-05-SOURCE giữ nguyên 40×40 và vị trí như continue-button (bottom 8px/right 12px, padding 2px); chữ không đẩy icon. Cả dòng là button không nền/khung, bấm hoặc Enter/Space phát lại bằng cùng handler Home; giữ cờ hoàn tất và toolbar. Có focus bàn phím, vùng chạm ít nhất 44px. Copy đặt trong ui.vi.json; chừa khoảng dưới lời kết chống chồng chữ.
 
 > **Nút thiệp theo vị trí hội thoại 17/11:** Thiệp story luôn có Tiếp tục. Thiệp mở từ toolbar khi đang ở đoạn trước thiệp có Tiếp tục, thu/bay thiệp rồi đi qua invitation tới postInvitationStartNodeId. Khi đang ở đoạn xác nhận hoặc sau đó, thiệp toolbar chỉ có Đóng thiệp, giữ nguyên node. Escape vẫn đóng overlay về node gốc. Giữ gate toolbar lần đầu và không tự chọn RSVP/đánh dấu hoàn tất. Tracking dùng transition invitation_shortcut rồi transition hậu thiệp, giữ cùng phiên; snapshot cũ được bổ sung cạnh trước thiệp hợp lệ.
 
@@ -681,3 +691,12 @@ Icon mũ tốt nghiệp INV-02 hiển thị ở kích thước 50×50 CSS px tr�
 
 
 > 17/11: Lưu câu tự nhập ngay khi Gửi, giữ 90 ngày; admin xem theo profile. Quy định này thay thế giới hạn không lưu raw input trước đây. Chi tiết: docs/phase-24-admin-monitoring/CUSTOM-INPUT.md.
+
+
+Guestbook update 17/11: composer precedes the pinned wishes list; refresh label is Refresh. Guests choose blue, red, purple, yellow or pink paper, persisted as color in create/edit/public/private DTOs. Existing notes default to yellow. DB migration 20261117113205 preserves old RPC signatures and capability/version/status checks.
+
+Guestbook masonry 17/11: each note spans its own measured height plus 16px spacing; two desktop columns and one mobile column. ResizeObserver recalculates after text/font/viewport changes. Local API must restart after server validation/RPC changes to accept color. Yellow swatch resets inherited tint.
+
+Guestbook spacing: header bottom margin 8px, composer top margin 12px, board top margin/padding 12px on desktop and mobile.
+
+Admin moderation: optional reason is an inline input (300 characters), no browser prompt. Hide/private/publish send immediately, disable card controls while saving, reload filtered results and announce success/errors.

@@ -5,12 +5,17 @@ export function createInteractionRecorder({context,flow,banks,initialNodeId,stor
  const enabled=context.trackingEnabled===true;
  const anonymous=context.recipientKey==='default';
  const key=`graduation:events:${context.profileId}:${context.recipientKey}:${flow.contentRevision}`;
- const fresh=nodeId=>({session:null,queue:[],sequence:0,created:Date.now(),initialNodeId:nodeId,currentNodeId:nodeId,...(anonymous?{startId:crypto.randomUUID(),startToken:btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')}:{})});
+ const fresh=nodeId=>({flowRevision:flow.contentRevision,storageKey:key,session:null,queue:[],sequence:0,created:Date.now(),initialNodeId:nodeId,currentNodeId:nodeId,...(anonymous?{startId:crypto.randomUUID(),startToken:btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')}:{})});
  let visits=[],current=initialNodeId,busy=false,active=false,stopped=false,retry=0,timer,lastView;
- try {const saved=JSON.parse(storage?.getItem(key));if(Array.isArray(saved)&&saved.length<=10)visits=saved.filter(v=>Date.now()-v.created<86400000&&Array.isArray(v.queue)&&v.queue.length<=200);} catch { /* Storage may be blocked. */ }
- if(!visits.length||visits.at(-1).currentNodeId!==initialNodeId)visits.push(fresh(initialNodeId));
+ const revisions=[...(flow.compatibleContentRevisions||[]),flow.contentRevision];
+ const storageKeys=revisions.map(revision=>`graduation:events:${context.profileId}:${context.recipientKey}:${revision}`);
+ for(const [i,storageKey] of storageKeys.entries())try {
+  const saved=JSON.parse(storage?.getItem(storageKey));
+  if(Array.isArray(saved)&&saved.length<=10)visits.push(...saved.filter(v=>Date.now()-v.created<86400000&&Array.isArray(v.queue)&&v.queue.length<=200).map(v=>({...v,storageKey,flowRevision:revisions[i]})));
+ } catch { /* Storage may be blocked. */ }
+ if(!visits.length||visits.at(-1).flowRevision!==flow.contentRevision||visits.at(-1).currentNodeId!==initialNodeId)visits.push(fresh(initialNodeId));
  let state=visits.at(-1);
- const persist=()=>{try{storage?.setItem(key,JSON.stringify(visits));}catch{/* Memory is enough for the current page. */}};
+ const persist=()=>{try{for(const storageKey of storageKeys)storage?.setItem(storageKey,JSON.stringify(visits.filter(v=>v.storageKey===storageKey)));}catch{/* Memory is enough for the current page. */}};
  const edges=[];
  for(const node of flow.nodes) {
   if(node.next) edges.push({from:node.id,to:node.next});
@@ -31,7 +36,7 @@ export function createInteractionRecorder({context,flow,banks,initialNodeId,stor
    for(const visit of [...visits]) {
     if(!visit.session) {
      persist();
-     const response=await request('/api/interaction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'start',code:context.recipientKey,flowRevision:flow.contentRevision,initialNodeId:visit.initialNodeId,...(anonymous?{startId:visit.startId,startToken:visit.startToken}:{})}),signal:AbortSignal.timeout(8000)});
+     const response=await request('/api/interaction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'start',code:context.recipientKey,flowRevision:visit.flowRevision,initialNodeId:visit.initialNodeId,...(anonymous?{startId:visit.startId,startToken:visit.startToken}:{})}),signal:AbortSignal.timeout(8000)});
      if([400,403,409].includes(response.status)){stopped=true;return;}if(!response.ok)throw Error('retry');
      visit.session=await response.json();persist();
     }

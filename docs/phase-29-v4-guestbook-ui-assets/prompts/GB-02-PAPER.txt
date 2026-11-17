@@ -1,0 +1,15 @@
+Create ONE original pixel-art illustration of a simple BLANK piece of cream writing paper, cut or gently torn from a notebook, ready to pin onto a rustic wooden guestbook board.
+
+The subject is a thin, ordinary sheet of paper. Show the ENTIRE SOLID PAPER SURFACE, including its middle, in opaque warm ivory. It should look like something a person could write a short handwritten message on. Keep it light, modest and natural rather than ornate or antique.
+
+Use a nearly rectangular, slightly taller-than-wide silhouette, lying flat and facing directly forward. Give the outer contour a few small, uneven stepped nicks, one or two subtly imperfect corners and slight asymmetry, suggesting hand-torn paper. Keep most of each edge simple. Do not repeat identical corner decorations or make the sheet look like a beveled plaque.
+
+Use one pale ivory base color across almost all of the sheet. A few extremely subtle pale-beige pixel clusters may suggest paper fibers near the outermost edge; keep the central writing area blank, visually calm and almost uniform. Any darker edge pixels must be sparse and very narrow, like the thin edge of actual paper. No continuous thick outline, nested border bands or dark inner rim. No inward shading around the writing area.
+
+Cozy original pixel-art style with deliberate square pixel clusters and hard edges. Limited gentle cream palette, matte uncoated paper. Natural paper here means an imperfect sheet silhouette, not photorealism, smooth shading or noisy texture. No blur, gradients, anti-aliasing, glow or drop shadow.
+
+Center ONE complete sheet on a square canvas with a small transparent margin. The paper should occupy roughly 90 percent of the canvas height. ALL pixels inside the paper silhouette, especially the entire central area, must have alpha 255. Transparency belongs ONLY outside the sheet. The middle is solid ivory paper, never a hole, window, cutout or transparent opening.
+
+No frame, picture frame, border ornament, wooden trim, gold trim, plaque, panel, scroll, burned edges, vignette, thick brown edging, folded corner, curled edge, perspective, text, writing, ruling, pin, tape, board, background scene, checkerboard, logo or watermark. Do not copy an existing game's artwork.
+
+Output ONE isolated PNG named wish_paper_source.png at a supported square output size. Show only the finished blank sheet; no UI mockup, slice guides or multiple examples. Pixel-editor cleanup and resizing compatibility will be handled separately after the paper's appearance is approved.

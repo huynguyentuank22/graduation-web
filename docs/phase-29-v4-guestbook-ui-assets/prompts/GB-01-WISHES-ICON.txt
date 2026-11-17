@@ -1,0 +1,11 @@
+Create ONE original pixel-art guestbook toolbar icon for a cozy rustic graduation invitation RPG interface.
+
+A tiny front-facing chestnut wooden bulletin board with ONE warm cream paper note and ONE small muted-rose pushpin. A simple rectangular wooden silhouette, a few chunky wood-colored clusters, a light note clearly separated from the wood. The pin is a secondary accent. Keep the design instantly readable as a board for leaving a message, without writing or symbols on the paper.
+
+Use the attached approved Home/envelope/parking toolbar icons as style references: match their apparent size, chunky square pixel clusters, dark plum-brown outlines, warm muted palette, matte surfaces and restrained upper-left highlights. If no references are attached, use chestnut brown, warm tan, cream parchment and a very small muted-rose accent. Avoid details that disappear at toolbar size.
+
+Center the complete silhouette on a square canvas. Let the artwork occupy roughly 80 percent of its longest dimension with balanced transparent margins. No surrounding clickable button, tile, badge or extra frame: HTML/CSS will draw the toolbar button separately.
+
+Actual transparent alpha outside the silhouette; wood, paper and pin fully opaque. No painted checkerboard, backdrop, scenery, people, text, handwriting, letters, numbers, speech bubble, heart, logo or watermark. No blur, smooth gradients, anti-aliasing, grain noise, glow or soft drop shadow. Do not copy an existing game's artwork.
+
+Output ONE isolated PNG named nav_wishes_icon_source.png at a supported square output size. This is a source draft for later pixel-editor cleanup to a readable 24x24 production icon; do not place a tiny drawing in an otherwise empty huge image.

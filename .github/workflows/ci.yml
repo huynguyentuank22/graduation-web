@@ -49,3 +49,4 @@ jobs:
           npm run test:admin-performance
           npm run test:custom-input
           npm run test:invitation-navigation
+          npm run test:guestbook

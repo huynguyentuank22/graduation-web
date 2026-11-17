@@ -19,6 +19,57 @@ export async function testDatabase() {
  return db;
 }
 
+test('guestbook ownership, atomic quotas, moderation, keyset paging and direct access',async()=>{
+ const db=await testDatabase();
+ try{
+  const actor=randomUUID(),viewer=randomUUID(),hash='c'.repeat(64),source='d'.repeat(64),nonce=randomUUID();
+  await db.query('insert into auth.users values ($1),($2)',[actor,viewer]);
+  await db.query("insert into admin_memberships values($1,'huy','owner'),($2,'huy','viewer')",[actor,viewer]);
+  const rpc=async(name,args)=>(await db.query(`select ${name}(${args.map((_,i)=>'$'+(i+1)).join(',')}) value`,args)).rows[0].value;
+  const create=(n=nonce,h=hash,p='huy',s=source)=>rpc('invitation_wish_create',[p,s,h,n,'Chúc mừng! <script>literal</script>',true,null,'blue']);
+  await assert.rejects(rpc('invitation_wish_create',['huy',source,hash,randomUUID(),'QA',false,null]),e=>e.code==='23514');
+  const [one,retry]=await Promise.all([create(),create()]);assert.equal(one.id,retry.id);assert.equal(one.status,'published');assert.equal(one.color,'blue');assert.equal(one.displayName,null);
+  assert.equal((await rpc('invitation_wish_list',['huy',13,null,null])).length,1);
+  await assert.rejects(create(nonce,'e'.repeat(64)),e=>e.code==='PT409');
+  await assert.rejects(create(randomUUID()),e=>e.code==='P0429');
+  assert.equal((await db.query('select count from wish_rate_limits')).rows[0].count,1,'idempotent retry does not consume quota');
+  const mine=(p,h)=>rpc('invitation_wish_mine',[p,source,h,one.id]);
+  await assert.rejects(mine('lina',hash),e=>e.code==='P0002');await assert.rejects(mine('huy','e'.repeat(64)),e=>e.code==='42501');
+  assert.equal((await mine('huy',hash)).message,one.message);
+  const moderate=(who=actor,version=1,status='published')=>rpc('invitation_wish_moderate',[who,'huy',one.id,version,status,'fixture review']);
+  await assert.rejects(moderate(viewer),e=>e.code==='42501');
+  const approved=await moderate();assert.equal(approved.version,2);
+  const list=await rpc('invitation_wish_list',['huy',13,null,null]);assert.equal(list.length,1);
+  assert.deepEqual(Object.keys(list[0]).sort(),['anonymous','author','color','createdAt','id','message','updatedAt'].sort());
+  const edit=(version=2)=>rpc('invitation_wish_edit',['huy',source,hash,one.id,version,'Chúc thành công!',false,'QA','pink']);
+  const edited=await edit();assert.equal(edited.status,'published');assert.equal(edited.color,'pink');assert.equal(edited.createdAt,one.createdAt);assert.equal(edited.version,3);
+  await assert.rejects(edit(),e=>e.code==='PT409');await assert.rejects(moderate(actor,2),e=>e.code==='PT409');
+  await moderate(actor,3,'hidden');assert.equal((await edit(4)).status,'hidden');
+  const audits=(await db.query("select changes from admin_audit_events where action='wish_moderate'")).rows;
+  assert.equal(audits.length,2);assert.ok(!JSON.stringify(audits).includes(hash));
+  // Public list only, identical timestamps, bounded keyset; other site stays isolated.
+  for(let i=0;i<105;i++)await db.query("insert into graduation_wishes(profile_id,message,anonymous,edit_token_hash,client_nonce,status,created_at) values('huy','QA',true,$1,$2,'published','2026-11-17T00:00:00Z')",[hash,randomUUID()]);
+  let cursor=[null,null],seen=[];
+  do{const page=await rpc('invitation_wish_list',['huy',13,...cursor]);seen.push(...page.slice(0,12).map(w=>w.id));const last=page[11];cursor=page.length>12?[last.createdAt,last.id]:null;}while(cursor);
+  assert.equal(new Set(seen).size,105);assert.equal(seen.length,105);assert.deepEqual(await rpc('invitation_wish_list',['lina',13,null,null]),[]);
+  const plan=await db.query("explain select id from graduation_wishes where profile_id='huy' and status='published' order by created_at desc,id desc limit 13");assert.ok(plan.rows.length);
+  // Shared limiter budget is enforced in SQL even across independent RPC calls.
+  const createSource='f'.repeat(64);
+  await create(randomUUID(),hash,'lina',createSource);
+  for(let i=0;i<2;i++){await db.query("update wish_rate_limits set last_at=now()-interval '31 seconds' where source_hash=$1",[createSource]);await create(randomUUID(),hash,'lina',createSource);}
+  await db.query("update wish_rate_limits set last_at=now()-interval '31 seconds' where source_hash=$1",[createSource]);
+  await assert.rejects(create(randomUUID(),hash,'lina',createSource),e=>e.code==='P0429');
+  await db.query("update wish_rate_limits set last_at=now()-interval '2 days' where source_hash=$1",[createSource]);
+  await rpc('invitation_wish_limit',['huy','a'.repeat(64),'read']);assert.equal((await db.query('select count(*)::int n from wish_rate_limits where source_hash=$1',[createSource])).rows[0].n,0);
+  for(const role of ['anon','authenticated']){
+   await db.exec(`set role ${role}`);
+   await assert.rejects(db.query('select * from graduation_wishes'),e=>e.code==='42501');
+   await assert.rejects(db.query("select invitation_wish_list('huy',12,null,null)"),e=>e.code==='42501');
+   await db.exec('reset role');
+  }
+ }finally{await db.close();}
+});
+
 test('named and default input logs validate location/token, deduplicate text and preserve progress',async()=>{
  const db=await testDatabase();
  try{

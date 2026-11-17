@@ -11,7 +11,7 @@ export function createProgress(flow, profileId, storage, { recipientKey = 'defau
     currentNodeId: flow.startNodeId, phase: phaseFor(flow.startNodeId), invitationOpened: false, experienceCompleted: false, lastPostChoice: null, routingHistory:[] };
   try {
     const saved = JSON.parse(storage?.getItem(key) ?? 'null');
-    if (saved?.version === 3 && saved.profileId === profileId && saved.recipientKey === recipientKey && saved.flowRevision === flow.contentRevision && nodes.has(saved.currentNodeId)) {
+    if (saved?.version === 3 && saved.profileId === profileId && saved.recipientKey === recipientKey && [flow.contentRevision,...(flow.compatibleContentRevisions||[])].includes(saved.flowRevision) && nodes.has(saved.currentNodeId)) {
       const n = nodes.get(saved.currentNodeId);
       if (saved.phase === phaseFor(n.id) && (!post.has(n.id) || saved.invitationOpened === true) && (n.id !== flow.completionNodeId || saved.experienceCompleted === true)) {
         state = { ...state, currentNodeId: n.type === 'input' ? n.back : n.id,

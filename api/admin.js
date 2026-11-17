@@ -3,6 +3,8 @@ import { supabaseClient, result, databaseConfig } from '../server/supabase.js';
 import { requireAdmin, setAdminCookies } from '../server/admin-auth.js';
 import { orderedAdminMemberships } from '../server/admin-preference.js';
 import { validateRecipient, importDiff, signPlan, verifyPlan } from '../server/recipient-import.js';
+import { wishPage,pageWishes,wishRpc } from '../server/wishes.js';
+import { wishUuid } from '../src/guestbook-contract.js';
 
 const recipientFields='id,profile_id,code,name,self,address,recipient_self,recipient_address,dialogue_type,active,version,created_at,updated_at,disabled_at,sent_at';
 export default endpoint(async(req,res)=>{
@@ -30,6 +32,16 @@ export default endpoint(async(req,res)=>{
  const write=req.method==='POST';
  const {db,user,memberships,membership}=await requireAdmin(req,res,action==='me'&&req.method==='GET'?null:profile,{write,owner:action==='membership'});
  if(action==='me'&&req.method==='GET') return res.json({email:user.email,memberships,trackingEnabled:databaseConfig().tracking});
+ if(action==='wishes'&&req.method==='GET') {
+  const page=wishPage(url),status=url.searchParams.get('status')||null;
+  if(status&&!['pending','published','hidden'].includes(status))fail(400,'Invalid status');
+  const rows=await wishRpc(db,'invitation_wish_admin_list',{p_actor:user.id,p_profile:profile,p_status:status,p_limit:page.limit+1,p_time:page.time,p_id:page.id});
+  return res.json({...pageWishes(rows,page.limit),role:membership.role});
+ }
+ if(action==='wish-moderate'&&req.method==='POST') {
+  if(Object.keys(body).some(k=>!['id','version','status','reason'].includes(k))||!wishUuid.test(body.id)||!Number.isInteger(body.version)||body.version<1||!['pending','published','hidden'].includes(body.status)||typeof body.reason!=='string'||[...body.reason].length>300)fail(400,'Invalid moderation');
+  return res.json(await wishRpc(db,'invitation_wish_moderate',{p_actor:user.id,p_profile:profile,p_id:body.id,p_version:body.version,p_status:body.status,p_reason:body.reason}));
+ }
  if(action==='recipients'&&req.method==='GET') {
   const page=Math.max(0,Math.min(10000,Number(url.searchParams.get('page'))||0));
   const stage=url.searchParams.get('stage');

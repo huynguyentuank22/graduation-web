@@ -28,5 +28,9 @@
   "DLG-03-SOURCE": "/public/assets/ui/dialogue_nameplate_source.png",
   "NAV-HOME-SOURCE": "/public/assets/ui/nav_home_icon_source.png",
   "NAV-PARKING-SOURCE": "/public/assets/ui/nav_parking_icon_source.png",
-  "NAV-INVITATION-SOURCE": "/public/assets/props/envelope_closed_source.png"
+  "NAV-INVITATION-SOURCE": "/public/assets/props/envelope_closed_source.png",
+  "NAV-WISHES-SOURCE": "/public/assets/ui/nav_wishes_icon_source.png",
+  "WISH-PAPER-SOURCE": "/public/assets/ui/wish_paper_source.png",
+  "WISH-PIN-SOURCE": "/public/assets/ui/wish_pin_source.png",
+  "WISH-BOARD-SOURCE": "/public/assets/ui/dialogue_character_panel_source.png"
 }

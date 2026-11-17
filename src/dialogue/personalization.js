@@ -35,5 +35,7 @@ export function prepareFlow(template, context) {
     for (const variant of node.variants ?? []) variant.text = replace(variant.text);
   }
   flow.contentRevision = `${template.contentRevision}:${context.dialogueType}`;
+  flow.compatibleContentRevisions = (template.compatibleContentRevisions||[]).map(revision=>`${revision}:${context.dialogueType}`);
+  flow.legacyToolbarRevisions = (template.legacyToolbarRevisions||[]).map(revision=>`${revision}:${context.dialogueType}`);
   return flow;
 }

@@ -35,6 +35,15 @@ try{
   await expect.poll(()=>events.find(e=>e.type==='input_result'&&e.details.inputEventId===second.eventId)?.details.outcome).toBe('cancelled');
   assert.equal(events.filter(e=>e.type==='input_result'&&e.details.inputEventId===first.eventId).length,1);
   await pending.abort().catch(()=>{});
+  await page.getByRole('textbox').fill('guestbook cancellation fixture');await page.getByRole('button',{name:'Gửi',exact:true}).click();
+  await expect.poll(()=>events.filter(e=>e.type==='custom_input').length).toBe(3);
+  const third=events.filter(e=>e.type==='custom_input')[2];
+  await page.route('**/api/wishes*',r=>r.fulfill({json:{items:[],nextCursor:null}}));
+  await page.getByRole('button',{name:'Lời chúc tốt nghiệp',exact:true}).click();
+  await expect.poll(()=>events.find(e=>e.type==='input_result'&&e.details.inputEventId===third.eventId)?.details.outcome).toBe('cancelled');
+  await page.keyboard.press('Escape');await expect(page.getByRole('textbox')).toBeEnabled();
+  await expect(page.locator('#app')).toHaveAttribute('data-node-id','greeting');
+  await pending.abort().catch(()=>{});
   const end=flow.nodes.find(n=>n.id===flow.completionNodeId);
   // Use a new page because the init fixture deliberately starts at greeting on reload.
   await page.close();
@@ -47,12 +56,22 @@ try{
   await variantPage.goto(`http://127.0.0.1:${8066+i}`);await expect.poll(()=>views.find(e=>e.type==='node_view')?.details.sourceNodeId).toBe(variant.id);
   await expect(variantPage.locator('.dialogue-end-note')).toHaveText('Hết òi, quay lại từ đầu nha');
   assert.ok(await variantPage.locator('.dialogue-end-note').evaluate(n=>{
-   const content=n.parentElement,box=content.getBoundingClientRect(),note=n.getBoundingClientRect(),text=content.querySelector('.dialogue-text').getBoundingClientRect(),style=getComputedStyle(content);
-   return n.tagName==='P'&&n.tabIndex===-1&&!n.closest('button,a')&&note.top>=text.bottom-1
-    && Math.abs(note.right-(box.right-parseFloat(style.paddingRight)))<1
-    && Math.abs(note.bottom-(box.bottom-parseFloat(style.paddingBottom)))<1;
-  }),'end note is plain text at bottom right without overlapping the ending');
-  await variantPage.getByRole('button',{name:'Home',exact:true}).click();await expect(variantPage.locator('.dialogue-end-note')).toHaveCount(0);
+   const content=n.parentElement,box=content.getBoundingClientRect(),note=n.getBoundingClientRect();
+   const icon=n.querySelector('img').getBoundingClientRect(),label=n.querySelector('span').getBoundingClientRect();
+   const reference=document.createElement('button');reference.className='primary-button continue-button';reference.style.visibility='hidden';const img=n.querySelector('img').cloneNode();img.className='next-icon';reference.append(img);content.append(reference);const expected=img.getBoundingClientRect();reference.remove();
+   return n.tagName==='BUTTON'&&n.tabIndex===0&&icon.left>=label.right&&label.left>=box.left
+    && Math.abs(icon.right-expected.right)<1&&Math.abs(icon.bottom-expected.bottom)<1&&icon.width===expected.width&&icon.height===expected.height
+    && Math.abs(label.right-note.left)<1
+    && Math.abs((label.top+label.height/2)-(icon.top+icon.height/2))<1
+    && Math.abs(note.right-(box.right-12))<1&&Math.abs(note.bottom-(box.bottom-8))<1;
+  }),'end note is a bottom-right replay button with its icon on the right and no text overlap');
+  await expect(variantPage.locator('.end-note-icon')).toHaveAttribute('src',/next_indicator_source\.png$/);
+  const replayButton=variantPage.getByRole('button',{name:'Hết òi, quay lại từ đầu nha',exact:true});
+  if(viewport.width===390){await replayButton.focus();await variantPage.keyboard.press('Enter');}else await replayButton.click();
+  await expect(variantPage.locator('.dialogue-end-note')).toHaveCount(0);
+  await expect(variantPage.locator('#app')).toHaveAttribute('data-node-id',flow.startNodeId);
+  await expect(variantPage.getByRole('button',{name:'Home',exact:true})).toBeVisible();
+  assert.equal(await variantPage.evaluate(profile=>JSON.parse(localStorage.getItem(`graduation:v3:${profile}:default`)).experienceCompleted,profile),true);
   await variantPage.close();
   }
  }

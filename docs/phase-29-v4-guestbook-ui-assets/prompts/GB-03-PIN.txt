@@ -1,0 +1,11 @@
+Create ONE original tiny pixel-art pushpin for a warm rustic graduation guestbook bulletin board.
+
+A compact front-facing pushpin with a simple round or softly squared muted-rose/copper head, a dark plum-brown outline and a tiny warm gold highlight at the upper left. Include a very short dark pointed tip below the head, visually joined into one compact silhouette. The head is the main readable shape; avoid a long thin needle or mechanical detail.
+
+Match the attached approved guestbook toolbar icon and paper note in palette, chunky square pixel clusters and matte finish. If no references are attached, use muted rose, warm copper, dark plum-brown and one restrained warm tan highlight. Keep the silhouette readable after manual cleanup to a 16x16 or 24x24 sprite.
+
+Center the entire isolated pin on a square canvas. Let its longest visible dimension occupy roughly 80 percent of the canvas with small balanced transparent margins. Use hard pixel edges, a limited solid-color palette and simple chunky shapes.
+
+Actual transparent alpha outside the pin, fully opaque colored pixels inside. No paper, board, scene, text, letters, numbers, extra pins, sprite sheet, button, tile, backdrop, painted checkerboard, logo or watermark. No blur, smooth gradients, anti-aliasing, glow, grain noise or soft shadow. Do not copy an existing game's artwork.
+
+Output ONE isolated PNG named wish_pin_source.png at a supported square output size. This is a source draft for later pixel-editor cleanup; do not pad a tiny drawing into a mostly empty huge canvas.

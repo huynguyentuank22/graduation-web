@@ -1,6 +1,6 @@
 # Phase 14 — Thiệp tiếp tục, toolbar và overlay
 
-- [x] Thêm ui.endNote cho Huy/Lina: chỉ hiện node end, chữ nhỏ dưới phải, không tương tác. Regression trong verify-custom-input kiểm tra đủ ba variant kết thúc của cả hai profile ở 800px và 390px, đúng vị trí, không chồng lời kết và biến mất sau Home.
+- [x] ui.endNote cho Huy/Lina chỉ hiện node end, chữ nhỏ dưới phải cùng icon UI-05-SOURCE. Bấm dòng hoặc Enter phát lại bằng handler Home, giữ completion/toolbar. Regression verify-custom-input kiểm tra đủ ba variant kết thúc của cả hai profile ở 800px và 390px, đúng vị trí/icon, không chồng chữ, replay bằng chuột/bàn phím và về startNodeId.
 
 Trạng thái: đã triển khai local; bằng chứng tại phase 17/RESULTS.md. Nguồn: [SPEC-v3 §2, §6, §8](../SPEC-v3.md). Phụ thuộc phase 12–13; dùng icon tạm nếu phase 15 chưa xong.
 

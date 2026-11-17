@@ -1,5 +1,9 @@
 # Quy ước tài liệu
 
+## Phạm vi V4 đang chuẩn bị
+
+Đọc [SPEC-v4.md](SPEC-v4.md) và [V4-IMPLEMENTATION.md](V4-IMPLEMENTATION.md) khi làm phase27–30. Chủ thiệp đã giao triển khai toàn bộ phase27–30 ngày 17/11, bao gồm đổi tên/chuyển ba ảnh nguồn. V4 ưu tiên ở guestbook/bốn icon/copy toolbar; các yêu cầu V3 khác giữ nguyên. **Quyết định mới nhất: gửi hợp lệ công khai ngay, admin ẩn nếu cần; guest sửa không tự khôi phục bài đã ẩn.** Owner-read bằng capability và compatibility theo revision theo CONTRACT. Push/deploy vẫn cần chỉ định riêng; chưa chứng nhận ảnh nguồn là native production.
+
 `SPEC.md` là nguồn sự thật về sản phẩm. Mỗi thư mục `phase-*` có:
 
 Với phạm vi V3, đọc thêm [SPEC-v3.md](SPEC-v3.md) và [V3-IMPLEMENTATION.md](V3-IMPLEMENTATION.md). SPEC-v3 ưu tiên hơn V1/V2 tại skip, invitation terminal, nút cuối thiệp, điều hướng và vòng đời người xem; các yêu cầu không mâu thuẫn vẫn kế thừa. Phase 18–20 đã triển khai local, recipientKey theo context được resolve hoặc default. Push/deploy cần yêu cầu riêng. Không coi checklist ngoài phạm vi được giao là lệnh triển khai.

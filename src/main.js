@@ -6,6 +6,7 @@ import { createProgress } from './experience/progress.js';
 import { defaultContext, prepareFlow, invitationRecipientText } from './dialogue/personalization.js';
 import { createInteractionRecorder } from './experience/tracking.js';
 import { downloadInvitation, prepareInvitationFile, saveInvitationFile, usesAppleSave } from './invitation-download.js';
+import { createGuestbook } from './guestbook.js';
 
 const app = document.querySelector('#app');
 const fetchJson = async path => {
@@ -108,6 +109,7 @@ try {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let visitStorage;try {visitStorage=window.sessionStorage;} catch { /* In-memory tracking fallback. */ }
   const recorder=createInteractionRecorder({context,flow,banks:responseBanks.banks,initialNodeId:engine.current().id,storage:visitStorage});
+  const guestbook=createGuestbook({profile,context,copy:ui.guestbook,assets});
   if(personalizationUnavailable) {
     const notice=el('aside','','personalization-notice');notice.setAttribute('aria-label','Thông tin cá nhân hóa');
     notice.append(el('p','Không tải được thông tin cá nhân hóa. Bạn vẫn có thể xem thiệp bằng lời chào chung.'));
@@ -164,7 +166,8 @@ try {
       for (const [key, asset, action] of [
         ['home', 'NAV-HOME-SOURCE', replay],
         ['invitation', 'NAV-INVITATION-SOURCE', () => openQuickInvitation()],
-        ['parking', 'NAV-PARKING-SOURCE', () => openParking()]
+        ['parking', 'NAV-PARKING-SOURCE', () => openParking()],
+        ['wishes', 'NAV-WISHES-SOURCE', () => openWishes()]
       ]) {
         const control = button('', action, 'toolbar-button');
         control.title = ui[key]; control.setAttribute('aria-label', ui[key]);
@@ -223,6 +226,12 @@ try {
     dialog.append(button(ui.close, () => dialog.close(), 'primary-button'));
     dialog.addEventListener('close', () => { overlay = null; dialog.remove(); origin?.focus(); });
     overlay = dialog; app.append(dialog); dialog.showModal();
+  }
+  function openWishes() {
+    if(overlay||transitioning)return;
+    settlePendingForOverlay(ui.wishes);
+    completeText?.();
+    overlay=guestbook.open({parent:app,onClose:()=>{overlay=null;}});
   }
   function openQuickInvitation() {
     recorder.quickView();
@@ -659,7 +668,10 @@ try {
       });
     } else if (node.type === 'end') {
       line.textContent = text;
-      content.append(el('p',ui.endNote,'dialogue-end-note'));
+      const endNote=button('',replay,'primary-button dialogue-end-note');
+      endNote.append(el('span',ui.endNote));
+      appendImage(endNote,assets['UI-05-SOURCE'],'','next-icon end-note-icon decorative');
+      content.append(endNote);
     } else {
       const next = button('', () => {
         if (isTyping && completeText) { completeText(); return; }

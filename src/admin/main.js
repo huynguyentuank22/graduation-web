@@ -8,7 +8,7 @@ const state={profile:savedProfile,page:0,search:'',kind:'',active:'',stage:'',at
 let status,toastTimer;
 let activeAccount=null,accountInfo=null;
 let summaryGeneration=0,dashboardGeneration=0,listController,summaryController;
-function cancelLoads(){generation++;summaryGeneration++;dashboardGeneration++;listController?.abort();summaryController?.abort();}
+function cancelLoads(){generation++;summaryGeneration++;dashboardGeneration++;listController?.abort();summaryController?.abort();document.querySelectorAll('dialog[open]').forEach(d=>d.close());}
 const toast=el('div','','admin-toast');toast.hidden=true;toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.append(toast);
 function notify(message,error=false){clearTimeout(toastTimer);(document.querySelector('dialog[open]')||document.body).append(toast);toast.textContent=message;toast.className=`admin-toast ${error?'admin-toast--error':''}`;toast.hidden=false;toastTimer=setTimeout(()=>{toast.hidden=true;},error?8000:4500);}
 async function api(action,{method='GET',body,params={},signal,profile=state.profile}={}) {
@@ -24,6 +24,40 @@ function report(message,error=false,announce=false){if(status){status.textConten
 function field(label,name,value='',type='text'){const wrap=el('label',label),input=el('input');input.name=name;input.type=type;input.value=value;input.required=true;input.maxLength=name==='code'?100:160;wrap.append(input);return wrap;}
 function select(label,name,options,value=''){const wrap=el('label',label),input=el('select');input.name=name;input.setAttribute('aria-label',label);for(const [id,text] of options){const o=el('option',text);o.value=id;input.append(o);}input.value=value;wrap.append(input);return wrap;}
 function modal(title){const d=el('dialog'),bar=el('div',undefined,'bar');bar.append(el('h2',title),button('Đóng',()=>d.close()));d.append(bar);document.body.append(d);d.addEventListener('close',()=>{if(d.contains(toast))document.body.append(toast);d.remove();});d.showModal();return d;}
+function wishesAdmin(){
+ const profile=state.profile,d=modal('Lời chúc · '+profile),filter=select('Hiển thị','wishStatus',[['published','Đã công khai'],['hidden','Đã ẩn'],['pending','Giữ riêng'],['','Tất cả']],'published');
+ const list=el('div'),feedback=el('p','', 'status'),more=button('Xem thêm',()=>void load(false));feedback.setAttribute('role','status');
+ let cursor=null,busy=false,ticket=0,controller;
+ const labels={pending:'Giữ riêng',published:'Công khai',hidden:'Ẩn'};
+ async function load(reset){
+  if(busy&&!reset)return;controller?.abort();controller=new AbortController();const signal=controller.signal,current=++ticket;busy=true;feedback.textContent='Đang tải…';more.disabled=true;
+  try{
+   const page=await api('wishes',{profile,signal,params:{status:filter.querySelector('select').value,...(!reset&&cursor?{cursor}:{})}});
+   if(current!==ticket||!d.open||profile!==state.profile)return;
+   if(reset)list.replaceChildren();cursor=page.nextCursor;
+   for(const row of page.items){const card=el('article',undefined,'panel');card.append(el('p',row.message),el('p',`${row.author} · ${time(row.createdAt)} · ${labels[row.status]}`));
+    card.querySelector('p').style.whiteSpace='pre-wrap';
+    const reasonField=field('Lý do (không bắt buộc)','wishReason','');
+    const reasonInput=reasonField.querySelector('input');reasonInput.required=false;reasonInput.maxLength=300;
+    if(page.role!=='viewer')card.append(reasonField);
+    if(page.role!=='viewer')for(const status of ['published','hidden','pending']){
+     if(status===row.status)continue;
+     card.append(button(labels[status],async function(){
+      const controls=[...card.querySelectorAll('button,input')];controls.forEach(n=>n.disabled=true);
+      feedback.textContent='Đang cập nhật…';
+      try{await api('wish-moderate',{profile,method:'POST',body:{id:row.id,version:row.version,status,reason:reasonInput.value.trim()}});if(d.open&&profile===state.profile){await load(true);notify('Đã cập nhật lời chúc: '+labels[status]+'.');}}
+      catch(error){feedback.textContent=error.message+' · Tải lại để lấy phiên bản mới nhất.';notify(feedback.textContent,true);}finally{controls.forEach(n=>n.disabled=false);}
+     }));
+    }
+    list.append(card);
+   }
+   feedback.textContent=list.children.length?'':'Chưa có lời chúc phù hợp.';more.hidden=!cursor;
+  }catch(error){if(!signal.aborted)feedback.textContent=error.message;}finally{if(current===ticket){busy=false;more.disabled=false;}}
+ }
+ filter.querySelector('select').onchange=()=>void load(true);
+ d.addEventListener('close',()=>{ticket++;controller?.abort();});
+ d.append(filter,button('Tải lại lời chúc',()=>void load(true)),feedback,list,more);void load(true);
+}
 const time=value=>value?new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Saigon'}).format(new Date(value)):'—';
 function progress(row){return Array.isArray(row.recipient_progress)?row.recipient_progress[0]||{}:row.recipient_progress||{};}
 function link(row){const domains={huy:'grad.huynguyentuan.id.vn',lina:'grad.myvanvotran.id.vn'};return `https://${domains[row.profile_id]}/?to=${encodeURIComponent(row.code)}`;}
@@ -176,7 +210,7 @@ async function dashboard({me:provided}={}){
  const attendance=select('Tham dự','attendance',[['','Tất cả'],['yes','Sẽ đến'],['maybe','Chưa chắc'],['no','Không đến']],state.attendance);
  const sent=select('Gửi thiệp','sent',[['','Tất cả'],['true','Đã gửi'],['false','Chưa gửi']],state.sent);
  const filter=el('button','Lọc');filter.type='submit';filters.append(search,kind,active,stage,attendance,sent,filter);filters.onsubmit=e=>{e.preventDefault();Object.assign(state,Object.fromEntries(new FormData(filters)),{page:0});void load();};
- const actions=el('div',undefined,'actions');actions.append(button('Câu tự nhập',customInputs),button('Xuất CSV theo bộ lọc',exportLinks));const role=me.memberships.find(m=>m.profile_id===state.profile)?.role;
+ const actions=el('div',undefined,'actions');actions.append(button('Lời chúc',wishesAdmin),button('Câu tự nhập',customInputs),button('Xuất CSV theo bộ lọc',exportLinks));const role=me.memberships.find(m=>m.profile_id===state.profile)?.role;
  if(role!=='viewer'){
   actions.append(button('Thêm người nhận',()=>editRecipient(null),'primary'));
   const upload=el('input');upload.type='file';upload.accept='.json,application/json';upload.hidden=true;upload.onchange=()=>{if(upload.files[0])void importRecipients(upload.files[0]);upload.value='';};actions.append(button('Import JSON từ Excel',()=>upload.click()),upload);

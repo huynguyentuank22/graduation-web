@@ -1,5 +1,5 @@
 {
-  "sourceSha256": "46d03627e5a25107f691fde199d97deefa438b51cc95463a5706830ec6946e5d",
+  "sourceSha256": "41e2d4e0d9556129a6642a52b72ac61bf4ff2a926361d65dc5c826ffbdc885cd",
   "moodMappings": {
     "neutral": "neutral",
     "happy": "happy",
@@ -392,6 +392,13 @@
       },
       {
         "nodeId": "post_toolbar_parking",
+        "field": "text",
+        "source": "friend!A70",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_wishes",
         "field": "text",
         "source": "friend!A70",
         "sourceMood": "neutral",
@@ -809,6 +816,13 @@
         "resolvedMood": "neutral"
       },
       {
+        "nodeId": "post_toolbar_wishes",
+        "field": "text",
+        "source": "senior!A70",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
         "nodeId": "experience_complete",
         "field": "text",
         "source": "senior!E71",
@@ -1214,6 +1228,13 @@
       },
       {
         "nodeId": "post_toolbar_parking",
+        "field": "text",
+        "source": "junior!A70",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_wishes",
         "field": "text",
         "source": "junior!A70",
         "sourceMood": "neutral",
@@ -1631,6 +1652,13 @@
         "resolvedMood": "neutral"
       },
       {
+        "nodeId": "post_toolbar_wishes",
+        "field": "text",
+        "source": "friend!A70",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
         "nodeId": "experience_complete",
         "field": "text",
         "source": "friend!E71",
@@ -2036,6 +2064,13 @@
       },
       {
         "nodeId": "post_toolbar_parking",
+        "field": "text",
+        "source": "senior!A70",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
+        "nodeId": "post_toolbar_wishes",
         "field": "text",
         "source": "senior!A70",
         "sourceMood": "neutral",
@@ -2453,6 +2488,13 @@
         "resolvedMood": "neutral"
       },
       {
+        "nodeId": "post_toolbar_wishes",
+        "field": "text",
+        "source": "junior!A70",
+        "sourceMood": "neutral",
+        "resolvedMood": "neutral"
+      },
+      {
         "nodeId": "experience_complete",
         "field": "text",
         "source": "junior!E71",
@@ -2483,6 +2525,7 @@
     ]
   },
   "corrections": [
+    "17/11 owner-authorized workbook update: senior/junior/friend A70 five toolbar segments, separate post_toolbar_wishes; VBA preserved; reviewed revision mappings in scripts/data/dialogue-revisions.json",
     "All three sheets E22: rad_congrats -> grad_congrats (explicit ID typo alias)",
     "Friend reciprocal pronouns: exact inverted F=E/G=D pairs corrected to F=D/G=E; senior/junior and independent guest roles retained",
     "junior D36:D37 invitation option subjects -> recipient.self",

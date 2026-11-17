@@ -152,6 +152,10 @@ def registry(cells):
 def render_default(flow):
     result = copy.deepcopy(flow)
     result["contentRevision"] += ":friend"
+    if 'compatibleContentRevisions' in result:
+        result['compatibleContentRevisions'] = [revision + ':friend' for revision in result['compatibleContentRevisions']]
+    if 'legacyToolbarRevisions' in result:
+        result['legacyToolbarRevisions'] = [revision + ':friend' for revision in result['legacyToolbarRevisions']]
     def render(text):
         def substitute(match):
             value = DEFAULTS[TOKEN_FIELDS[match[1]]]
@@ -181,7 +185,7 @@ def schedule_text(event, profile, kind):
 
 def compile_flow(cells, kind, profile, checksum, structure):
     flow = copy.deepcopy(structure)
-    flow.update(contentRevision=f"personalized-{checksum[:12]}-3", dialogueType=kind,
+    flow.update(contentRevision=f"personalized-{checksum[:12]}-4", dialogueType=kind,
                 profileId=profile, sourceRevision=checksum)
     nodes = {n["id"]: n for n in flow["nodes"]}
     provenance = []
@@ -267,6 +271,7 @@ def compile_flow(cells, kind, profile, checksum, structure):
     if post_headers:
         compile_post_variants(cells, kind, profile, nodes, flow, provenance, post_headers, response_rows, put)
         flow["nodes"] = list(nodes.values())
+        apply_v4_toolbar(flow, checksum)
         return flow, provenance
     row, mood, question = headers["confirm_question"]
     parts = re.split(r"(?=Không biết)", question, maxsplit=1)
@@ -301,7 +306,20 @@ def compile_flow(cells, kind, profile, checksum, structure):
         if node["type"] == "dialogue" and node["id"] not in response_rows and node["id"] not in headers and not any(p["nodeId"] == node["id"] for p in provenance):
             raise ValueError(f"Missing provenance: {node['id']}")
     flow["nodes"] = list(nodes.values())
+    apply_v4_toolbar(flow, checksum)
     return flow, provenance
+
+
+def apply_v4_toolbar(flow, checksum):
+    nodes = {node['id']: node for node in flow['nodes']}
+    nodes['post_toolbar_intro']['text'] = nodes['post_toolbar_intro']['text'].replace('3 nút', '4 nút')
+    # Reviewed source only; later workbook edits need a fresh compatibility review.
+    revisions = json.loads((ROOT / 'scripts/data/dialogue-revisions.json').read_text(encoding='utf8'))
+    if checksum in revisions:
+        mapping = revisions[checksum]
+        flow['contentRevision'] = mapping['revision']
+        flow['compatibleContentRevisions'] = mapping.get('compatibleContentRevisions', mapping['legacyToolbarRevisions'])
+        flow['legacyToolbarRevisions'] = mapping['legacyToolbarRevisions']
 
 
 def compile_post_variants(cells, kind, profile, nodes, flow, provenance, questions, replies, put):
@@ -340,7 +358,7 @@ def compile_post_variants(cells, kind, profile, nodes, flow, provenance, questio
     source, raw = navigation[0]
     _, mood, raw = annotation(raw)
     segments = [s.strip() for s in raw.split("↓") if s.strip()]
-    ids = ["post_toolbar_intro", "post_toolbar_home", "post_toolbar_invitation", "post_toolbar_parking"]
+    ids = ["post_toolbar_intro", "post_toolbar_home", "post_toolbar_invitation", "post_toolbar_parking", "post_toolbar_wishes"]
     if len(segments) != len(ids):
         raise ValueError(f"Changed ending navigation segments in {kind}!{source}")
     for i, node_id in enumerate(ids):
@@ -383,6 +401,7 @@ def main():
     structure = json.loads((ROOT / "scripts/data/dialogue-structure.json").read_text(encoding="utf-8"))
     outputs = []
     report = dict(sourceSha256=checksum, moodMappings=MOODS, profiles={}, provenance={}, corrections=[
+        "17/11 owner-authorized workbook update: senior/junior/friend A70 five toolbar segments, separate post_toolbar_wishes; VBA preserved; reviewed revision mappings in scripts/data/dialogue-revisions.json",
         "All three sheets E22: rad_congrats -> grad_congrats (explicit ID typo alias)",
         "Friend reciprocal pronouns: exact inverted F=E/G=D pairs corrected to F=D/G=E; senior/junior and independent guest roles retained",
         "junior D36:D37 invitation option subjects -> recipient.self",

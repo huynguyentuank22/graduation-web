@@ -1,6 +1,6 @@
 # Phase 14 — Quy tắc
 
-- Tại node end, thêm text nhỏ “Hết òi, quay lại từ đầu nha” ở dưới phải vùng lời thoại. Không click, không focus, không đóng vai nút replay; copy lấy từ ui.endNote. Bố trí bằng flex để không chồng lời kết dài, ẩn ở các node khác.
+- Tại node end, dùng đúng icon UI-05-SOURCE 40×40 và vị trí nút mũi tên cũ (bottom 8px, right 12px, padding 2px). Nút cuối dùng primary-button giống nút continue để đồng bộ inline-flex, baseline và hover; text đặt sát bên trái ở right:100%, không đẩy icon. Cả dòng dùng handler Home, bàn phím/focus và vùng chạm ≥44px. Chừa khoảng dưới lời kết để không chồng chữ; ẩn ở node khác.
 
 - Dùng state/controller phase 13; không để handler hoặc hash tự nhảy bỏ qua guard.
 - Giữ giao diện RPG và sizing phase 11 đã duyệt; không thay hình dạng panel chỉ để chứa nội dung V3.
