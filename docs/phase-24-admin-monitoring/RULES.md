@@ -21,3 +21,6 @@
 > 17/11: Lưu câu tự nhập ngay khi Gửi, giữ 90 ngày; admin xem theo profile. Quy định này thay thế giới hạn không lưu raw input trước đây. Chi tiết: docs/phase-24-admin-monitoring/CUSTOM-INPUT.md.
 
 - [x] 17/11: input_result + node_view, correlation UUID, outcome/variant trong admin và lịch sử phiên default; giữ nguyên RSVP/completion. Contract và regression: phase-24-admin-monitoring/CUSTOM-INPUT.md.
+
+
+Admin filters 18/11: selects apply immediately; name search waits 300 ms after typing, Enter/submit applies immediately. Keep at most 20 list responses in page memory for 30 seconds. Refresh and mutations clear cached lists; profile/account changes clear lists and pending search timers. No persistent or shared cache; API authorization remains unchanged. Other sessions may update data during this 30-second window; manual refresh fetches current data.

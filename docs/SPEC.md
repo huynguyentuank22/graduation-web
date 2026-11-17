@@ -702,3 +702,6 @@ Guestbook masonry 17/11: each note spans its own measured height plus 16px spaci
 Guestbook spacing: header bottom margin 8px, composer top margin 12px, board top margin/padding 12px on desktop and mobile.
 
 Admin moderation: optional reason is an inline input (300 characters), no browser prompt. Hide/private/publish send immediately, disable card controls while saving, reload filtered results and announce success/errors.
+
+
+Admin filters 18/11: selects apply immediately; name search waits 300 ms after typing, Enter/submit applies immediately. Keep at most 20 list responses in page memory for 30 seconds. Refresh and mutations clear cached lists; profile/account changes clear lists and pending search timers. No persistent or shared cache; API authorization remains unchanged. Other sessions may update data during this 30-second window; manual refresh fetches current data.

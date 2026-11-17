@@ -31,3 +31,6 @@
 ## Giới hạn
 
 Code mới ở local, chưa push/deploy hai website. Trang admin production chỉ nhanh hơn sau khi phát hành ứng dụng. Mỗi API vẫn xác thực thật; chưa đo hoặc thay region Vercel. Sau phát hành cần đo Network/Server-Timing của phiên admin thực tế để đánh giá tổng thời gian khởi tạo.
+
+
+Admin filters 18/11: selects apply immediately; name search waits 300 ms after typing, Enter/submit applies immediately. Keep at most 20 list responses in page memory for 30 seconds. Refresh and mutations clear cached lists; profile/account changes clear lists and pending search timers. No persistent or shared cache; API authorization remains unchanged. Other sessions may update data during this 30-second window; manual refresh fetches current data.

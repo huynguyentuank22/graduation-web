@@ -39,9 +39,14 @@ try {
  assert.equal(calls.filter(c=>c.action==='me').length,1);
  const summaryCount=()=>calls.filter(c=>c.action==='summary').length;
  await page.getByRole('textbox',{name:'Tìm tên'}).fill('filtered');
- await page.getByRole('button',{name:'Lọc',exact:true}).click();
  await expect(page.locator('tbody')).toContainText('filtered');
  assert.equal(summaryCount(),1,'filter must not refetch global statistics');
+ const beforeReturn=calls.filter(c=>c.action==='recipients').length;
+ await page.getByRole('combobox',{name:'Nhóm',exact:true}).selectOption('junior');
+ await expect.poll(()=>calls.filter(c=>c.action==='recipients').length).toBe(beforeReturn+1);
+ await page.getByRole('combobox',{name:'Nhóm',exact:true}).selectOption('');
+ await expect(page.locator('tbody')).toContainText('filtered');
+ assert.equal(calls.filter(c=>c.action==='recipients').length,beforeReturn+1,'recent filter result is reused');
  await release(pending.shift());
  await expect(page.getByRole('region',{name:'Tổng quan'}).locator('.stat').first().locator('strong')).toHaveText('2');
  summaryMode='fail';
@@ -75,7 +80,7 @@ try {
  await expect(page.getByRole('region',{name:'Tổng quan'}).locator('.stat').first().locator('strong')).toHaveText('3');
  assert.equal(calls.filter(c=>c.action==='me').length,1);
  // Logout cancels outstanding work and cannot resurrect the dashboard.
- listMode='hold';await page.getByRole('button',{name:'Lọc',exact:true}).click();await expect.poll(()=>pending.length).toBe(1);
+ listMode='hold';await page.locator('[name=search]').fill('logout-pending');await page.getByRole('button',{name:'Lọc',exact:true}).click();await expect.poll(()=>pending.length).toBe(1);
  await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();await expect(page.getByRole('button',{name:'Đăng nhập',exact:true})).toBeVisible();
  await release(pending.shift());await expect(page.locator('tbody')).toHaveCount(0);
  listMode='normal';const meBefore=calls.filter(c=>c.action==='me').length;
