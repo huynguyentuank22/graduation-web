@@ -88,17 +88,15 @@ try{
  await page.route('**/api/admin?**',r=>{
   const action=new URL(r.request().url()).searchParams.get('action');
   const row={session_id:'test-session',sequence:1,input_node_id:'greet_input',input_text:'<img src=x onerror=window.inputXss=1>',received_at:'2026-11-17T01:00:00Z',source:'default'};
-  const json=action==='me'?{email:'test@example.invalid',memberships:[{profile_id:'huy',role:'viewer'}],trackingEnabled:true}:action==='recipients'?{rows:[],count:0,page:0,role:'viewer'}:action==='custom-inputs'?{rows:[{...row,result:{outcome:'cancelled'}}]}:action==='default-visitors'?{rows:[{id:'11111111-1111-4111-8111-111111111111',viewer_name:'<img src=x onerror=window.visitorXss=1>',viewer_relation:'em',started_at:'2026-11-17T01:00:00Z',last_seen_at:'2026-11-17T01:01:00Z',current_node_id:'junior_intro',completed:false,latest_attendance_choice:null}],count:1,page:0}:action==='session-detail'?{events:[{...row,event_id:'test',type:'node_view',from_node_id:'experience_complete',node_id:'experience_complete',details:{sourceNodeId:'end_yes'}}]}:{anonymous:{}};
+  const json=action==='me'?{email:'test@example.invalid',memberships:[{profile_id:'huy',role:'viewer'}],trackingEnabled:true}:action==='recipients'?{combined:true,rows:[{id:'11111111-1111-4111-8111-111111111111',source:'default',viewer_name:'<img src=x onerror=window.visitorXss=1>',viewer_relation:'em',started_at:'2026-11-17T01:00:00Z',last_seen_at:'2026-11-17T01:01:00Z',completed:false}],count:1,page:0,role:'viewer'}:action==='custom-inputs'?{rows:[{...row,result:{outcome:'cancelled'}}]}:action==='session-detail'?{historyVersion:2,initialEvent:{type:'node_view',node_id:'greeting',initial:true,received_at:'2026-11-17T01:00:00Z'},flow:{nodes:[{id:'greeting',text:'Hello An!',options:[{id:'friendly',label:'Tôi vẫn ổn!'}]},{id:'greet_friendly',text:'Mình có tin vui!'}]},events:[{...row,type:'custom_input'},{...row,type:'transition',from_node_id:'greeting',node_id:'greet_friendly',option_id:'friendly'},{...row,event_id:'test',type:'node_view',from_node_id:'experience_complete',node_id:'experience_complete',details:{sourceNodeId:'end_yes'}}]}:{anonymous:{}};
   return r.fulfill({json});
  });
- await page.goto('http://127.0.0.1:8066/admin');await page.getByRole('button',{name:'Câu tự nhập',exact:true}).click();
- await expect(page.locator('dialog pre')).toHaveText('<img src=x onerror=window.inputXss=1>');assert.equal(await page.evaluate(()=>window.inputXss),undefined);await expect(page.locator('dialog img')).toHaveCount(0);
- await expect(page.locator('dialog')).toContainText('Đã hủy xử lý');
- await page.getByRole('button',{name:'Lịch sử phiên',exact:true}).click();await expect(page.locator('dialog').last().locator('pre')).toContainText('end_yes');
+ await page.goto('http://127.0.0.1:8066/admin');
+ await expect(page.getByRole('button',{name:'Câu tự nhập',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Xuất CSV link cá nhân',exact:true})).toHaveCount(0);
+ await page.locator('tbody').getByRole('button',{name:'Lịch sử',exact:true}).click();await expect(page.locator('dialog').last()).toContainText('Hello An!');await expect(page.locator('dialog').last()).toContainText('<img src=x onerror=window.inputXss=1>');assert.equal(await page.evaluate(()=>window.inputXss),undefined);await expect(page.locator('dialog img')).toHaveCount(0);await expect(page.locator('dialog').last()).toContainText('Tôi vẫn ổn!');await expect(page.locator('dialog').last()).toContainText('Mình có tin vui!');await expect(page.locator('dialog').last()).toContainText('Không đủ dữ liệu để khôi phục nội dung lời thoại này.');await expect(page.locator('dialog').last()).not.toContainText('Chi tiết kỹ thuật');
  await page.locator('dialog').last().getByRole('button',{name:'Đóng',exact:true}).click();
- await page.locator('dialog').last().getByRole('button',{name:'Đóng',exact:true}).click();
- await page.getByRole('button',{name:'Khách link mặc định',exact:true}).click();
- const visitors=page.locator('dialog').last();await expect(visitors).toContainText('<img src=x onerror=window.visitorXss=1>');await expect(visitors).toContainText('Hội thoại: junior');
+ const visitors=page.locator('tbody');await expect(visitors).toContainText('<img src=x onerror=window.visitorXss=1>');await expect(visitors).toContainText('junior');
  assert.equal(await page.evaluate(()=>window.visitorXss),undefined);await expect(visitors.locator('img')).toHaveCount(0);
  console.log('Custom input submission before routing and safe admin rendering passed.');
 }finally{await browser?.close();servers.forEach(server=>server.kill());}

@@ -30,6 +30,35 @@ test('default visitor intake stores required name and allowlisted relation on an
  }finally{await db.close();}
 });
 
+test('admin creates wishes atomically with one audit entry and enforces profile role',async()=>{
+ const db=await testDatabase();
+ try{
+  const actor=randomUUID(),viewer=randomUUID(),nonce=randomUUID();await db.query('insert into auth.users values($1),($2)',[actor,viewer]);await db.query("insert into admin_memberships values($1,'huy','editor'),($2,'huy','viewer')",[actor,viewer]);
+  const create=async who=>(await db.query("select invitation_wish_admin_create($1,'huy',$2,$3,'Admin gửi lời chúc',false,'Tên công khai','purple') value",[who,nonce,'a'.repeat(64)])).rows[0].value;
+  await assert.rejects(create(viewer),e=>e.code==='42501');const first=await create(actor);const retry=await create(actor);assert.equal(first.id,retry.id);assert.equal(first.status,'published');assert.equal(first.author,'Tên công khai');assert.equal(first.color,'purple');
+  assert.equal((await db.query("select count(*)::int total from admin_audit_events where action='wish_create'")).rows[0].total,1);
+  const listed=(await db.query("select invitation_wish_admin_list($1,'huy',null,13,null,null) value",[viewer])).rows[0].value;assert.equal(listed[0].createdByAdmin,true);
+  await assert.rejects(db.query("select invitation_wish_admin_create($1,'lina',$2,$3,'Chúc mừng',true,null,'yellow')",[actor,randomUUID(),'a'.repeat(64)]),e=>e.code==='42501');
+ }finally{await db.close();}
+});
+
+test('wish sender metadata is admin-only, atomic, immutable on retries and edits',async()=>{
+ const db=await testDatabase();
+ try{
+  const actor=randomUUID(),nonce=randomUUID(),hash='a'.repeat(64),source='b'.repeat(64),sender={source:'default',name:'Tên tự khai',relation:'em'};
+  await db.query('insert into auth.users values($1)',[actor]);await db.query("insert into admin_memberships values($1,'huy','owner')",[actor]);
+  const args=['huy',source,hash,nonce,'Chúc mừng!',true,null,'yellow',JSON.stringify(sender)];
+  const create=async value=>(await db.query('select invitation_wish_create_with_sender($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb) result',[...args.slice(0,8),JSON.stringify(value)])).rows[0].result;
+  const wish=await create(sender);assert.equal(wish.senderContext,undefined);assert.equal(wish.sender_context,undefined);
+  await create({...sender,name:'Tên bị đổi'});
+  assert.deepEqual((await db.query('select sender_context from graduation_wishes where id=$1',[wish.id])).rows[0].sender_context,sender);
+  const pub=(await db.query("select invitation_wish_list('huy',13,null,null) result")).rows[0].result;assert.equal(pub[0].senderContext,undefined);
+  const admin=(await db.query("select invitation_wish_admin_list($1,'huy',null,13,null,null) result",[actor])).rows[0].result;assert.deepEqual(admin[0].senderContext,sender);
+  await db.query("select invitation_wish_edit('huy',$1,$2,$3,1,'Nội dung sửa',false,'Tên public mới','pink')",[source,hash,wish.id]);
+  assert.deepEqual((await db.query('select sender_context from graduation_wishes where id=$1',[wish.id])).rows[0].sender_context,sender);
+ }finally{await db.close();}
+});
+
 test('guestbook ownership, atomic quotas, moderation, keyset paging and direct access',async()=>{
  const db=await testDatabase();
  try{

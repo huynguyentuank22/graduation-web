@@ -138,6 +138,8 @@ export function createGuestbook({profile,context,copy,assets}) {
       e.preventDefault();if(sending)return;validate();if(submit.disabled)return;
       if(stored.pending){feedback.textContent=copy.retryPending;renderOwned();return;}
       const value=normalizeWish(draft),body={...value,honeypot:trap.value,editToken:editing?.editToken||token(),...(editing?{id:editing.id,version:editing.version}:{clientNonce:crypto.randomUUID()})};
+      if(!editing&&context.recipientKey!=='default')body.sender={code:context.recipientKey};
+      else if(!editing&&context.viewerName&&context.viewerRelation)body.sender={code:'default',name:context.viewerName,relation:context.viewerRelation};
       stored.pending={method:editing?'PATCH':'POST',body};persist();renderOwned();await sendPending();
     };
     const observe=()=>{syncForm();renderOwned();feedback.textContent=lastFeedback;};observers.add(observe);

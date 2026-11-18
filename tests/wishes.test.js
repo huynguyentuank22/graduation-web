@@ -25,12 +25,15 @@ test('guest API strict fields, 413, origin, service scope/hash and DTO',async()=
  const originalFetch=globalThis.fetch,env={...process.env};
  Object.assign(process.env,{SUPABASE_URL:'https://supabase.invalid',SUPABASE_SECRET_KEY:'fixture-secret',INVITATION_PROFILE:'lina'});delete process.env.VERCEL;
  const calls=[];let dbError=null;
- globalThis.fetch=async(url,options)=>{const name=new URL(url).pathname.split('/').at(-1),body=JSON.parse(options.body);calls.push({name,body});assert.equal(body.p_profile,'lina');assert.ok(!JSON.stringify(body).includes(editToken));return dbError?Response.json({code:dbError,message:'test'},{status:400}):Response.json(name==='invitation_wish_list'?[]:{id:randomUUID(),status:'pending',version:1});};
+ globalThis.fetch=async(url,options)=>{const parsed=new URL(url),name=parsed.pathname.split('/').at(-1);if(name==='recipients'){assert.equal(parsed.searchParams.get('profile_id'),'eq.lina');return Response.json({code:'qa-guest',name:'Tên từ DB',self:'chị',address:'em',recipient_self:'em',recipient_address:'chị',dialogue_type:'junior'});}const body=JSON.parse(options.body);calls.push({name,body});assert.equal(body.p_profile,'lina');assert.ok(!JSON.stringify(body).includes(editToken));return dbError?Response.json({code:dbError,message:'test'},{status:400}):Response.json(name==='invitation_wish_list'?[]:{id:randomUUID(),status:'pending',version:1});};
  const editToken=randomBytes(32).toString('base64url');
  const valid={message:'Chúc mừng!',anonymous:true,displayName:'DO NOT SAVE',editToken,clientNonce:randomUUID(),honeypot:''};
  const req=async(method='POST',body=valid,headers={},query='')=>{const res={statusCode:200,setHeader(){},status(n){this.statusCode=n;return this;},json(b){this.body=b;}};await handler({method,url:'/api/wishes'+query,headers:{host:'test.local',origin:'https://test.local','content-type':'application/json',...headers},socket:{remoteAddress:'127.0.0.1'},body},res);return res;};
  try{
   assert.equal((await req()).statusCode,200);assert.equal(calls.at(-1).body.p_name,null);assert.match(calls.at(-1).body.p_hash,/^[a-f0-9]{64}$/);
+  assert.equal((await req('POST',{...valid,sender:{code:'default',name:'An',relation:'em'}})).statusCode,200);assert.equal(calls.at(-1).name,'invitation_wish_create_with_sender');assert.deepEqual(calls.at(-1).body.p_sender,{source:'default',name:'An',relation:'em'});
+  assert.equal((await req('POST',{...valid,sender:{code:'default',name:'',relation:'em'}})).statusCode,400);
+  assert.equal((await req('POST',{...valid,sender:{code:'qa-guest',name:'Tên client không đáng tin'}})).statusCode,200);assert.deepEqual(calls.at(-1).body.p_sender,{source:'recipient',name:'Tên từ DB',recipientCode:'qa-guest',relation:'em'});
   assert.equal((await req('POST',valid,{origin:'https://other.local'})).statusCode,403);
   assert.equal((await req('POST',{...valid,profile:'huy'})).statusCode,400);
   assert.equal((await req('POST',{...valid,editToken:[editToken]})).statusCode,400);

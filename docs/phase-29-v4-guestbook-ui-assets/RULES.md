@@ -1,9 +1,13 @@
 # Phase 29 — Quy tắc
 
+- Bảng lời chúc admin: khoảng cách bộ lọc/hàng nút/danh sách 12px; hàng nút dùng flex gap hiện hành, status rỗng không chiếm chỗ và card đầu không thêm margin-top.
+
+- Form Thêm lời chúc trong admin: chọn Gửi ẩn danh khóa ô Tên hiển thị và làm mờ; chọn Ký tên mở khóa và bắt buộc tên. Giá trị public anonymous vẫn NULL dù tên ký được giữ trong draft khi đổi chế độ.
+
 - Giữ toolbar hiện có và thứ tự Home → Thiệp → Bãi xe → Lời chúc. Tooltip/aria-label Lời chúc tốt nghiệp; không thêm text caption dưới icon.
 - Guestbook là utility overlay. Không gọi engine.advance/replay, không ghi RSVP/completion, không thêm log mở/đóng utility trái quyết định đã chốt. Hủy input đang xử lý dùng cơ chế hiện có, không tắt tracking đang cần ghi cancellation.
 - Gợi ý tên riêng nằm trong composer private, chỉ public sau khi khách chọn ký và gửi thành công. Không render nhãn chung “bạn” thành tên ký, không tự truncate tên dài, không lấy tên từ text lời chào đã render hoặc mã URL.
-- Anonymous POST tên NULL dù UI giữ draft. Các chuỗi từ khách/admin đều textContent, không HTML/Markdown/autolink, không qua formatter xưng hô.
+- Anonymous POST displayName NULL dù UI giữ draft. Metadata sender theo link/form được gửi riêng khi tạo để admin xem, không hiện trên bảng public. Các chuỗi từ khách/admin đều textContent, không HTML/Markdown/autolink, không qua formatter xưng hô.
 - Tên/giấy/pin mới lấy từ per-profile data/assets; không hardcode graduate name. Không dùng icon ba nút cũ làm ảnh thay thế sản phẩm cuối.
 - Thời gian UTC hiển thị theo Asia/Ho_Chi_Minh. Theo yêu cầu mới17/11, bỏ dòng notice công khai/tên tự khai/retention/liên hệ khỏi composer; không thay bằng popup. Đặt Ghim và Sửa lời chúc cạnh nhau trong cùng nhóm thao tác; màn nhỏ cho chữ trong nút xuống dòng.
 - Source AI không mặc nhiên là pixel production/9-slice; art chưa đạt phải có nhãn và không được báo nghiệm thu final. Mất ảnh vẫn dùng UI fallback để đọc/gửi được.

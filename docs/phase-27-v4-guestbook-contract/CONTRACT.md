@@ -4,6 +4,8 @@ Trạng thái 17/11: đã giao triển khai. Chủ thiệp điều chỉnh moder
 
 ## 1. Validation và tên ký
 
+Yêu cầu bổ sung 18/11: POST create có thể gửi sender gồm code và, với default, name/relation đã tự khai. Link cá nhân được server resolve đúng profile, không tin tên client. Snapshot sender_context chỉ đọc trong admin DTO senderContext, không xuất public hoặc capability-owner DTO, kể cả bài gửi ẩn danh. Snapshot lưu cùng transaction tạo bài và không đổi khi retry/edit; bài cũ để thiếu thông tin, không suy đoán. Không dùng metadata làm bằng chứng xác thực hay quyền sửa. Pending envelope có metadata để retry nguyên trạng, xóa khi ack như hiện tại.
+
 - Body: chuẩn hóa NFC, CRLF về LF, trim, 2–500 Unicode code points, tối đa 8 dòng. Plain text, URL chỉ là chữ; không Markdown/HTML renderer hay lọc ngữ nghĩa làm mất câu “Chúc mừng!”.
 - Ký tên: NFC; mỗi control U+0000–001F và U+007F–009F thay bằng một dấu cách, rồi trim; 1–80 code points. Body CRLF/CR→LF, cấm control ngoài tab/newline; không cắt tên/emoji tự động. Client/server dùng src/guestbook-contract.js.
 - Ẩn danh: anonymous=true và displayName=null; DB display_name NULL. Không nhận profile/status/timestamps/recipient_id/version tùy ý khi create.

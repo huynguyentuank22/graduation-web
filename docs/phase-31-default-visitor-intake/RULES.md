@@ -1,5 +1,7 @@
 # Phase 31 — Quy tắc
 
+- Các lượt có tên tự khai hiển thị trong bảng admin chung, đánh dấu link mặc định và quan hệ; mỗi dòng là một phiên, không tạo recipient hay coi là một người duy nhất.
+
 - Chỉ link mặc định mới hỏi thông tin. Một `?to=` hợp lệ phải giữ nguyên context và vào đúng hội thoại cá nhân hóa.
 - Lựa chọn `em` chọn graph `junior`; `anh`, `chị`, `thầy` chọn `senior`; `bạn` chọn `friend`. Không thêm graph `teacher` trong phase này.
 - Quan hệ được gửi là allowlist; client không được tự áp đặt graph hoặc profile. Server kiểm tra quan hệ, profile, flow revision, token và UUID phiên.

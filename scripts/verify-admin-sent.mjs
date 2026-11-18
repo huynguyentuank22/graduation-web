@@ -19,7 +19,7 @@ try {
    if(action==='recipients') {
     const filter=url.searchParams.get('sent');filters.push(filter);
     const row={id:'11111111-1111-4111-8111-111111111111',profile_id:profile,code:'qa',name:'QA',dialogue_type:'friend',active:true,version:writes+1,sent_at:sent[profile]?'2026-11-16T09:00:00Z':null};
-    const rows=filter==='true'&&!sent[profile]||filter==='false'&&sent[profile]?[]:[row];json={rows,count:rows.length,page:0,role};
+    const rows=filter==='true'&&!sent[profile]||filter==='false'&&sent[profile]?[]:[row];json={combined:true,rows,count:rows.length,page:0,role};
    }
    if(action==='sent'){assert.notEqual(role,'viewer');writes++;sent[profile]=route.request().postDataJSON().sent;json={ok:true};}
    await route.fulfill({json});

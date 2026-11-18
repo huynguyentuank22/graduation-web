@@ -9,7 +9,7 @@ try {
  for(let i=0;i<80;i++){try{if((await fetch('http://127.0.0.1:8065')).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
  browser=await chromium.launch({channel:process.platform==='win32'?'msedge':'chromium',headless:true});
  const page=await browser.newPage();
- const calls=[],pending=[];let summaryMode='hold',listMode='normal',loggedIn=true;
+ const calls=[],pending=[];let summaryMode='hold',listMode='normal',loggedIn=true,adminWish=null;
  const membership={email:'qa@example.invalid',memberships:[{profile_id:'lina',role:'owner'},{profile_id:'huy',role:'owner'}],trackingEnabled:true};
  const counts=profile=>({total:profile==='lina'?2:3,sent:0,unsent:profile==='lina'?2:3,opened:0,invitation:0,completed:0,yes:0,maybe:0,no:0,anonymous:{visits:0}});
  const row=(profile,name)=>({id:'11111111-1111-4111-8111-111111111111',profile_id:profile,code:'qa',name,dialogue_type:'friend',active:true,version:1,sent_at:null});
@@ -20,6 +20,9 @@ try {
   if(action==='me')return route.fulfill(loggedIn?{json:membership}:{status:401,json:{error:'Sign in'}});
   if(action==='login'){loggedIn=true;return route.fulfill({json:{ok:true,...membership}});}
   if(action==='logout'){loggedIn=false;return route.fulfill({json:{ok:true}});}
+  if(action==='wishes')return route.fulfill({json:{items:adminWish?[adminWish]:[],nextCursor:null,role:'owner'}});
+  if(action==='wish-create'){const body=route.request().postDataJSON();assert.equal(body.anonymous,false);assert.equal(body.displayName,'Admin QA');assert.equal(body.color,'pink');adminWish={...body,id:'33333333-3333-4333-8333-333333333333',author:body.displayName,status:'published',version:1,createdAt:'2026-11-18T04:00:00Z',createdByAdmin:true};return route.fulfill({json:adminWish});}
+  if(action==='audit')return route.fulfill({json:{rows:[{action:'update_recipient',actor_email:'qa@example.invalid',created_at:'2026-11-18T04:00:00Z',changes:{before:{name:'An'},after:{name:'<b>An mới</b>'}}}]}});
   if(action==='summary'){
    const item={route,json:counts(profile),error:summaryMode==='fail'};
    if(summaryMode==='hold'){pending.push(item);return;}
@@ -27,7 +30,10 @@ try {
   }
   if(action==='recipients'){
    if(listMode==='fail')return route.fulfill({status:503,json:{error:'List test failure'}});
-   const json={rows:[row(profile,search||`${profile} guest`)],count:1,page:0,role:'owner'};
+   const source=url.searchParams.get('source');
+   const visitor={id:'22222222-2222-4222-8222-222222222222',source:'default',viewer_name:'Khách tự khai',viewer_relation:'em',completed:false,invitation_opened:true,last_seen_at:'2026-11-18T00:00:00Z'};
+   const rows=source==='default'?[visitor]:source==='recipient'?[row(profile,search||`${profile} guest`)]:[visitor,row(profile,search||`${profile} guest`)];
+   const json={combined:true,rows,count:rows.length,page:0,role:'owner'};
    if(listMode==='hold'){pending.push({route,json});return;}
    return route.fulfill({json});
   }
@@ -35,6 +41,20 @@ try {
  });
  await page.goto('http://127.0.0.1:8065/admin');
  await expect(page.locator('tbody')).toContainText('lina guest');
+ await expect(page.locator('tbody')).toContainText('Khách tự khai');
+ const defaultRow=page.locator('tbody tr').filter({hasText:'Khách tự khai'});
+ await expect(defaultRow).toContainText('Tự khai · Em');await expect(defaultRow).toContainText('junior');await expect(defaultRow).toContainText('Link mặc định');await expect(defaultRow).toContainText('Đã mở thiệp');
+ await expect(defaultRow.getByRole('button',{name:'Lịch sử'})).toBeVisible();await expect(defaultRow.getByRole('button',{name:'Sửa'})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Khách link mặc định'})).toHaveCount(0);
+ await page.getByRole('button',{name:'Nhật ký admin',exact:true}).click();
+ await expect(page.locator('dialog')).toContainText('Sửa người nhận: <b>An mới</b>');await expect(page.locator('dialog')).toContainText('Tên gọi: An → <b>An mới</b>');await expect(page.locator('dialog')).toContainText('qa@example.invalid');await expect(page.locator('dialog b')).toHaveCount(0);
+ await page.locator('dialog').getByRole('button',{name:'Đóng',exact:true}).click();
+ await page.getByRole('button',{name:'Lời chúc',exact:true}).click();await page.getByRole('button',{name:'Thêm lời chúc',exact:true}).click();
+ const composer=page.locator('dialog').last();await expect(composer.getByRole('textbox',{name:'Tên hiển thị',exact:true})).toBeDisabled();await composer.getByRole('textbox',{name:/Bạn muốn nhắn điều gì/}).fill('Chúc mừng từ admin!');await composer.getByRole('radio',{name:'Ký tên',exact:true}).check();await composer.getByRole('textbox',{name:'Tên hiển thị',exact:true}).fill('Admin QA');await composer.getByRole('radio',{name:'Gửi ẩn danh',exact:true}).check();await expect(composer.getByRole('textbox',{name:'Tên hiển thị',exact:true})).toBeDisabled();await composer.getByRole('radio',{name:'Ký tên',exact:true}).check();await expect(composer.getByRole('textbox',{name:'Tên hiển thị',exact:true})).toBeEnabled();await composer.getByRole('combobox',{name:'Màu giấy',exact:true}).selectOption('pink');await composer.getByRole('button',{name:'Ghim lời chúc',exact:true}).click();
+ await expect(page.locator('dialog')).toHaveCount(1);await expect(page.locator('dialog')).toContainText('Chúc mừng từ admin!');await expect(page.locator('dialog')).toContainText('Lời chúc được thêm từ admin.');await page.locator('dialog').getByRole('button',{name:'Đóng',exact:true}).click();
+ await page.getByRole('combobox',{name:'Loại link'}).selectOption('default');
+ await expect(page.locator('tbody')).toContainText('Khách tự khai');await expect(page.locator('tbody')).not.toContainText('lina guest');
+ await page.getByRole('combobox',{name:'Loại link'}).selectOption('');await expect(page.locator('tbody')).toContainText('lina guest');
  assert.equal(pending.length,1,'list must render while summary is still pending');
  assert.equal(calls.filter(c=>c.action==='me').length,1);
  const summaryCount=()=>calls.filter(c=>c.action==='summary').length;

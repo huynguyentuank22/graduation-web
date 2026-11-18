@@ -1,5 +1,15 @@
 # Ghi câu tự nhập — 17/11/2026
 
+Theo yêu cầu tiếp theo: bỏ nút Câu tự nhập và Xuất CSV link cá nhân trong admin. Câu khách nhập vẫn lưu và đọc qua lịch sử của từng lần hội thoại; endpoint đọc custom-inputs giữ tương thích nhưng không còn nút truy cập riêng.
+
+Danh sách các lần mở/phát lại hiện độc lập hai mốc Đã/Chưa ghi nhận mở thiệp và Đã/Chưa đến cuối hội thoại từ invitation_opened/completed của chính phiên; không suy từ mốc tổng hợp của recipient.
+
+Câu đầu phiên được khôi phục riêng từ started_at và started_from_beginning/startNodeId, trước sự kiện lựa chọn đầu, không chèn event giả vào DB hoặc thay count/offset phân trang. Với phiên tiếp tục, chỉ dựng câu đầu nếu xác định được node đầu từ event hoặc current_node_id của phiên chưa có event và không có biến thể chưa xác định. Phiên last_sequence=0 ghi rõ chỉ mở đầu, chưa có thao tác; không suy lý do tạo phiên vì DB cũ không lưu nguyên nhân.
+
+Giao diện ghi rõ các lần mở/phát lại hội thoại trên cùng link, giờ bắt đầu, hoạt động cuối, đã/chưa đến cuối và nút Đọc hội thoại lần này. Không coi mỗi phiên là một khách khác. API trả historyVersion để client phát hiện server local chưa restart; không biến lỗi khác phiên bản thành hàng loạt thông báo thiếu lời thoại. Timeline hiển thị thời gian tới giây.
+
+Admin hiển thị lịch sử phiên theo thời gian máy chủ nhận event, lời thoại và lựa chọn khớp revision hiện có hoặc bản Git lưu trong server/data/dialogue-history.json, cùng câu tự nhập nguyên văn. Archive gồm 30 profile/revision trích từ các commit đã sửa hội thoại; không coi compatible revision là cùng nội dung. Với link cá nhân, tên và xưng hô dùng hồ sơ hiện tại vì bản cũ không được snapshot; admin được thông báo giới hạn này. Revision hoặc biến thể không xác định hiển thị không đủ dữ liệu; không hiện mã kỹ thuật. Thời điểm ghi nhận có thể trễ do gửi lại sau mất mạng. Chỉ gọi session-detail khi bấm Đọc hội thoại lần này; không tự tải hoặc hiện lời thoại lượt gần nhất.
+
 Theo yêu cầu mới, lưu nguyên văn câu hợp lệ khi khách bấm Gửi, gồm link cá nhân và link mặc định. Chỉ áp dụng cho lần gửi mới; không khôi phục được nội dung cũ.
 
 ## Giao thức

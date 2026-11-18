@@ -30,7 +30,7 @@ try{
    if(req.method()==='GET'){const offset=Number(url.searchParams.get('cursor'))||0,rows=mockRows.filter(w=>w.status==='published'),page={items:rows.slice(offset,offset+12).map(w=>Object.fromEntries(['id','message','color','anonymous','author','createdAt','updatedAt'].map(k=>[k,w[k]]))),nextCursor:rows.length>offset+12?String(offset+12):null};if(firstGet){firstGet=false;return new Promise(resolve=>setTimeout(()=>resolve(r.fulfill({json:page})),1200));}return r.fulfill({json:page});}
    if(url.searchParams.get('action')==='mine')return r.fulfill({json:mockRows.find(w=>w.id===body.id)});
    const existing=req.method()==='PATCH'?mockRows.find(w=>w.id===body.id):null;
-   const row={id:existing?.id||randomUUID(),...body,author:body.anonymous?'Ẩn danh':body.displayName,createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString(),status:existing?.status||'published',version:(existing?.version||0)+1};
+   const row={id:existing?.id||randomUUID(),...body,senderContext:existing?.senderContext||{source:'recipient',name:'chị Linh',relation:'chị'},author:body.anonymous?'Ẩn danh':body.displayName,createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString(),status:existing?.status||'published',version:(existing?.version||0)+1};
    mockRows=mockRows.filter(w=>w.id!==row.id);mockRows.push(row);return r.fulfill({json:row});
   });
   // First visit cannot reveal the fourth utility via hash.
@@ -81,12 +81,13 @@ try{
    if(action==='me')return r.fulfill({json:{email:'qa@example.invalid',memberships:[{profile_id:profile,role:'editor'}],trackingEnabled:true}});
    if(action==='wishes')return r.fulfill({json:{items:mockRows.filter(w=>w.status===(u.searchParams.get('status')||'published')),nextCursor:null,role:'editor'}});
    if(action==='wish-moderate'){const b=r.request().postDataJSON();mockRows[0].status=b.status;mockRows[0].version++;return r.fulfill({json:mockRows[0]});}
-   return r.fulfill({json:action==='recipients'?{rows:[],count:0,page:0,role:'editor'}:{total:0,opened:0,anonymous:{}}});
+   return r.fulfill({json:action==='recipients'?{combined:true,rows:[],count:0,page:0,role:'editor'}:{total:0,opened:0,anonymous:{}}});
   });
   await admin.goto(base+'/admin');
   if(hosted){await admin.getByLabel('Email',{exact:true}).fill(email);await admin.getByLabel('Mật khẩu',{exact:true}).fill(password);await admin.getByRole('button',{name:'Đăng nhập',exact:true}).click();await expect(admin.getByLabel('Website',{exact:true})).toBeVisible();await admin.getByLabel('Website',{exact:true}).selectOption(profile);}
   await admin.getByRole('button',{name:'Lời chúc',exact:true}).click();
   await expect(admin.locator('dialog')).toContainText('Chúc mừng!');
+  if(!hosted)await expect(admin.locator('dialog')).toContainText('Tên theo link cá nhân: chị Linh');
   admin.on('dialog',()=>{throw Error('Moderation must not require a browser prompt');});
   await admin.locator('dialog').getByRole('button',{name:'Ẩn',exact:true}).click();
   await expect(admin.locator('dialog')).not.toContainText('Chúc mừng!');
@@ -103,6 +104,7 @@ try{
    await expect(admin.locator('dialog')).not.toContainText('Chúc mừng!');
   }
   await page.getByRole('button',{name:'Refresh',exact:true}).click();await expect(page.locator('.wish-note')).toHaveCount(1);
+  await expect(page.locator('.wish-note')).not.toContainText('Tên theo link cá nhân');
   await expect(page.locator('.wish-note')).toContainText('<img src=x onerror=alert(1)>');assert.equal(await page.locator('.wish-message img').count(),0);
   await page.screenshot({path:`private/qa-previews/guestbook-${profile}-mobile.png`,fullPage:true});
   await page.setViewportSize({width:1440,height:900});await page.screenshot({path:`private/qa-previews/guestbook-${profile}-desktop.png`,fullPage:true});

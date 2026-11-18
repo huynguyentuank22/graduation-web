@@ -1,5 +1,9 @@
 # Phase 24 — Quy tắc
 
+- Nhật ký admin diễn giải tiếng Việt, gồm thời gian, tài khoản thao tác và thay đổi trước/sau; tên người nhận/lời chúc hiện tại được bổ sung theo cùng profile, tên trong audit snapshot được ưu tiên. Không render JSON/HTML từ dữ liệu; tải thêm 100 thao tác mỗi lần.
+
+- Bảng admin gộp lượt link mặc định có tên tự khai với link cá nhân, các lượt mặc định đứng trước. Từng lượt mặc định là một dòng và mở lịch sử phiên; không cung cấp thao tác sửa/gửi/link cá nhân. Lọc trạng thái và gửi chỉ có ý nghĩa với link cá nhân; Không còn nút CSV/Câu tự nhập trong UI. Phân trang/count áp dụng trên cả hai nguồn được lọc và giữ profile/membership.
+
 - Summary dùng invitation_admin_summary(actor,profile), count chính xác từ ba bảng trong cùng snapshot, giữ ngữ nghĩa mốc chồng nhau và anonymous 90 ngày. SECURITY INVOKER, chỉ service_role gọi; membership actor/profile được kiểm tra cả API và RPC. Không thêm quyền đọc public.
 - Danh sách/statistics tải và báo lỗi riêng; một phần chậm/lỗi không ngăn phần kia hiển thị. Filter/page không tải lại summary toàn profile. Ghi dữ liệu, manual refresh và chuyển profile refresh summary. Có retry riêng cho thống kê.
 - Abort request danh sách cũ khi filter/page; abort cả hai khi đổi profile/đăng xuất. Kiểm tra generation và profile trước render; không để response chậm của profile/tài khoản trước xuất hiện ở màn mới.
@@ -13,7 +17,7 @@
 - Dùng nhãn “hoạt động trên link”; chưa có event không đồng nghĩa người đó chưa nhận/đọc tin nhắn.
 - Completion, opened và attendance là chỉ số riêng; không cộng các tập chồng nhau thành tổng khách.
 - Vô hiệu hóa trước, không xóa thật/cascade lịch sử ở bản đầu; code không tái cấp cho người khác.
-- Giữ lịch sử theo revision; thiếu bản copy cũ thì hiển thị ID/revision, không diễn giải bằng copy mới như thể nội dung cũ.
+- Giữ lịch sử theo revision hiện có hoặc archive trích từ Git; thiếu bản copy thì ghi rõ không khôi phục được, không thay bằng copy mới. Không hiển thị mã kỹ thuật theo yêu cầu chủ thiệp.
 - Không đưa secret/registry vào bundle, URL error hoặc fixture public. Export CSV chống formula injection.
 - Không thêm thiết kế asset/gen ảnh, gửi tin, Realtime hoặc CMS ngoài phạm vi.
 

@@ -1,7 +1,9 @@
 # Phase 28 — Quy tắc
 
+- Admin thêm bài qua wish-create với actor từ Auth, profile qua guard; chỉ owner/editor. RPC invitation_wish_admin_create kiểm tra membership, tạo bài và audit atomic, retry cùng nonce/hash không tạo trùng. Hash capability derive HMAC theo actor/profile/nonce và secret server; không trả capability cho client. Đầu vào dùng normalizeWish; không nhận status/actor/recipient tùy ý. API ghi admin giữ rate limit hiện hành, không áp quota guest IP.
+
 - Contract phase27 đã chọn công khai ngay theo yêu cầu chủ thiệp. Client không quyết status, profile hoặc thời gian; RPC create đặt published sau validation/quota.
-- Dữ liệu guestbook ở bảng riêng; không dùng interaction_events/anonymous_events, không JEV. Không ràng buộc recipient_id/?to để xác định người viết.
+- Dữ liệu guestbook ở bảng riêng; không dùng interaction_events/anonymous_events, không JEV. Theo yêu cầu bổ sung, snapshot tên theo link hoặc tên tự khai được lưu riêng trong sender_context để admin xem, không dùng làm xác thực người viết hoặc quyền sửa. Link cá nhân resolve server trong đúng profile. DTO public/owner không có sender_context; chỉ admin DTO bổ sung senderContext.
 - RLS bật và không cấp direct CRUD cho anon/authenticated. Secret chỉ server; service client vẫn phải scope profile và kiểm tra quyền từng API/RPC.
 - Public query select whitelist ngay từ server, không select * rồi gửi browser lọc. Pending/hidden không public dù có ID; owner read không làm thành public list.
 - Hash capability, kiểm tra an toàn và transaction/version guard. Không log raw token, full request body, raw IP hay provider/SQL stack.

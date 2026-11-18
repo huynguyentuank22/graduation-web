@@ -2,6 +2,16 @@
 
 # SPEC.md — Pixel Graduation Invitation
 
+> **Admin thêm lời chúc:** Owner/editor có nút Thêm lời chúc trong bảng quản lý, nhập 2–500 ký tự/tối đa 8 dòng, ẩn danh hoặc ký tên 1–80 ký tự, chọn xanh/đỏ/tím/vàng/hồng. Bài hợp lệ công khai ngay, có nhật ký admin trong cùng transaction và nonce chống gửi trùng. Viewer chỉ xem; profile/membership được kiểm tra ở API và RPC. Admin dùng rate limit ghi admin, không dùng quota khách theo IP. Không giả danh một recipient hoặc tự gán tên người nhận.
+
+> **Tên người gửi lời chúc trong admin:** Bài gửi mới lưu riêng tên tự khai và quan hệ của khách link mặc định, hoặc tên theo link cá nhân do server resolve, bên cạnh tên ký công khai. Chỉ admin đúng profile đọc senderContext; public và owner DTO không chứa thông tin này. Retry/edit không thay snapshot ban đầu. Bài cũ thiếu metadata không tự ghép theo tên/IP/thời gian. Migration 20261118084506 đã áp dụng hosted; kiểm tra bằng transaction rollback.
+
+> **Nhật ký quản trị:** Hiện thời gian, email admin, hành động, người nhận/lời chúc liên quan và thay đổi trước → sau bằng tiếng Việt; không hiện JSON. Có nút xem thêm, mỗi lần 100 thao tác, luôn giới hạn theo profile và membership hiện hành.
+
+> **Lịch sử admin 18/11:** Hiển thị thời gian máy chủ ghi nhận, lời thoại theo sourceNodeId và câu trả lời hoặc câu tự nhập. Dùng bản hiện hành hoặc bản lưu từ Git trong server/data/dialogue-history.json theo đúng profile/revision; nếu không đủ dữ liệu thì ghi rõ. Chỉ tải lời thoại khi bấm Đọc hội thoại lần này; không tự hiện lời thoại lượt gần nhất. Tên/xưng hô link cá nhân dùng hồ sơ hiện tại và có thể khác lúc khách xem; thời gian có thể trễ do gửi lại sau mất mạng. Không hiện chi tiết kỹ thuật.
+
+> **Admin 18/11:** Bảng gộp các lượt link mặc định có tên tự khai cùng các link cá nhân, ưu tiên các lượt mặc định trước. Mỗi lượt mặc định là một dòng, có quan hệ, nhóm hội thoại và lịch sử phiên; không có thao tác sửa/link/gửi. Lọc tên, nhóm, tiến trình, lựa chọn và loại link áp dụng theo nguồn; lọc trạng thái và gửi chỉ gồm link cá nhân. Bỏ nút CSV và Câu tự nhập; xem câu tự nhập trong lịch sử từng phiên. Thống kê hai nguồn vẫn tách biệt.
+
 > **Form link mặc định:** Bỏ dòng thông báo lưu tên/xưng hô theo yêu cầu chủ thiệp. Không chừa hàng status rỗng trước nút bắt đầu; nền sân trường phủ hết viewport. Form scale đồng đều theo cả chiều rộng và chiều cao để nằm trọn màn hình, không cuộn ngang/dọc; cập nhật khi resize/visualViewport thay đổi.
 
 > **V4:** [SPEC-v4](SPEC-v4.md) và [V4-IMPLEMENTATION](V4-IMPLEMENTATION.md) mô tả phase27–30. Phase 31 bổ sung form tự khai cho link mặc định; khách bắt buộc nhập tên và chọn quan hệ. Anh/chị/thầy → senior, em → junior, bạn → friend. Tên/quan hệ tự khai được lưu cùng phiên anonymous 90 ngày và xem trong admin; không tạo recipient giả, không lưu IP/fingerprint/raw URL. Link `?to=` hợp lệ không hiện form. Lời chúc hợp lệ công khai ngay; admin có thể ẩn, guest edit không tự hiện lại bài đã ẩn. Chưa tự push/deploy.

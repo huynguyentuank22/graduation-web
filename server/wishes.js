@@ -37,7 +37,7 @@ export function wishBody(req,action) {
   let body;try{body=typeof req.body==='string'?JSON.parse(req.body):req.body;}catch{fail(400,'Invalid JSON');}
   if(!body||Array.isArray(body)||typeof body!=='object')fail(400,'Invalid body');
   if(Buffer.byteLength(JSON.stringify(body))>8192)fail(413,'Body too large');
-  const fields=action==='mine'?['id','editToken']:['message','anonymous','displayName','color','honeypot','editToken',...(action==='create'?['clientNonce']:['id','version'])];
+  const fields=action==='mine'?['id','editToken']:['message','anonymous','displayName','color','honeypot','editToken',...(action==='create'?['clientNonce','sender']:['id','version'])];
   if(Object.keys(body).some(k=>!fields.includes(k))||typeof body.editToken!=='string'||!wishToken.test(body.editToken))fail(400,'Invalid fields');
   if(action!=='create'&&(typeof body.id!=='string'||!wishUuid.test(body.id)))fail(400,'Invalid id');
   if(action==='create'&&(typeof body.clientNonce!=='string'||!wishUuid.test(body.clientNonce)))fail(400,'Invalid nonce');
