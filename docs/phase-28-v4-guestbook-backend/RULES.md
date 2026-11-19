@@ -1,5 +1,7 @@
 # Phase 28 — Quy tắc
 
+- Admin có thể nhập displayDate dd/mm/yy và displayTime hh:mm; API chuẩn hóa UTC+7, kiểm tra lịch thật. RPC admin_create_at đặt created_at và ghi audit metadata atomic cùng create; retry không đổi ngày giờ của bài đã tạo. Thời gian audit.created_at vẫn là lúc thao tác. Không mở quyền đặt thời gian cho guest.
+
 - Admin thêm bài qua wish-create với actor từ Auth, profile qua guard; chỉ owner/editor. RPC invitation_wish_admin_create kiểm tra membership, tạo bài và audit atomic, retry cùng nonce/hash không tạo trùng. Hash capability derive HMAC theo actor/profile/nonce và secret server; không trả capability cho client. Đầu vào dùng normalizeWish; không nhận status/actor/recipient tùy ý. API ghi admin giữ rate limit hiện hành, không áp quota guest IP.
 
 - Contract phase27 đã chọn công khai ngay theo yêu cầu chủ thiệp. Client không quyết status, profile hoặc thời gian; RPC create đặt published sau validation/quota.

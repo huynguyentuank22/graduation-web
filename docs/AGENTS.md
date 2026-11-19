@@ -1,5 +1,15 @@
 # Quy ước tài liệu
 
+## Bàn giao GitHub19/11
+
+Chủ thiệp đã giao commit/push các thay đổi admin đang chờ: ngày giờ lời chúc, dashboard V5, bố cục/căn giữa chart và mốc thống kê release. Các migration liên quan đã apply hosted. Push theo yêu cầu này; không coi push là bằng chứng deployment đã chạy thành công. Những trạng thái chưa push trong kết quả kiểm tra bên dưới ghi nhận thời điểm trước bàn giao này.
+
+## Phạm vi V5 — triển khai local
+
+Bổ sung19/11: chủ thiệp đã giao và xác nhận mốc thống kê23:52 ngày16/11/2026 UTC+7. Đã apply migration release hosted; cho phép aggregate riêng và trigger session/event để giữ số liệu cá nhân sau retention90ngày. UI dùng sinceRelease; dữ liệu và protocol tracking gốc giữ nguyên. Xem [release contract](phase-33-v5-dashboard-summary/RELEASE-START.md).
+
+Đọc [SPEC-v5](SPEC-v5.md) và [V5-IMPLEMENTATION](V5-IMPLEMENTATION.md) khi làm phase32–35. Ngày19/11 chủ thiệp đã giao triển khai code và sau đó apply migration V5 hosted. V5 chỉ đổi dashboard tổng quan và bổ sung aggregate RSVP: tập mã đã gửi / tập phiên đã mở thiệp90ngày. Các trường legacy giữ nguyên nghĩa; graph/tracking/guestbook và bảng người nhận ngoài phạm vi. Kết quả local/hosted và giới hạn phát hành tại [phase35](phase-35-v5-dashboard-qa/RESULTS.md). Chưa push/deploy UI.
+
 ## Phạm vi V4 đang chuẩn bị
 
 Đọc [SPEC-v4.md](SPEC-v4.md) và [V4-IMPLEMENTATION.md](V4-IMPLEMENTATION.md) khi làm phase27–30. Chủ thiệp đã giao triển khai toàn bộ phase27–30 ngày 17/11, bao gồm đổi tên/chuyển ba ảnh nguồn. Phase 31 đã triển khai local: link mặc định hỏi tên và quan hệ bắt buộc, lưu cùng phiên anonymous 90 ngày và xem trong admin. Migration đã apply lên Supabase hosted ngày 17/11; xem [phase 31](phase-31-default-visitor-intake/RESULTS.md). **Quyết định V4: gửi hợp lệ công khai ngay, admin ẩn nếu cần; guest sửa không tự khôi phục bài đã ẩn.** Owner-read bằng capability và compatibility theo revision theo CONTRACT. Push/deploy vẫn cần chỉ định riêng; chưa chứng nhận ảnh nguồn là native production.

@@ -7,7 +7,7 @@ import { readProfileData } from '../server/profile.js';
 import { trackingGraph } from '../server/tracking.js';
 import { createDialogueEngine } from '../src/dialogue/engine.js';
 
-export async function testDatabase() {
+export async function testDatabase({beforeRelease=false}={}) {
  const db=new PGlite();
  await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
  create schema auth;create table auth.users(id uuid primary key);
@@ -15,7 +15,7 @@ export async function testDatabase() {
  grant usage on schema public,auth to anon,authenticated,service_role;grant execute on function auth.uid() to authenticated;
  `);
  const migrations=new URL('../supabase/migrations/',import.meta.url);
- for(const name of (await readdir(migrations)).filter(n=>n.endsWith('.sql')).sort())await db.exec(await readFile(new URL(name,migrations),'utf8'));
+ for(const name of (await readdir(migrations)).filter(n=>n.endsWith('.sql')&&(!beforeRelease||!n.endsWith('_admin_statistics_release_start.sql'))).sort())await db.exec(await readFile(new URL(name,migrations),'utf8'));
  return db;
 }
 
@@ -27,6 +27,16 @@ test('default visitor intake stores required name and allowlisted relation on an
   await assert.rejects(insert('', 'ban'),e=>e.code==='23514');
   await assert.rejects(insert('QA Visitor','teacher'),e=>e.code==='23514');
   await db.query("insert into anonymous_sessions(id,profile_id,token_hash,flow_revision,graph_snapshot,current_node_id,started_from_beginning) values($1,'huy',$2,'rev1','{}','start',true)",[randomUUID(),'b'.repeat(64)]);
+ }finally{await db.close();}
+});
+
+test('admin wish custom date is atomic, survives retry and keeps the real audit time',async()=>{
+ const db=await testDatabase();
+ try{
+  const actor=randomUUID(),nonce=randomUUID();await db.query('insert into auth.users values($1)',[actor]);await db.query("insert into admin_memberships values($1,'huy','editor')",[actor]);
+  const create=async date=>(await db.query("select invitation_wish_admin_create_at($1,'huy',$2,$3,'Lời chúc cũ',true,null,'pink',$4) value",[actor,nonce,'a'.repeat(64),date])).rows[0].value;
+  const first=await create('2026-11-17T02:30:00Z');assert.equal(new Date(first.createdAt).toISOString(),'2026-11-17T02:30:00.000Z');const retry=await create('2026-11-19T03:30:00Z');assert.equal(retry.createdAt,first.createdAt);
+  const audit=(await db.query("select created_at,changes from admin_audit_events where action='wish_create'")).rows;assert.equal(audit.length,1);assert.equal(new Date(audit[0].changes.displayCreatedAt).toISOString(),'2026-11-17T02:30:00.000Z');assert.notEqual(new Date(audit[0].created_at).toISOString(),first.createdAt);
  }finally{await db.close();}
 });
 
@@ -166,6 +176,82 @@ test('toolbar continuation upgrades existing snapshots and records invitation be
    await assert.rejects(ingest([{eventId:randomUUID(),sequence:3,type:'transition',fromNodeId:flow.postInvitationStartNodeId,nodeId:flow.invitationNodeId,optionId:'invitation_shortcut'}]));
    const choice=(await db.query(anonymous?'select latest_attendance_choice from anonymous_sessions where id=$1':'select latest_attendance_choice from recipient_progress where recipient_id=$1',[anonymous?session:person])).rows[0];assert.equal(choice.latest_attendance_choice,null);
   }
+ }finally{await db.close();}
+});
+
+test('release statistics backfill and live events exclude pre-release tests and survive log cleanup',async()=>{
+ const db=await testDatabase({beforeRelease:true});
+ try{
+  const actor=randomUUID(),cutoff='2026-11-16T16:52:00Z',before='2026-11-16T16:51:59Z',after='2026-11-16T16:52:01Z';
+  await db.query('insert into auth.users values($1)',[actor]);await db.query("insert into admin_memberships values($1,'huy','owner'),($1,'lina','owner')",[actor]);
+  const recipients=[];
+  for(let i=0;i<6;i++)recipients.push((await db.query("insert into recipients(profile_id,code,name,self,address,recipient_self,recipient_address,dialogue_type,sent_at) values($1,$2,'QA','tui','ban','tui','ban','friend',case when $3 then now() end) returning id",[i===5?'lina':'huy','release-'+i,i!==4])).rows[0].id);
+  const start=async(index,date)=>{
+   const id=randomUUID();await db.query("insert into visit_sessions(id,profile_id,recipient_id,token_hash,flow_revision,graph_snapshot,current_node_id,started_from_beginning,started_at,invitation_opened) values($1,$2,$3,$4,'release',$5,'start',true,$6,true)",[id,index===5?'lina':'huy',recipients[index],'a'.repeat(64),JSON.stringify({invitationNodeId:'invite',completionNodeId:'end',attendanceNodeId:'rsvp'}),date]);return id;
+  };
+  const event=async(index,session,sequence,date,node='next',option=null,from='start')=>{
+   await db.query("insert into interaction_events(event_id,session_id,profile_id,recipient_id,sequence,type,from_node_id,node_id,option_id,flow_revision,received_at) values($1,$2,$3,$4,$5,'transition',$6,$7,$8,'release',$9)",[randomUUID(),session,index===5?'lina':'huy',recipients[index],sequence,from,node,option,date]);
+  };
+  const old=await start(0,before);await event(0,old,1,before,'invite');await event(0,old,2,before,'end','yes','rsvp');
+  const returned=await start(1,before);await event(1,returned,1,before,'invite');await event(1,returned,2,cutoff);
+  const crossing=await start(2,before);await event(2,crossing,1,before,'invite');await event(2,crossing,2,after,'end','maybe','rsvp');await event(2,crossing,3,after,'end','yes','rsvp');
+  await start(3,cutoff);
+  const unsent=await start(4,after);await event(4,unsent,1,after,'invite');await event(4,unsent,2,after,'next','yes','rsvp');await start(5,after);
+  await db.query("insert into recipient_progress(profile_id,recipient_id,first_invitation_opened_at,latest_attendance_choice) values('huy',$1,$2,'yes')",[recipients[0],before]);
+  const original=(await db.query('select * from recipient_progress')).rows;
+  for(const [date,opened,choice] of [[before,true,'yes'],[cutoff,true,'maybe'],[after,false,'yes']])await db.query("insert into anonymous_sessions(id,profile_id,token_hash,flow_revision,graph_snapshot,current_node_id,started_from_beginning,started_at,invitation_opened,latest_attendance_choice) values($1,'huy',$2,'release','{}','start',true,$3,$4,$5)",[randomUUID(),'b'.repeat(64),date,opened,choice]);
+  await db.exec(await readFile(new URL('../supabase/migrations/20261119040836_admin_statistics_release_start.sql',import.meta.url),'utf8'));
+  const summary=async(profile='huy')=>(await db.query('select invitation_admin_summary($1,$2) value',[actor,profile])).rows[0].value;
+  const data=await summary(),r=data.sinceRelease;
+  assert.equal(new Date(data.statisticsStartedAt).toISOString(),cutoff.replace('Z','.000Z'));
+  assert.equal(data.yes,1,'legacy progress remains unchanged');assert.equal(r.opened,4);assert.equal(r.invitation,1);assert.equal(r.completed,1);
+  assert.deepEqual(r.sentRsvp,{base:4,yes:1,maybe:0,no:0});
+  assert.equal(r.anonymous.visits,2);assert.deepEqual(r.anonymous.openedRsvp,{base:1,yes:0,maybe:1,no:0});
+  assert.equal((await summary('lina')).sinceRelease.opened,1);
+  assert.deepEqual((await db.query('select * from recipient_progress')).rows,original,'backfill never modifies original progress');
+  // Live events from an old session count; older observations cannot override latest choice.
+  await event(1,returned,3,after,'invite');await event(1,returned,4,after,'next','no','rsvp');
+  await db.exec("select public.invitation_statistics_observe(e) from interaction_events e where option_id='yes'");
+  assert.equal((await summary()).sinceRelease.invitation,2);assert.equal((await summary()).sinceRelease.sentRsvp.no,1);
+  const fresh=await start(0,after);assert.equal((await summary()).sinceRelease.opened,5);
+  await event(0,fresh,1,after,'invite');assert.equal((await summary()).sinceRelease.invitation,3);
+  const preserved=(await summary()).sinceRelease;
+  await db.exec('delete from interaction_events;delete from visit_sessions');
+  assert.deepEqual((await summary()).sinceRelease,preserved,'retention does not erase named release statistics');
+  for(const role of ['anon','authenticated']){
+   await db.exec(`set role ${role}`);await assert.rejects(db.query('select * from recipient_release_progress'));await assert.rejects(db.query('select invitation_statistics_started_at()'));await db.exec('reset role');
+  }
+  await db.exec('set role service_role');assert.deepEqual((await summary()).sinceRelease,preserved);
+  const serviceSession=await start(1,after);await event(1,serviceSession,1,after,'invite');await event(1,serviceSession,2,after,'end');
+  assert.equal((await summary()).sinceRelease.completed,2,'trusted ingest can execute all release triggers');await db.exec('reset role');
+ }finally{await db.close();}
+});
+
+test('V5 summary uses sent recipients and opened sessions with a stable 90-day cutoff',async()=>{
+ const db=await testDatabase();
+ try{
+  await db.exec('begin');
+  const actor=randomUUID();await db.query('insert into auth.users values($1)',[actor]);
+  await db.query("insert into admin_memberships values($1,'huy','owner'),($1,'lina','viewer')",[actor]);
+  const summary=async(profile='huy')=>(await db.query('select invitation_admin_summary($1,$2) value',[actor,profile])).rows[0].value;
+  const recipients=[];
+  for(let i=0;i<4;i++)recipients.push((await db.query("insert into recipients(profile_id,code,name,self,address,recipient_self,recipient_address,dialogue_type,active,sent_at) values('huy',$1,'QA','tui','ban','tui','ban','friend',$2,case when $3 then now() end) returning id",['v5-'+i,i!==1,i!==0])).rows[0].id);
+  // Unsent yes remains in legacy; sent inactive/no progress remains in base.
+  for(const [id,choice] of [[recipients[0],'yes'],[recipients[2],'maybe'],[recipients[3],'no']])await db.query("insert into recipient_progress(profile_id,recipient_id,latest_attendance_choice) values('huy',$1,$2)",[id,choice]);
+  await db.query("update recipient_progress set latest_attendance_choice='yes' where recipient_id=$1",[recipients[2]]);
+  const session=async(opened,choice,age,completed=false)=>db.query("insert into anonymous_sessions(id,profile_id,token_hash,flow_revision,graph_snapshot,current_node_id,started_from_beginning,invitation_opened,completed,latest_attendance_choice,started_at) values($1,'huy',$2,'v5','{}','start',true,$3,$4,$5,now()-$6::interval)",[randomUUID(),'a'.repeat(64),opened,completed,choice,age]);
+  await session(false,'yes','1 day');await session(true,null,'1 day');
+  await session(true,'maybe','1 day');await session(true,'no','90 days');
+  await session(true,'yes','90 days 1 second',true);
+  await db.exec("insert into recipients(profile_id,code,name,self,address,recipient_self,recipient_address,dialogue_type,sent_at) values('lina','v5-lina','QA','tui','ban','tui','ban','friend',now()); insert into recipient_progress(profile_id,recipient_id,latest_attendance_choice) select profile_id,id,'yes' from recipients where profile_id='lina';");
+  await db.query("insert into anonymous_sessions(id,profile_id,token_hash,flow_revision,graph_snapshot,current_node_id,started_from_beginning,invitation_opened,latest_attendance_choice) values($1,'lina',$2,'v5','{}','start',true,true,'yes')",[randomUUID(),'b'.repeat(64)]);
+  const data=await summary();
+  assert.equal(data.total,4);assert.equal(data.active,3);assert.equal(data.sent+data.unsent,4);
+  assert.equal(data.yes,2);assert.deepEqual(data.sentRsvp,{base:3,yes:1,maybe:0,no:1});
+  assert.equal(data.anonymous.visits,4);assert.equal(data.anonymous.yes,1);assert.equal(data.anonymous.completed,0);
+  assert.deepEqual(data.anonymous.openedRsvp,{base:3,yes:0,maybe:1,no:1});
+  const lina=await summary('lina');assert.equal(lina.total,1);assert.deepEqual(lina.sentRsvp,{base:1,yes:1,maybe:0,no:0});assert.deepEqual(lina.anonymous.openedRsvp,{base:1,yes:1,maybe:0,no:0});
+  await db.exec('rollback');
  }finally{await db.close();}
 });
 

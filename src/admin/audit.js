@@ -10,6 +10,6 @@ export function describeAudit(row){
  if(row.action==='mark_sent')return {title:`${change.after?'Đánh dấu đã gửi thiệp':'Bỏ đánh dấu đã gửi thiệp'}: ${target}`,lines:[]};
  if(row.action==='membership')return {title:`Thay đổi quyền: ${row.target_email||'Tài khoản không còn tồn tại'}`,lines:[`Quyền: ${roles[change.role]||'Không xác định'}`]};
  if(row.action==='wish_moderate')return {title:'Thay đổi trạng thái lời chúc',lines:[...(row.wish_message?[`Lời chúc: ${row.wish_message}`]:[]),`${statuses[change.before]||'Trạng thái trước'} → ${statuses[change.after]||'Trạng thái mới'}`,...(change.reason?[`Lý do: ${change.reason}`]:[])]};
- if(row.action==='wish_create')return {title:'Thêm lời chúc từ admin',lines:[...(change.message?[`Lời chúc: ${change.message}`]:[]),`Tên công khai: ${change.author||'Ẩn danh'}`]};
+ if(row.action==='wish_create')return {title:'Thêm lời chúc từ admin',lines:[...(change.message?[`Lời chúc: ${change.message}`]:[]),`Tên công khai: ${change.author||'Ẩn danh'}`,...(change.displayCreatedAt?[`Thời gian hiển thị: ${new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Saigon'}).format(new Date(change.displayCreatedAt))}`]:[])]};
  return {title:'Thao tác quản trị khác',lines:['Chưa có mô tả cho loại thao tác này.']};
 }

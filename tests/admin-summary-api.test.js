@@ -15,7 +15,7 @@ test('summary API authenticates and scopes one RPC; failures never return cached
   if(path==='/rest/v1/admin_memberships')return Response.json(mode==='denied'?[]:[{profile_id:'lina',role:'viewer'}]);
   assert.equal(path,'/rest/v1/rpc/invitation_admin_summary');
   assert.deepEqual(JSON.parse(options.body),{p_actor:actor,p_profile:'lina'});
-  return mode==='failure'?Response.json({message:'test failure',code:'XX000'},{status:500}):Response.json({total:7,sent:3,unsent:4});
+  return mode==='failure'?Response.json({message:'test failure',code:'XX000'},{status:500}):Response.json({total:7,sent:3,unsent:4,sentRsvp:{base:3,yes:1,maybe:0,no:0},anonymous:{openedRsvp:{base:2,yes:0,maybe:1,no:0}}});
  };
  const request=async cookie=>{
   const response={headers:{},setHeader(k,v){this.headers[k]=v;},status(code){this.statusCode=code;return this;},json(data){this.body=data;}};
@@ -23,7 +23,7 @@ test('summary API authenticates and scopes one RPC; failures never return cached
   return response;
  };
  try{
-  let response=await request(true);assert.equal(response.body.total,7);assert.match(response.headers['Server-Timing'],/db;dur=/);assert.equal(calls.filter(path=>path.endsWith('invitation_admin_summary')).length,1);
+  let response=await request(true);assert.equal(response.body.total,7);assert.deepEqual(response.body.sentRsvp,{base:3,yes:1,maybe:0,no:0});assert.equal(response.body.anonymous.openedRsvp.base,2);assert.match(response.headers['Cache-Control'],/no-store/);assert.match(response.headers['Server-Timing'],/db;dur=/);assert.equal(calls.filter(path=>path.endsWith('invitation_admin_summary')).length,1);
   mode='denied';calls=[];response=await request(true);assert.equal(response.statusCode,403);assert.ok(!calls.some(path=>path.includes('/rpc/')));
   calls=[];response=await request(false);assert.equal(response.statusCode,401);assert.equal(calls.length,0);
   mode='failure';response=await request(true);assert.equal(response.statusCode,503);assert.equal(response.body.total,undefined);

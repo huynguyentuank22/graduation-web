@@ -1,5 +1,7 @@
 # Phase 29 — Quy tắc
 
+- Form Thêm lời chúc admin thu gọn: padding16px dọc/20px ngang, header cách form12px, gap các phần10px; counter/ghi chú giờ Việt Nam bỏ margin mặc định, status rỗng không chiếm hàng dưới nút Ghim.
+
 - Bảng lời chúc admin: khoảng cách bộ lọc/hàng nút/danh sách 12px; hàng nút dùng flex gap hiện hành, status rỗng không chiếm chỗ và card đầu không thêm margin-top.
 
 - Form Thêm lời chúc trong admin: chọn Gửi ẩn danh khóa ô Tên hiển thị và làm mờ; chọn Ký tên mở khóa và bắt buộc tên. Giá trị public anonymous vẫn NULL dù tên ký được giữ trong draft khi đổi chế độ.

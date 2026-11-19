@@ -2,6 +2,18 @@
 
 # SPEC.md — Pixel Graduation Invitation
 
+> **Căn chart gửi thiệp19/11:** Căn giữa cả cụm donut và chú thích đã/chưa gửi trong panel theo chiều ngang; tiêu đề panel giữ căn trái.
+
+> **Mốc thống kê release (quyết định19/11):** Dashboard Huy/Lina tính hoạt động từ23:52 ngày16/11/2026 UTC+7, bao gồm đúng mốc. Tổng mã/active/sent/unsent vẫn là trạng thái quản lý hiện tại. Link cá nhân tính hoạt động/mở thiệp/hoàn tất và RSVP cuối phát sinh sau mốc; phiên cũ tiếp tục sau mốc vẫn tính phần sau, không lọc theo first_* cũ. Link mặc định chỉ tính phiên bắt đầu từ mốc và trong90ngày. Giữ nguyên lịch sử và payload legacy; RPC thêm statisticsStartedAt/sinceRelease để UI đọc số mới và hiện mốc. Aggregate riêng không chứa tên giữ số liệu cá nhân sau khi log90ngày được dọn, không reset dữ liệu gốc. Chi tiết: [thống kê release](phase-33-v5-dashboard-summary/RELEASE-START.md).
+
+> **Bố cục dashboard theo ảnh tham chiếu19/11:** Giữ màu sáng. Donut gửi thiệp bên trái, nhãn và số đã/chưa gửi ở cạnh phải; ba KPI cá nhân xếp dọc, nhãn/tỷ lệ trái và số phải. Header RSVP đặt tiêu đề/mẫu số trái, tổng đã trả lời và tỷ lệ phải; legend đặt nhãn/tỷ lệ trái, count phải. Khoảng cách giữa summary panels và bảng là10px. Mobile vẫn reflow và giữ đầy đủ count/mẫu số.
+
+> **Dashboard V5:** [SPEC-v5](SPEC-v5.md) chốt dashboard thống kê mới, RSVP cá nhân hóa trong tập mã đã gửi và RSVP mặc định trong tập phiên đã mở thiệp90ngày. Đã triển khai local theo [phase32–35](V5-IMPLEMENTATION.md), apply migration hosted và đối chiếu aggregate Huy/Lina ngày19/11; xem [kết quả và giới hạn](phase-35-v5-dashboard-qa/RESULTS.md). Chưa push/deploy UI. Mô tả card dashboard cũ bên dưới là baseline trước V5, được thay bởi SPEC-v5.
+
+> **Khoảng cách form thêm lời chúc admin:** Thu gọn mép trên/header, counter/nội dung/cách ký, ghi chú ngày giờ và nút Ghim bằng gap10px, header12px và bỏ margin/status rỗng dư.
+
+> **Ngày giờ lời chúc admin:** Form Thêm lời chúc có giờ hh:mm và ngày dd/mm/yy tùy chọn, theo UTC+7, năm 2000–2099. Bỏ trống cả hai dùng giờ gửi, điền một ô phải điền đủ hai ô/ngày hợp lệ. Thay thời gian hiển thị created_at và thứ tự note, không lên lịch đăng; bài vẫn công khai ngay. Nhật ký giữ thời gian thao tác thật và ghi thêm thời gian hiển thị đã chọn. Khách không có quyền đặt thời gian này.
+
 > **Admin thêm lời chúc:** Owner/editor có nút Thêm lời chúc trong bảng quản lý, nhập 2–500 ký tự/tối đa 8 dòng, ẩn danh hoặc ký tên 1–80 ký tự, chọn xanh/đỏ/tím/vàng/hồng. Bài hợp lệ công khai ngay, có nhật ký admin trong cùng transaction và nonce chống gửi trùng. Viewer chỉ xem; profile/membership được kiểm tra ở API và RPC. Admin dùng rate limit ghi admin, không dùng quota khách theo IP. Không giả danh một recipient hoặc tự gán tên người nhận.
 
 > **Tên người gửi lời chúc trong admin:** Bài gửi mới lưu riêng tên tự khai và quan hệ của khách link mặc định, hoặc tên theo link cá nhân do server resolve, bên cạnh tên ký công khai. Chỉ admin đúng profile đọc senderContext; public và owner DTO không chứa thông tin này. Retry/edit không thay snapshot ban đầu. Bài cũ thiếu metadata không tự ghép theo tên/IP/thời gian. Migration 20261118084506 đã áp dụng hosted; kiểm tra bằng transaction rollback.

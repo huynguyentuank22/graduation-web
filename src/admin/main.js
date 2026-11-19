@@ -1,6 +1,8 @@
+import { renderDashboardSummary } from './summary.js';
 import { describeHistoryEvent } from './history.js';
 import { describeAudit } from './audit.js';
 import { normalizeWish } from '../guestbook-contract.js';
+import { wishDisplayTimestamp } from './wish-time.js';
 const app=document.querySelector('#admin-app');
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,fn,cls)=>{const n=el('button',text,cls);n.type='button';n.onclick=fn;return n;};
@@ -76,17 +78,20 @@ function wishesAdmin(){
 }
 function createAdminWish(profile,onSaved){
  const d=modal('Thêm lời chúc'),form=el('form'),label=el('label','Bạn muốn nhắn điều gì? (2–500 ký tự, tối đa 8 dòng)'),message=el('textarea');message.name='message';message.rows=5;message.required=true;label.append(message);
+ d.classList.add('admin-wish-compose');
  const counter=el('p','0 / 500 · 1 / 8','stats-help'),modes=el('fieldset',undefined,'admin-wish-modes');modes.append(el('legend','Cách ký lời chúc'));
  for(const [value,title] of [['anonymous','Gửi ẩn danh'],['signed','Ký tên']]){const wrap=el('label',title),input=el('input');input.type='radio';input.name='mode';input.value=value;input.checked=value==='anonymous';wrap.prepend(input);modes.append(wrap);}
  const name=field('Tên hiển thị','displayName');name.querySelector('input').maxLength=80;
  const color=select('Màu giấy','color',[['blue','Xanh'],['red','Đỏ'],['purple','Tím'],['yellow','Vàng'],['pink','Hồng']],'yellow');
+ const dates=el('div',undefined,'fields'),date=field('Ngày hiển thị (dd/mm/yy)','displayDate'),clock=field('Giờ hiển thị (hh:mm)','displayTime');
+ const dateInput=date.querySelector('input'),timeInput=clock.querySelector('input');dateInput.required=timeInput.required=false;dateInput.placeholder='dd/mm/yy';timeInput.placeholder='hh:mm';dateInput.maxLength=8;timeInput.maxLength=5;dateInput.inputMode=timeInput.inputMode='numeric';dates.append(clock,date);
  const submit=el('button','Ghim lời chúc','primary');submit.type='submit';const feedback=el('p','','status');feedback.setAttribute('role','status');
- form.append(label,counter,modes,name,color,submit,feedback);d.append(form);let pending=null;
+ form.append(label,counter,modes,name,color,dates,el('p','Giờ Việt Nam. Bỏ trống cả hai ô để lấy thời gian gửi hiện tại.','stats-help'),submit,feedback);d.append(form);let pending=null;
  const nameInput=name.querySelector('input');
  const capture=()=>({message:message.value,anonymous:form.querySelector('input[name="mode"]:checked')?.value!=='signed',displayName:nameInput.value,color:form.elements.color.value});
- function update(){const value=capture();nameInput.required=!value.anonymous;nameInput.disabled=value.anonymous;nameInput.placeholder=value.anonymous?'Không dùng tên khi gửi ẩn danh':'Nhập tên muốn hiển thị';counter.textContent=`${[...message.value.normalize('NFC').trim()].length} / 500 · ${message.value.replace(/\r\n?/g,'\n').trim().split('\n').length} / 8`;try{normalizeWish(value);submit.disabled=false;}catch{submit.disabled=true;}}
+ function update(){const value=capture();nameInput.required=!value.anonymous;nameInput.disabled=value.anonymous;nameInput.placeholder=value.anonymous?'Không dùng tên khi gửi ẩn danh':'Nhập tên muốn hiển thị';counter.textContent=`${[...message.value.normalize('NFC').trim()].length} / 500 · ${message.value.replace(/\r\n?/g,'\n').trim().split('\n').length} / 8`;try{wishDisplayTimestamp(dateInput.value,timeInput.value);feedback.textContent='';}catch(error){feedback.textContent=error.message;submit.disabled=true;return;}try{normalizeWish(value);submit.disabled=false;}catch{submit.disabled=true;}}
  form.addEventListener('input',update);form.addEventListener('change',update);update();
- form.onsubmit=async event=>{event.preventDefault();if(!pending){try{pending={...normalizeWish(capture()),clientNonce:crypto.randomUUID()};}catch{update();return;}}
+ form.onsubmit=async event=>{event.preventDefault();if(!pending){try{wishDisplayTimestamp(dateInput.value,timeInput.value);pending={...normalizeWish(capture()),displayDate:dateInput.value.trim(),displayTime:timeInput.value.trim(),clientNonce:crypto.randomUUID()};}catch{update();return;}}
   const controls=[...form.querySelectorAll('input,textarea,select,button')];controls.forEach(n=>n.disabled=true);feedback.textContent='Đang ghim lời chúc…';
   try{await api('wish-create',{profile,method:'POST',body:pending});d.close();await onSaved();notify('Đã ghim lời chúc lên bảng.');}
   catch(error){feedback.textContent=error.message;submit.textContent='Thử gửi lại';submit.disabled=false;}
@@ -199,22 +204,7 @@ function appendSentControl(ops,row){
  control.title=row.sent_at?`Đã đánh dấu lúc ${time(row.sent_at)}. Bấm để bỏ đánh dấu.`:'Chỉ đánh dấu sau khi bạn đã tự gửi link cho người nhận.';
  ops.append(control);
 }
-function renderSummary(counts){
- stats.replaceChildren();for(const [label,value,description] of [
- ['Người nhận',counts.total,'Tổng số mã người nhận, gồm cả link đã vô hiệu hóa.'],
- ['Đã gửi',counts.sent,'Số người nhận được admin đánh dấu đã tự gửi link; không tự tăng khi copy link hoặc khách mở thiệp.'],
- ['Chưa gửi',counts.unsent,'Số người nhận chưa được admin đánh dấu đã gửi, gồm cả link vô hiệu hóa.'],
- ['Chưa có tương tác',Math.max(0,counts.total-counts.opened),'Chưa ghi nhận hoạt động trên link; không có nghĩa khách chưa nhận hoặc đọc tin nhắn.'],
- ['Đã tương tác',counts.opened,'Số mã link đã ghi nhận hoạt động. Xem nhiều lượt vẫn chỉ tính một lần cho mỗi mã.'],
- ['Đã mở thiệp',counts.invitation,'Số mã link đã mở phần thiệp mời ít nhất một lần.'],
- ['Đã hoàn tất đầu',counts.completed,'Số mã link đã đến cuối hội thoại ít nhất một lần. Xem lại không tăng số này.'],
- ['Sẽ đến',counts.yes,'Số mã link có lựa chọn tham dự gần nhất là “Sẽ đến”.'],
- ['Chưa chắc',counts.maybe,'Số mã link có lựa chọn tham dự gần nhất là “Chưa chắc”.'],
- ['Không đến',counts.no,'Số mã link có lựa chọn tham dự gần nhất là “Không đến”.']
- ]){const box=el('div',undefined,'stat');box.append(el('strong',String(value)),el('span',label),el('p',description,'stat-help'));stats.append(box);}
- anonymousStats.replaceChildren();const anonymous=counts.anonymous||{};
- for(const [key,label,help] of [['visits','Lượt default','Số phiên truy cập link mặc định đã ghi nhận.'],['invitation','Lượt mở thiệp','Số phiên đã mở phần thiệp mời.'],['completed','Lượt hoàn tất','Số phiên đi từ đầu đến cuối hội thoại và đã mở thiệp.'],['yes','Chọn sẽ đến','Lựa chọn gần nhất trong từng phiên.'],['maybe','Chọn chưa chắc','Lựa chọn gần nhất trong từng phiên.'],['no','Chọn không đến','Lựa chọn gần nhất trong từng phiên.']]){const box=el('div',undefined,'stat');box.append(el('strong',String(anonymous[key]??0)),el('span',label),el('p',help,'stat-help'));anonymousStats.append(box);}
-}
+function renderSummary(counts){renderDashboardSummary(stats,anonymousStats,counts);}
 async function loadSummary(){
  const ticket=++summaryGeneration,profile=state.profile;
  summaryController?.abort();const controller=new AbortController();summaryController=controller;
@@ -226,7 +216,7 @@ async function loadSummary(){
   renderSummary(counts);return true;
  }catch(error){
   if(controller.signal.aborted||ticket!==summaryGeneration||profile!==state.profile)return false;
-  stats.replaceChildren(el('p','Không tải được thống kê. Danh sách vẫn có thể sử dụng.','error'),button('Thử lại thống kê',()=>void loadSummary()));
+  stats.replaceChildren(el('p',`Không tải được thống kê. ${error.message} Danh sách vẫn có thể sử dụng.`,'error'),button('Thử lại thống kê',()=>void loadSummary()));
   anonymousStats.replaceChildren();notify(error.message,true);return false;
  }finally{if(ticket===summaryGeneration&&profile===state.profile){stats.removeAttribute('aria-busy');anonymousStats.removeAttribute('aria-busy');}}
 }
@@ -274,8 +264,8 @@ async function dashboard({me:provided}={}){
  const profile=select('Website','profile',me.memberships.map(m=>[m.profile_id,m.profile_id==='huy'?'Hy':'Lina']),state.profile);profile.querySelector('select').onchange=async e=>{state.profile=e.target.value;try{localStorage.setItem('grad-admin-profile',state.profile);}catch{}state.page=0;await dashboard({me:accountInfo});};
  controls.append(profile,button('Tải lại',async function(){this.disabled=true;this.setAttribute('aria-busy','true');try{await load({announce:true,refreshSummary:true});}finally{this.disabled=false;this.removeAttribute('aria-busy');}}),button('Đăng xuất',async()=>{try{await api('logout',{method:'POST',body:{}});login();notify('Đã đăng xuất.');}catch(error){report(error.message,true);}}));bar.append(heading,controls);app.append(bar);
  if(!me.trackingEnabled)app.append(el('p','Ghi nhận tương tác đang tắt. Quản lý người nhận vẫn hoạt động; số liệu chỉ phản ánh các lần đã ghi trước đó.','notice'));
- stats=el('section',undefined,'stats');stats.setAttribute('aria-label','Tổng quan');app.append(stats,el('p','Các số trên tính theo mã người nhận của toàn bộ website đang chọn, không theo bộ lọc bên dưới. Các mốc tương tác, mở thiệp và hoàn tất có thể chồng nhau nên không cộng lại. Lựa chọn tham dự là câu trả lời gần nhất trên link, không xác nhận khách thực tế có mặt; link có thể được chuyển tiếp.','stats-help'));
- anonymousStats=el('section',undefined,'stats');anonymousStats.setAttribute('aria-label','Thống kê link mặc định');app.append(el('h2','Link mặc định · Thống kê lượt xem trong 90 ngày'),anonymousStats,el('p','Tính riêng theo phiên của website đang chọn; không cộng vào người nhận hoặc khách sẽ đến phía trên. Tải lại cùng tab tiếp tục phiên; Home tạo phiên mới, tab mới hoặc phiên hết hạn có thể được tính thêm. Đây không phải số người duy nhất. Tên và xưng hô của khách link mặc định trong bảng do người xem tự khai; không thu IP. Câu tự nhập cũng được lưu 90 ngày.','stats-help'));
+ stats=el('section',undefined,'v5-summary');stats.setAttribute('aria-label','Tổng quan');
+ anonymousStats=el('section',undefined,'v5-summary');anonymousStats.setAttribute('aria-label','Thống kê link mặc định');app.append(stats,anonymousStats);
  const panel=el('section',undefined,'panel'),filters=el('form',undefined,'filters');const search=field('Tìm tên','search',state.search);search.querySelector('input').required=false;
  const kind=select('Nhóm','kind',[['','Tất cả'],['friend','Bạn bè'],['senior','Senior'],['junior','Junior']],state.kind),active=select('Trạng thái','active',[['','Tất cả'],['true','Hoạt động'],['false','Vô hiệu hóa']],state.active),stage=select('Tiến trình','stage',[['','Tất cả'],['unopened','Chưa tương tác'],['opened','Đã tương tác'],['invitation','Đã mở thiệp'],['completed','Đã hoàn tất']],state.stage);
  const attendance=select('Tham dự','attendance',[['','Tất cả'],['yes','Sẽ đến'],['maybe','Chưa chắc'],['no','Không đến']],state.attendance);

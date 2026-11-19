@@ -1,5 +1,7 @@
 # Tối ưu admin — 17/11/2026
 
+V5 đã triển khai local tại [phase32–35](../V5-IMPLEMENTATION.md): giữ one-RPC/guard/abort và legacy count, bổ sung hai tập RSVP lọc mới rồi thay layout card bằng biểu đồ. Migration V5 đã apply hosted ngày19/11, aggregate hai profile khớp kiểm tra độc lập. Xem [kết quả V5](../phase-35-v5-dashboard-qa/RESULTS.md). Các số đo bên dưới thuộc baseline trước V5, không phải latency V5 production.
+
 ## Đã triển khai để thử
 
 - `summary`: 16 lượt gọi PostgREST count → một RPC `invitation_admin_summary`, aggregate một lần trên mỗi bảng recipients/progress/anonymous. Mọi số đếm vẫn exact; giữ bộ lọc profile và cửa sổ anonymous 90 ngày.

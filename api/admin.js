@@ -10,6 +10,7 @@ import { defaultContext, defaultVisitorContext, prepareFlow } from '../src/dialo
 import { historicalDialogue } from '../server/dialogue-history.js';
 import { createHmac } from 'node:crypto';
 import { normalizeWish } from '../src/guestbook-contract.js';
+import { wishDisplayTimestamp } from '../src/admin/wish-time.js';
 
 const recipientFields='id,profile_id,code,name,self,address,recipient_self,recipient_address,dialogue_type,active,version,created_at,updated_at,disabled_at,sent_at';
 export default endpoint(async(req,res)=>{
@@ -48,10 +49,11 @@ export default endpoint(async(req,res)=>{
   return res.json(await wishRpc(db,'invitation_wish_moderate',{p_actor:user.id,p_profile:profile,p_id:body.id,p_version:body.version,p_status:body.status,p_reason:body.reason}));
  }
  if(action==='wish-create'&&req.method==='POST') {
-  if(Object.keys(body).some(k=>!['message','anonymous','displayName','color','clientNonce'].includes(k))||!wishUuid.test(body.clientNonce))fail(400,'Invalid wish');
+  if(Object.keys(body).some(k=>!['message','anonymous','displayName','color','clientNonce','displayDate','displayTime'].includes(k))||!wishUuid.test(body.clientNonce))fail(400,'Invalid wish');
   let value;try{value=normalizeWish(body);}catch{fail(400,'Lời chúc cần 2–500 ký tự, tối đa 8 dòng; tên ký cần 1–80 ký tự.');}
+  let createdAt;try{createdAt=wishDisplayTimestamp(body.displayDate,body.displayTime);}catch(error){fail(400,error.message);}
   const hash=createHmac('sha256',databaseConfig().secretKey).update(`admin-wish:${user.id}:${profile}:${body.clientNonce}`).digest('hex');
-  return res.json(await wishRpc(db,'invitation_wish_admin_create',{p_actor:user.id,p_profile:profile,p_nonce:body.clientNonce,p_hash:hash,p_message:value.message,p_anonymous:value.anonymous,p_name:value.displayName,p_color:value.color}));
+  return res.json(await wishRpc(db,createdAt?'invitation_wish_admin_create_at':'invitation_wish_admin_create',{p_actor:user.id,p_profile:profile,p_nonce:body.clientNonce,p_hash:hash,p_message:value.message,p_anonymous:value.anonymous,p_name:value.displayName,p_color:value.color,...(createdAt?{p_created_at:createdAt}:{})}));
  }
  if(action==='recipients'&&req.method==='GET') {
   const page=Math.max(0,Math.min(10000,Number(url.searchParams.get('page'))||0));

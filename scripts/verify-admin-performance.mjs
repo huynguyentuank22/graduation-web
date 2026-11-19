@@ -11,7 +11,7 @@ try {
  const page=await browser.newPage();
  const calls=[],pending=[];let summaryMode='hold',listMode='normal',loggedIn=true,adminWish=null;
  const membership={email:'qa@example.invalid',memberships:[{profile_id:'lina',role:'owner'},{profile_id:'huy',role:'owner'}],trackingEnabled:true};
- const counts=profile=>({total:profile==='lina'?2:3,sent:0,unsent:profile==='lina'?2:3,opened:0,invitation:0,completed:0,yes:0,maybe:0,no:0,anonymous:{visits:0}});
+ const counts=profile=>({total:profile==='lina'?2:3,sent:0,unsent:profile==='lina'?2:3,opened:0,invitation:0,completed:0,yes:0,maybe:0,no:0,active:0,sentRsvp:{base:0,yes:0,maybe:0,no:0},anonymous:{visits:0,invitation:0,completed:0,yes:0,maybe:0,no:0,openedRsvp:{base:0,yes:0,maybe:0,no:0}}});
  const row=(profile,name)=>({id:'11111111-1111-4111-8111-111111111111',profile_id:profile,code:'qa',name,dialogue_type:'friend',active:true,version:1,sent_at:null});
  const release=async item=>{try{await item.route.fulfill(item.error?{status:503,json:{error:'Test failure'}}:{json:item.json});}catch{/* Aborted requests must never update UI. */}};
  await page.route('**/api/admin?**',async route=>{
@@ -21,10 +21,11 @@ try {
   if(action==='login'){loggedIn=true;return route.fulfill({json:{ok:true,...membership}});}
   if(action==='logout'){loggedIn=false;return route.fulfill({json:{ok:true}});}
   if(action==='wishes')return route.fulfill({json:{items:adminWish?[adminWish]:[],nextCursor:null,role:'owner'}});
-  if(action==='wish-create'){const body=route.request().postDataJSON();assert.equal(body.anonymous,false);assert.equal(body.displayName,'Admin QA');assert.equal(body.color,'pink');adminWish={...body,id:'33333333-3333-4333-8333-333333333333',author:body.displayName,status:'published',version:1,createdAt:'2026-11-18T04:00:00Z',createdByAdmin:true};return route.fulfill({json:adminWish});}
+  if(action==='wish-create'){const body=route.request().postDataJSON();assert.equal(body.anonymous,false);assert.equal(body.displayName,'Admin QA');assert.equal(body.color,'pink');assert.equal(body.displayDate,'17/11/26');assert.equal(body.displayTime,'09:30');adminWish={...body,id:'33333333-3333-4333-8333-333333333333',author:body.displayName,status:'published',version:1,createdAt:'2026-11-18T04:00:00Z',createdByAdmin:true};return route.fulfill({json:adminWish});}
   if(action==='audit')return route.fulfill({json:{rows:[{action:'update_recipient',actor_email:'qa@example.invalid',created_at:'2026-11-18T04:00:00Z',changes:{before:{name:'An'},after:{name:'<b>An mới</b>'}}}]}});
   if(action==='summary'){
    const item={route,json:counts(profile),error:summaryMode==='fail'};
+   item.json.sinceRelease={...item.json};item.json.statisticsStartedAt='2026-11-16T16:52:00Z';
    if(summaryMode==='hold'){pending.push(item);return;}
    return release(item);
   }
@@ -50,7 +51,7 @@ try {
  await expect(page.locator('dialog')).toContainText('Sửa người nhận: <b>An mới</b>');await expect(page.locator('dialog')).toContainText('Tên gọi: An → <b>An mới</b>');await expect(page.locator('dialog')).toContainText('qa@example.invalid');await expect(page.locator('dialog b')).toHaveCount(0);
  await page.locator('dialog').getByRole('button',{name:'Đóng',exact:true}).click();
  await page.getByRole('button',{name:'Lời chúc',exact:true}).click();await page.getByRole('button',{name:'Thêm lời chúc',exact:true}).click();
- const composer=page.locator('dialog').last();await expect(composer.getByRole('textbox',{name:'Tên hiển thị',exact:true})).toBeDisabled();await composer.getByRole('textbox',{name:/Bạn muốn nhắn điều gì/}).fill('Chúc mừng từ admin!');await composer.getByRole('radio',{name:'Ký tên',exact:true}).check();await composer.getByRole('textbox',{name:'Tên hiển thị',exact:true}).fill('Admin QA');await composer.getByRole('radio',{name:'Gửi ẩn danh',exact:true}).check();await expect(composer.getByRole('textbox',{name:'Tên hiển thị',exact:true})).toBeDisabled();await composer.getByRole('radio',{name:'Ký tên',exact:true}).check();await expect(composer.getByRole('textbox',{name:'Tên hiển thị',exact:true})).toBeEnabled();await composer.getByRole('combobox',{name:'Màu giấy',exact:true}).selectOption('pink');await composer.getByRole('button',{name:'Ghim lời chúc',exact:true}).click();
+ const composer=page.locator('dialog').last();await expect(composer.getByRole('textbox',{name:'Tên hiển thị',exact:true})).toBeDisabled();await composer.getByRole('textbox',{name:/Bạn muốn nhắn điều gì/}).fill('Chúc mừng từ admin!');await composer.getByRole('radio',{name:'Ký tên',exact:true}).check();await composer.getByRole('textbox',{name:'Tên hiển thị',exact:true}).fill('Admin QA');await composer.getByRole('radio',{name:'Gửi ẩn danh',exact:true}).check();await expect(composer.getByRole('textbox',{name:'Tên hiển thị',exact:true})).toBeDisabled();await composer.getByRole('radio',{name:'Ký tên',exact:true}).check();await expect(composer.getByRole('textbox',{name:'Tên hiển thị',exact:true})).toBeEnabled();await composer.getByRole('combobox',{name:'Màu giấy',exact:true}).selectOption('pink');await composer.getByRole('textbox',{name:'Ngày hiển thị (dd/mm/yy)',exact:true}).fill('17/11/26');await composer.getByRole('textbox',{name:'Giờ hiển thị (hh:mm)',exact:true}).fill('09:30');await composer.getByRole('button',{name:'Ghim lời chúc',exact:true}).click();
  await expect(page.locator('dialog')).toHaveCount(1);await expect(page.locator('dialog')).toContainText('Chúc mừng từ admin!');await expect(page.locator('dialog')).toContainText('Lời chúc được thêm từ admin.');await page.locator('dialog').getByRole('button',{name:'Đóng',exact:true}).click();
  await page.getByRole('combobox',{name:'Loại link'}).selectOption('default');
  await expect(page.locator('tbody')).toContainText('Khách tự khai');await expect(page.locator('tbody')).not.toContainText('lina guest');
@@ -68,7 +69,7 @@ try {
  await expect(page.locator('tbody')).toContainText('filtered');
  assert.equal(calls.filter(c=>c.action==='recipients').length,beforeReturn+1,'recent filter result is reused');
  await release(pending.shift());
- await expect(page.getByRole('region',{name:'Tổng quan'}).locator('.stat').first().locator('strong')).toHaveText('2');
+ await expect(page.getByRole('region',{name:'Tổng quan'}).locator('.v5-total')).toHaveText('Tổng mã người nhận: 2');
  summaryMode='fail';
  await page.getByRole('button',{name:'Tải lại',exact:true}).click();
  await expect(page.getByRole('button',{name:'Thử lại thống kê'})).toBeVisible();
@@ -76,12 +77,12 @@ try {
  summaryMode='normal';
  const listsBefore=calls.filter(c=>c.action==='recipients').length;
  await page.getByRole('button',{name:'Thử lại thống kê'}).click();
- await expect(page.getByRole('region',{name:'Tổng quan'}).locator('.stat')).toHaveCount(10);
+ await expect(page.getByRole('region',{name:'Tổng quan'}).locator('.v5-kpi')).toHaveCount(3);
  assert.equal(calls.filter(c=>c.action==='recipients').length,listsBefore,'retry statistics must not reload list');
  listMode='fail';
  await page.getByRole('button',{name:'Tải lại',exact:true}).click();
  await expect(page.locator('.status')).toContainText('List test failure');
- await expect(page.getByRole('region',{name:'Tổng quan'}).locator('.stat')).toHaveCount(10);
+ await expect(page.getByRole('region',{name:'Tổng quan'}).locator('.v5-kpi')).toHaveCount(3);
  listMode='hold';
  await page.getByRole('textbox',{name:'Tìm tên'}).fill('old');await page.getByRole('button',{name:'Lọc',exact:true}).click();
  await expect.poll(()=>pending.length).toBe(1);
@@ -95,9 +96,9 @@ try {
  await expect.poll(()=>pending.length).toBe(1);
  summaryMode='normal';
  await page.getByRole('combobox',{name:'Website',exact:true}).selectOption('huy');
- await expect(page.getByRole('region',{name:'Tổng quan'}).locator('.stat').first().locator('strong')).toHaveText('3');
+ await expect(page.getByRole('region',{name:'Tổng quan'}).locator('.v5-total')).toHaveText('Tổng mã người nhận: 3');
  await release(pending.shift());
- await expect(page.getByRole('region',{name:'Tổng quan'}).locator('.stat').first().locator('strong')).toHaveText('3');
+ await expect(page.getByRole('region',{name:'Tổng quan'}).locator('.v5-total')).toHaveText('Tổng mã người nhận: 3');
  assert.equal(calls.filter(c=>c.action==='me').length,1);
  // Logout cancels outstanding work and cannot resurrect the dashboard.
  listMode='hold';await page.locator('[name=search]').fill('logout-pending');await page.getByRole('button',{name:'Lọc',exact:true}).click();await expect.poll(()=>pending.length).toBe(1);
