@@ -2,7 +2,7 @@
 
 - Nhãn phân trang ghi rõ khoảng đang hiển thị và tổng, ví dụ “Hiển thị 1–25 / tổng 68 · Trang 1”; trang rỗng hiện0–0, không dùng tổng68 làm số dòng của trang.
 
-- Bảng người nhận mặc định25/trang, có chọn25/50/100/125/150 tại pager. Đổi pageSize reset trang1, giữ filter và không refetch summary. API áp cùng size cho nguồn default/cá nhân, offset khi chuyển nguồn không trùng/bỏ sót; sort ổn định theo created_at/id. Cache key gồm pageSize, không lưu lựa chọn vào localStorage.
+- Bảng người nhận mặc định25/trang, có chọn25/50/100/125/150 tại pager. Đổi pageSize reset trang1, giữ filter và không refetch summary. API áp cùng size cho nguồn default/cá nhân, offset khi chuyển nguồn không trùng/bỏ sót; nếu offset nguồn default vượt tổng nguồn này thì coi là trang rỗng để tiếp tục nguồn recipient. Sort ổn định theo created_at/id. Cache key gồm pageSize, không lưu lựa chọn vào localStorage.
 
 - Nhật ký admin diễn giải tiếng Việt, gồm thời gian, tài khoản thao tác và thay đổi trước/sau; tên người nhận/lời chúc hiện tại được bổ sung theo cùng profile, tên trong audit snapshot được ưu tiên. Không render JSON/HTML từ dữ liệu; tải thêm 100 thao tác mỗi lần.
 

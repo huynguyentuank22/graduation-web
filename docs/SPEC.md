@@ -4,7 +4,7 @@
 
 > **Nhãn phân trang admin:** Hiện khoảng dòng thực tế/tổng kết quả, ví dụ “Hiển thị 1–25 / tổng 68 · Trang 1”, để phân biệt số dòng mỗi trang với tổng đã lọc. Không có dòng thì hiện0–0.
 
-> **Phân trang bảng admin:** Mặc định25 kết quả/trang; chọn25/50/100/125/150 tại “Mỗi trang”. Đổi số lượng tự tải lại từ trang1, giữ bộ lọc; chỉ tải danh sách, không tải lại summary. API dùng cùng pageSize cho offset hai nguồn và giới hạn tối đa150, cache phân biệt pageSize. Lựa chọn chỉ giữ trong phiên trang, không lưu vào trình duyệt.
+> **Phân trang bảng admin:** Mặc định25 kết quả/trang; chọn25/50/100/125/150 tại “Mỗi trang”. Đổi số lượng tự tải lại từ trang1, giữ bộ lọc; chỉ tải danh sách, không tải lại summary. API dùng cùng pageSize cho offset hai nguồn và giới hạn tối đa150, cache phân biệt pageSize. Nếu offset của nguồn link mặc định vượt số dòng nguồn đó, coi nguồn này là rỗng và tiếp tục lấy link cá nhân; không biến trang hợp lệ của bảng gộp thành lỗi. Lựa chọn chỉ giữ trong phiên trang, không lưu vào trình duyệt.
 
 > **Legend RSVP:** Mỗi mục có box viền mảnh và góc bo, nhãn/tỷ lệ bên trái, số căn phải như bố cục ban đầu; các box có khoảng cách để dễ phân biệt.
 
