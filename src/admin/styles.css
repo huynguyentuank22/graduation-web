@@ -6,6 +6,7 @@
 .history-entry details { margin-top: 6px; }
 .history-entry summary { cursor: pointer; color: #52685a; }
 .admin-wish-modes { display: flex; gap: 20px; border: 0; padding: 0; }
+.panel>.pager{flex-wrap:wrap}.panel>.pager>label{display:flex;align-items:center;gap:8px;margin-right:auto}
 .admin-wish-modes label { display: flex; align-items: center; gap: 6px; }
 input:disabled,textarea:disabled,select:disabled { background: #edf0eb; color: #7c867e; cursor: not-allowed; }
 .admin-wish-tools { display: grid; gap: 12px; margin-bottom: 12px; }

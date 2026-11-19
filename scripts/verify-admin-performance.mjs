@@ -16,7 +16,7 @@ try {
  const release=async item=>{try{await item.route.fulfill(item.error?{status:503,json:{error:'Test failure'}}:{json:item.json});}catch{/* Aborted requests must never update UI. */}};
  await page.route('**/api/admin?**',async route=>{
   const url=new URL(route.request().url()),action=url.searchParams.get('action'),profile=url.searchParams.get('profile'),search=url.searchParams.get('search')||'';
-  calls.push({action,profile,search});
+  calls.push({action,profile,search,page:url.searchParams.get('page'),pageSize:url.searchParams.get('pageSize')});
   if(action==='me')return route.fulfill(loggedIn?{json:membership}:{status:401,json:{error:'Sign in'}});
   if(action==='login'){loggedIn=true;return route.fulfill({json:{ok:true,...membership}});}
   if(action==='logout'){loggedIn=false;return route.fulfill({json:{ok:true}});}
@@ -30,6 +30,11 @@ try {
    return release(item);
   }
   if(action==='recipients'){
+   if(listMode==='pages'){
+    const size=Number(url.searchParams.get('pageSize')),page=Number(url.searchParams.get('page'));
+    const rows=Array.from({length:268},(_,i)=>({...row(profile,`Page guest ${i}`),id:`qa-${i}`})).slice(page*size,(page+1)*size);
+    return route.fulfill({json:{combined:true,rows,count:268,page,pageSize:size,role:'owner'}});
+   }
    if(listMode==='fail')return route.fulfill({status:503,json:{error:'List test failure'}});
    const source=url.searchParams.get('source');
    const visitor={id:'22222222-2222-4222-8222-222222222222',source:'default',viewer_name:'Khách tự khai',viewer_relation:'em',completed:false,invitation_opened:true,last_seen_at:'2026-11-18T00:00:00Z'};
@@ -100,6 +105,21 @@ try {
  await release(pending.shift());
  await expect(page.getByRole('region',{name:'Tổng quan'}).locator('.v5-total')).toHaveText('Tổng mã người nhận: 3');
  assert.equal(calls.filter(c=>c.action==='me').length,1);
+ // Page size resets page, retains filters and stays independent of global summary.
+ listMode='pages';await page.getByRole('button',{name:'Tải lại',exact:true}).click();
+ await expect(page.locator('tbody tr')).toHaveCount(25);await expect(page.getByRole('combobox',{name:'Mỗi trang',exact:true})).toHaveValue('25');
+ await expect(page.locator('.pager')).toContainText('Hiển thị 1–25 / tổng 268 · Trang 1');
+ const beforePaging=summaryCount();
+ await page.getByRole('button',{name:'Sau',exact:true}).click();await expect(page.locator('.pager')).toContainText('Trang 2');
+ await expect(page.locator('tbody')).toContainText('Page guest 25');
+ await expect(page.locator('.pager')).toContainText('Hiển thị 26–50 / tổng 268 · Trang 2');
+ for(const size of ['50','100','125','150','25']){
+  await page.getByRole('combobox',{name:'Mỗi trang',exact:true}).selectOption(size);
+  await expect(page.locator('tbody tr')).toHaveCount(Number(size));await expect(page.locator('.pager')).toContainText('Trang 1');
+  await expect(page.locator('.pager')).toContainText(`Hiển thị 1–${size} / tổng 268`);
+  assert.equal(calls.filter(c=>c.action==='recipients').at(-1).search,'new');
+ }
+ assert.equal(summaryCount(),beforePaging,'page and page size must not refetch summary');
  // Logout cancels outstanding work and cannot resurrect the dashboard.
  listMode='hold';await page.locator('[name=search]').fill('logout-pending');await page.getByRole('button',{name:'Lọc',exact:true}).click();await expect.poll(()=>pending.length).toBe(1);
  await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();await expect(page.getByRole('button',{name:'Đăng nhập',exact:true})).toBeVisible();

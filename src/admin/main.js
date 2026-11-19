@@ -1,4 +1,5 @@
 import { renderDashboardSummary } from './summary.js';
+import { adminPageSizes } from '../admin-pagination.js';
 import { describeHistoryEvent } from './history.js';
 import { describeAudit } from './audit.js';
 import { normalizeWish } from '../guestbook-contract.js';
@@ -7,7 +8,7 @@ const app=document.querySelector('#admin-app');
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,fn,cls)=>{const n=el('button',text,cls);n.type='button';n.onclick=fn;return n;};
 let savedProfile='huy';try{const value=localStorage.getItem('grad-admin-profile');if(['huy','lina'].includes(value))savedProfile=value;}catch{/* Admin login does not require localStorage. */}
-const state={profile:savedProfile,page:0,search:'',kind:'',active:'',stage:'',attendance:'',sent:'',source:'',memberships:[],role:'viewer'};
+const state={profile:savedProfile,page:0,pageSize:25,search:'',kind:'',active:'',stage:'',attendance:'',sent:'',source:'',memberships:[],role:'viewer'};
 let status,toastTimer,filterTimer;
 const recipientCache=new Map();
 let activeAccount=null,accountInfo=null;
@@ -226,7 +227,7 @@ async function loadRecipients(){
  report('Đang tải danh sách…');
  tbody.replaceChildren();pager.replaceChildren();
  try {
-  const params={page:state.page,search:state.search,kind:state.kind,active:state.active,stage:state.stage,attendance:state.attendance,sent:state.sent,source:state.source,combined:true};
+  const params={page:state.page,pageSize:state.pageSize,search:state.search,kind:state.kind,active:state.active,stage:state.stage,attendance:state.attendance,sent:state.sent,source:state.source,combined:true};
   const key=JSON.stringify([profile,params]),cached=recipientCache.get(key);
   const data=cached&&Date.now()-cached.at<30000?cached.data:await api('recipients',{signal:controller.signal,profile,params});
   if(ticket!==generation||profile!==state.profile)return false;
@@ -243,7 +244,11 @@ async function loadRecipients(){
  const p=progress(row),tr=el('tr'),name=el('td');name.append(el('strong',row.name),el('small',row.code));const tag=el('td');tag.append(el('span',row.active?'Hoạt động':'Vô hiệu hóa',`tag ${row.active?'':'muted'}`));const ops=el('td');ops.append(button('Lịch sử',()=>detail(row)),button('Copy link',async()=>{try{await navigator.clipboard.writeText(link(row));report(`Đã copy link của ${row.name}.`,false,true);}catch{const d=modal('Không thể tự copy link');d.append(el('p','Chọn và sao chép đường dẫn bên dưới:'));const input=el('input');input.value=link(row);input.readOnly=true;input.setAttribute('aria-label','Link người nhận');d.append(input);input.focus();input.select();notify('Trình duyệt không cho phép copy tự động. Hãy sao chép link trong hộp thoại.',true);}}));if(state.role!=='viewer')ops.append(button('Sửa',()=>editRecipient(row)));
  appendSentControl(ops,row);tag.append(el('small',row.sent_at?'\u0110\u00e3 g\u1eedi':'Ch\u01b0a g\u1eedi'));tr.append(name,el('td',row.dialogue_type),tag,el('td',p.first_completed_at?'Đã hoàn tất':p.first_invitation_opened_at?'Đã mở thiệp':p.first_opened_at?'Đang xem':'Chưa có tương tác'),el('td',p.latest_attendance_choice||'—'),el('td',time(p.last_seen_at)),ops);tbody.append(tr);}
  if(!data.rows.length){const tr=el('tr'),td=el('td','Không có người nhận phù hợp.','empty');td.colSpan=7;tr.append(td);tbody.append(tr);}
- pager.replaceChildren();const previous=button('Trước',()=>{state.page--;void load();}),next=button('Sau',()=>{state.page++;void load();});previous.disabled=state.page===0;next.disabled=(state.page+1)*50>=data.count;pager.append(previous,el('span',`${data.count} kết quả · Trang ${state.page+1}`),next);report(`Cập nhật lúc ${time(new Date())}. Các mốc mở thiệp/hoàn tất có thể chồng nhau.`);
+ pager.replaceChildren();const size=select('Mỗi trang','pageSize',adminPageSizes.map(value=>[String(value),String(value)]),String(state.pageSize));
+ size.querySelector('select').onchange=e=>{state.pageSize=Number(e.target.value);state.page=0;void load();};
+ const previous=button('Trước',()=>{state.page--;void load();}),next=button('Sau',()=>{state.page++;void load();});previous.disabled=state.page===0;next.disabled=(state.page+1)*state.pageSize>=data.count;
+ const first=data.rows.length?state.page*state.pageSize+1:0,last=data.rows.length?state.page*state.pageSize+data.rows.length:0;
+ pager.append(size,previous,el('span',`Hiển thị ${first}–${last} / tổng ${data.count} · Trang ${state.page+1}`),next);report(`Cập nhật lúc ${time(new Date())}. Các mốc mở thiệp/hoàn tất có thể chồng nhau.`);
   return true;
  }catch(error){if(!controller.signal.aborted&&ticket===generation&&profile===state.profile)report(error.message,true);return false;}
 }

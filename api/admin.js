@@ -11,6 +11,7 @@ import { historicalDialogue } from '../server/dialogue-history.js';
 import { createHmac } from 'node:crypto';
 import { normalizeWish } from '../src/guestbook-contract.js';
 import { wishDisplayTimestamp } from '../src/admin/wish-time.js';
+import { adminPageSize } from '../src/admin-pagination.js';
 
 const recipientFields='id,profile_id,code,name,self,address,recipient_self,recipient_address,dialogue_type,active,version,created_at,updated_at,disabled_at,sent_at';
 export default endpoint(async(req,res)=>{
@@ -56,7 +57,8 @@ export default endpoint(async(req,res)=>{
   return res.json(await wishRpc(db,createdAt?'invitation_wish_admin_create_at':'invitation_wish_admin_create',{p_actor:user.id,p_profile:profile,p_nonce:body.clientNonce,p_hash:hash,p_message:value.message,p_anonymous:value.anonymous,p_name:value.displayName,p_color:value.color,...(createdAt?{p_created_at:createdAt}:{})}));
  }
  if(action==='recipients'&&req.method==='GET') {
-  const page=Math.max(0,Math.min(10000,Number(url.searchParams.get('page'))||0));
+  const page=Math.floor(Math.max(0,Math.min(10000,Number(url.searchParams.get('page'))||0)));
+  const pageSize=adminPageSize(url.searchParams.get('pageSize'));
   const stage=url.searchParams.get('stage');
   const attendance=url.searchParams.get('attendance');
   const inner=['opened','invitation','completed'].includes(stage)||['yes','maybe','no'].includes(attendance)?'!inner':'';
@@ -64,16 +66,16 @@ export default endpoint(async(req,res)=>{
   const source=url.searchParams.get('source')||'';
   let visitors=[],visitorCount=0;
   if(combined&&source!=='recipient'&&!['true','false'].includes(url.searchParams.get('active'))&&!['true','false'].includes(url.searchParams.get('sent'))&&stage!=='unopened') {
-   let visitorsQuery=db.from('anonymous_sessions').select('id,viewer_name,viewer_relation,started_at,last_seen_at,invitation_opened,completed,latest_attendance_choice',{count:'exact'}).eq('profile_id',profile).not('viewer_relation','is',null).gte('started_at',new Date(Date.now()-90*86400000).toISOString()).order('started_at',{ascending:false}).order('id',{ascending:false}).range(page*50,page*50+49);
+   let visitorsQuery=db.from('anonymous_sessions').select('id,viewer_name,viewer_relation,started_at,last_seen_at,invitation_opened,completed,latest_attendance_choice',{count:'exact'}).eq('profile_id',profile).not('viewer_relation','is',null).gte('started_at',new Date(Date.now()-90*86400000).toISOString()).order('started_at',{ascending:false}).order('id',{ascending:false}).range(page*pageSize,page*pageSize+pageSize-1);
    const term=url.searchParams.get('search')?.trim().slice(0,100)?.replace(/[%_\\]/g,'');if(term)visitorsQuery=visitorsQuery.ilike('viewer_name',`%${term}%`);
    const group=url.searchParams.get('kind');if(group==='friend')visitorsQuery=visitorsQuery.eq('viewer_relation','ban');if(group==='junior')visitorsQuery=visitorsQuery.eq('viewer_relation','em');if(group==='senior')visitorsQuery=visitorsQuery.in('viewer_relation',['anh','chi','thay']);
    if(stage==='invitation')visitorsQuery=visitorsQuery.eq('invitation_opened',true);if(stage==='completed')visitorsQuery=visitorsQuery.eq('completed',true);
    if(['yes','maybe','no'].includes(attendance))visitorsQuery=visitorsQuery.eq('latest_attendance_choice',attendance);
    const response=await visitorsQuery;if(response.error)fail(503,'List unavailable');visitors=response.data;visitorCount=response.count;
   }
-  if(combined&&source==='default')return res.json({combined:true,rows:visitors.map(row=>({...row,source:'default'})),count:visitorCount,page,role:membership.role});
-  const recipientOffset=combined?Math.max(0,page*50-visitorCount):page*50;
-  let query=db.from('recipients').select(`${recipientFields},recipient_progress${inner}(*)`,{count:'exact'}).eq('profile_id',profile).order('created_at',{ascending:false}).range(recipientOffset,recipientOffset+49);
+  if(combined&&source==='default')return res.json({combined:true,rows:visitors.map(row=>({...row,source:'default'})),count:visitorCount,page,pageSize,role:membership.role});
+  const recipientOffset=combined?Math.max(0,page*pageSize-visitorCount):page*pageSize;
+  let query=db.from('recipients').select(`${recipientFields},recipient_progress${inner}(*)`,{count:'exact'}).eq('profile_id',profile).order('created_at',{ascending:false}).order('id',{ascending:false}).range(recipientOffset,recipientOffset+pageSize-1);
   if(stage==='unopened')query=query.is('recipient_progress',null);
   if(stage==='invitation')query=query.not('recipient_progress.first_invitation_opened_at','is',null);
   if(stage==='completed')query=query.not('recipient_progress.first_completed_at','is',null);
@@ -86,9 +88,9 @@ export default endpoint(async(req,res)=>{
   if(sent==='true') query=query.not('sent_at','is',null);
   if(sent==='false') query=query.is('sent_at',null);
   const {data,error,count}=await query;if(error) fail(503,'List unavailable');
-  if(!combined)return res.json({rows:data,count,page,role:membership.role});
-  const recipientRows=source==='default'?[]:data.slice(0,50-visitors.length);
-  return res.json({combined:true,rows:[...visitors.map(row=>({...row,source:'default'})),...recipientRows],count:visitorCount+(source==='default'?0:count),page,role:membership.role});
+  if(!combined)return res.json({rows:data,count,page,pageSize,role:membership.role});
+  const recipientRows=source==='default'?[]:data.slice(0,pageSize-visitors.length);
+  return res.json({combined:true,rows:[...visitors.map(row=>({...row,source:'default'})),...recipientRows],count:visitorCount+(source==='default'?0:count),page,pageSize,role:membership.role});
  }
  if(action==='summary'&&req.method==='GET') {
   const started=performance.now();

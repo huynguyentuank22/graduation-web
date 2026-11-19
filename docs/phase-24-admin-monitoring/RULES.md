@@ -1,5 +1,9 @@
 # Phase 24 — Quy tắc
 
+- Nhãn phân trang ghi rõ khoảng đang hiển thị và tổng, ví dụ “Hiển thị 1–25 / tổng 68 · Trang 1”; trang rỗng hiện0–0, không dùng tổng68 làm số dòng của trang.
+
+- Bảng người nhận mặc định25/trang, có chọn25/50/100/125/150 tại pager. Đổi pageSize reset trang1, giữ filter và không refetch summary. API áp cùng size cho nguồn default/cá nhân, offset khi chuyển nguồn không trùng/bỏ sót; sort ổn định theo created_at/id. Cache key gồm pageSize, không lưu lựa chọn vào localStorage.
+
 - Nhật ký admin diễn giải tiếng Việt, gồm thời gian, tài khoản thao tác và thay đổi trước/sau; tên người nhận/lời chúc hiện tại được bổ sung theo cùng profile, tên trong audit snapshot được ưu tiên. Không render JSON/HTML từ dữ liệu; tải thêm 100 thao tác mỗi lần.
 
 - Bảng admin gộp lượt link mặc định có tên tự khai với link cá nhân, các lượt mặc định đứng trước. Từng lượt mặc định là một dòng và mở lịch sử phiên; không cung cấp thao tác sửa/gửi/link cá nhân. Lọc trạng thái và gửi chỉ có ý nghĩa với link cá nhân; Không còn nút CSV/Câu tự nhập trong UI. Phân trang/count áp dụng trên cả hai nguồn được lọc và giữ profile/membership.
