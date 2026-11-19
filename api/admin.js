@@ -71,10 +71,17 @@ export default endpoint(async(req,res)=>{
    const group=url.searchParams.get('kind');if(group==='friend')visitorsQuery=visitorsQuery.eq('viewer_relation','ban');if(group==='junior')visitorsQuery=visitorsQuery.eq('viewer_relation','em');if(group==='senior')visitorsQuery=visitorsQuery.in('viewer_relation',['anh','chi','thay']);
    if(stage==='invitation')visitorsQuery=visitorsQuery.eq('invitation_opened',true);if(stage==='completed')visitorsQuery=visitorsQuery.eq('completed',true);
    if(['yes','maybe','no'].includes(attendance))visitorsQuery=visitorsQuery.eq('latest_attendance_choice',attendance);
-   const response=await visitorsQuery;visitorCount=response.count??0;
-   const pageStartsAfterResults=Number.isInteger(response.count)&&page*pageSize>=response.count;
-   if(response.error&&!(response.status===416&&pageStartsAfterResults))fail(503,'List unavailable');
-   visitors=response.data||[];
+   const response=await visitorsQuery;
+   if(response.status===416&&response.error?.code==='PGRST103') {
+    // supabase-js does not expose Content-Range counts on non-2xx responses.
+    // Reuse every filter on a valid first range to recover the exact total.
+    const first=await visitorsQuery.range(0,pageSize-1);
+    if(first.error||!Number.isInteger(first.count)||page*pageSize<first.count)fail(503,'List unavailable');
+    visitorCount=first.count;
+   } else {
+    if(response.error)fail(503,'List unavailable');
+    visitors=response.data||[];visitorCount=response.count??0;
+   }
   }
   if(combined&&source==='default')return res.json({combined:true,rows:visitors.map(row=>({...row,source:'default'})),count:visitorCount,page,pageSize,role:membership.role});
   const recipientOffset=combined?Math.max(0,page*pageSize-visitorCount):page*pageSize;

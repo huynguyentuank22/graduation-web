@@ -15,6 +15,7 @@ test('combined list paginates distinct default visits and recipient links with s
   if(large){
    const visitors=url.pathname.endsWith('/anonymous_sessions'),count=visitors?27:41,offset=Number(url.searchParams.get('offset')||0),limit=Number(url.searchParams.get('limit'));
    assert.ok([25,50,100,125,150].includes(limit));
+   if(offset>=count)return Response.json({code:'PGRST103',message:'Requested range not satisfiable',details:`An offset of ${offset} was requested, but there are only ${count} rows.`,hint:null},{status:416,headers:{'content-range':`*/${count}`}});
    const all=Array.from({length:count},(_,i)=>({id:`${visitors?'visit':'recipient'}-${i}`,name:'QA',viewer_name:'QA',viewer_relation:'em'})),rows=all.slice(offset,offset+limit);
    return Response.json(rows,{headers:{'content-range':rows.length?`${offset}-${offset+rows.length-1}/${count}`:`*/${count}`}});
   }

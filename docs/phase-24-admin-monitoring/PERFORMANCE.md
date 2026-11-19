@@ -2,6 +2,8 @@
 
 ## Phân trang tùy chọn19/11
 
+Sửa tiếp lỗi416: supabase-js không đọc count từ Content-Range ở phản hồi lỗi, nên điều kiện dựa trên response.count không xử lý được thực tế. Khi gặp đúng416/PGRST103, API query lại range đầu với cùng bộ lọc để lấy exact count, xác nhận offset đã vượt tổng rồi tiếp tục recipient. Test admin-combined-list nay mô phỏng HTTP416 thật thay vì200 với mảng rỗng; đã tái hiện thất bại trước sửa và qua sau sửa ở cả5pageSize. Đây là kết quả regression mới, thay ghi chú chưa chạy416 bên dưới.
+
 Bàn giao GitHub theo yêu cầu chủ thiệp sau khi bổ sung nhãn “Hiển thị 1–25 / tổng 68 · Trang 1”. Test API và browser đã chạy lại và qua; nhãn phân biệt khoảng đang hiển thị/tổng, gồm đổi size và chuyển trang. Ghi chú chưa push ở đoạn dưới là trạng thái trước lượt bàn giao này.
 
 Bảng mặc định25 dòng, chọn25/50/100/125/150 tại pager. Query và cache key gồm pageSize; đổi size về trang1/giữ bộ lọc, không refetch summary. API dùng cùng size cho range default và offset recipients, sort recipients theo created_at/id. Offset qua cuối nguồn default có thể khiến PostgREST trả HTTP416 dù trang của bảng gộp còn recipient; endpoint coi trường hợp có count xác nhận được này là trang nguồn rỗng. Regression ban đầu kiểm tra cả5size với68fixture/27default và41recipient, không thiếu/trùng khi qua ranh giới; giá trị ngoài allowlist về25. Browser `verify-admin-performance` kiểm tra chuyển trang, thay size, giữ search và không tăng request summary. Build Huy/Lina qua. Regression riêng cho HTTP416 chưa chạy.
