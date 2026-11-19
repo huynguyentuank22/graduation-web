@@ -1,5 +1,7 @@
 # Phase 34 — Rules
 
+- Legend RSVP: mỗi mục có box viền mảnh, padding10px 12px và góc bo8px; nhãn/tỷ lệ trái, số căn phải như ban đầu. Giữ gap giữa các box để phân biệt mục.
+
 - Cụm donut và chú thích gửi thiệp căn giữa theo chiều ngang trong panel; tiêu đề giữ căn trái.
 
 - Bố cục cập nhật theo ảnh tham chiếu19/11: donut và chú thích nằm cạnh nhau; KPI cá nhân xếp dọc với số bên phải; RSVP header tiêu đề/mẫu số bên trái, tổng trả lời bên phải; legend nhãn/tỷ lệ trái, số phải. Giữ màu sáng và gap10px giữa summary panels/bảng, responsive không mất dữ liệu.

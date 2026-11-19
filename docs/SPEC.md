@@ -2,6 +2,8 @@
 
 # SPEC.md — Pixel Graduation Invitation
 
+> **Legend RSVP:** Mỗi mục có box viền mảnh và góc bo, nhãn/tỷ lệ bên trái, số căn phải như bố cục ban đầu; các box có khoảng cách để dễ phân biệt.
+
 > **Căn chart gửi thiệp19/11:** Căn giữa cả cụm donut và chú thích đã/chưa gửi trong panel theo chiều ngang; tiêu đề panel giữ căn trái.
 
 > **Mốc thống kê release (quyết định19/11):** Dashboard Huy/Lina tính hoạt động từ23:52 ngày16/11/2026 UTC+7, bao gồm đúng mốc. Tổng mã/active/sent/unsent vẫn là trạng thái quản lý hiện tại. Link cá nhân tính hoạt động/mở thiệp/hoàn tất và RSVP cuối phát sinh sau mốc; phiên cũ tiếp tục sau mốc vẫn tính phần sau, không lọc theo first_* cũ. Link mặc định chỉ tính phiên bắt đầu từ mốc và trong90ngày. Giữ nguyên lịch sử và payload legacy; RPC thêm statisticsStartedAt/sinceRelease để UI đọc số mới và hiện mốc. Aggregate riêng không chứa tên giữ số liệu cá nhân sau khi log90ngày được dọn, không reset dữ liệu gốc. Chi tiết: [thống kê release](phase-33-v5-dashboard-summary/RELEASE-START.md).
