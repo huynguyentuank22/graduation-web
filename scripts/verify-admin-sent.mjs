@@ -15,7 +15,7 @@ try {
    const url=new URL(route.request().url()),action=url.searchParams.get('action'),profile=url.searchParams.get('profile');
    let json={};
    if(action==='me')json={email:'qa@example.invalid',memberships:[{profile_id:'huy',role},{profile_id:'lina',role}],trackingEnabled:false};
-   if(action==='summary')json={active:1,sentRsvp:{base:sent[profile]?1:0,yes:0,maybe:0,no:0},anonymous:{visits:0,invitation:0,completed:0,yes:0,maybe:0,no:0,openedRsvp:{base:0,yes:0,maybe:0,no:0}},total:1,sent:sent[profile]?1:0,unsent:sent[profile]?0:1,opened:0,invitation:0,completed:0,yes:0,maybe:0,no:0};
+   if(action==='summary')json={active:1,activeSent:sent[profile]?1:0,sentRsvp:{base:sent[profile]?1:0,yes:0,maybe:0,no:0},anonymous:{visits:0,invitation:0,completed:0,yes:0,maybe:0,no:0,openedRsvp:{base:0,yes:0,maybe:0,no:0}},total:1,sent:sent[profile]?1:0,unsent:sent[profile]?0:1,opened:0,invitation:0,completed:0,yes:0,maybe:0,no:0};
    if(action==='recipients') {
     const filter=url.searchParams.get('sent');filters.push(filter);
     const row={id:'11111111-1111-4111-8111-111111111111',profile_id:profile,code:'qa',name:'QA',dialogue_type:'friend',active:true,version:writes+1,sent_at:sent[profile]?'2026-11-16T09:00:00Z':null};

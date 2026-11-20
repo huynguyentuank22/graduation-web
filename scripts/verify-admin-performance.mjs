@@ -11,7 +11,7 @@ try {
  const page=await browser.newPage();
  const calls=[],pending=[];let summaryMode='hold',listMode='normal',loggedIn=true,adminWish=null;
  const membership={email:'qa@example.invalid',memberships:[{profile_id:'lina',role:'owner'},{profile_id:'huy',role:'owner'}],trackingEnabled:true};
- const counts=profile=>({total:profile==='lina'?2:3,sent:0,unsent:profile==='lina'?2:3,opened:0,invitation:0,completed:0,yes:0,maybe:0,no:0,active:0,sentRsvp:{base:0,yes:0,maybe:0,no:0},anonymous:{visits:0,invitation:0,completed:0,yes:0,maybe:0,no:0,openedRsvp:{base:0,yes:0,maybe:0,no:0}}});
+ const counts=profile=>({total:profile==='lina'?2:3,sent:0,unsent:profile==='lina'?2:3,opened:0,invitation:0,completed:0,yes:0,maybe:0,no:0,active:0,activeSent:0,sentRsvp:{base:0,yes:0,maybe:0,no:0},anonymous:{visits:0,invitation:0,completed:0,yes:0,maybe:0,no:0,openedRsvp:{base:0,yes:0,maybe:0,no:0}}});
  const row=(profile,name)=>({id:'11111111-1111-4111-8111-111111111111',profile_id:profile,code:'qa',name,dialogue_type:'friend',active:true,version:1,sent_at:null});
  const release=async item=>{try{await item.route.fulfill(item.error?{status:503,json:{error:'Test failure'}}:{json:item.json});}catch{/* Aborted requests must never update UI. */}};
  await page.route('**/api/admin?**',async route=>{
