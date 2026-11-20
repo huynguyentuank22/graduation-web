@@ -3,8 +3,8 @@ const percent = new Intl.NumberFormat('vi-VN', {style:'percent',minimumFractionD
 export const ratioLabel = (value,base) => base ? percent.format(value/base) : '—';
 export function releaseSummary(data){
  if(!data?.sinceRelease || !data.statisticsStartedAt || !Number.isFinite(Date.parse(data.statisticsStartedAt)))invalid();
- const {total,active,sent,unsent,statisticsStartedAt}=data;
- return validateSummary({...data.sinceRelease,total,active,sent,unsent,statisticsStartedAt});
+ const {total,active,sent,unsent,activeSent,statisticsStartedAt}=data;
+ return validateSummary({...data.sinceRelease,total,active,sent,unsent,activeSent,statisticsStartedAt});
 }
 const count = value => Number.isSafeInteger(value) && value >= 0;
 const invalid = () => {throw new Error('Số liệu thống kê chưa đúng định dạng V5 hoặc không nhất quán. Cần cập nhật dữ liệu thống kê rồi thử lại.');};
@@ -15,6 +15,7 @@ export function validateSummary(data) {
  const a=data.anonymous;
  for(const key of ['visits','invitation','completed','yes','maybe','no'])if(!count(a[key]))invalid();
  if(data.sent+data.unsent!==data.total || ['active','opened','invitation','completed'].some(key=>data[key]>data.total) || a.invitation>a.visits || a.completed>a.visits)invalid();
+ if(!count(data.activeSent)||data.activeSent>Math.min(data.sent,data.active)||data.active-data.activeSent>data.unsent)invalid();
  for(const [r,base] of [[data.sentRsvp,data.sent],[a.openedRsvp,a.invitation]]){
   if(!['base','yes','maybe','no'].every(key=>count(r[key])) || r.base!==base || r.yes+r.maybe+r.no>base)invalid();
  }
@@ -55,16 +56,16 @@ export function renderDashboardSummary(personal,anonymous,data){
  const since=`Thống kê từ ${new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(data.statisticsStartedAt))} (giờ Việt Nam)`;
  const heading=el('h2','01. Link cá nhân hóa'),total=el('p',`Tổng mã người nhận: ${n(data.total)}`,'v5-total');
  const top=el('div',undefined,'v5-overview'),sending=el('div',undefined,'v5-sending');
- sending.append(el('h3','Tình trạng gửi thiệp'));
+ sending.append(el('h3','Tình trạng gửi thiệp · Link đang hoạt động'));
  const sendingBody=el('div',undefined,'v5-sending-body');
- if(data.total){
-  const donut=el('div',undefined,'v5-donut');donut.style.setProperty('--sent-angle',`${data.sent/data.total*360}deg`);donut.setAttribute('aria-hidden','true');
-  const center=el('div',undefined,'v5-donut-center');center.append(el('strong',ratioLabel(data.sent,data.total)),el('small','đã gửi'));donut.append(center);sendingBody.append(donut);
- }else sendingBody.append(el('p','Chưa có mã người nhận.','v5-help'));
+ if(data.active){
+  const donut=el('div',undefined,'v5-donut');donut.style.setProperty('--sent-angle',`${data.activeSent/data.active*360}deg`);donut.setAttribute('aria-hidden','true');
+  const center=el('div',undefined,'v5-donut-center');center.append(el('strong',ratioLabel(data.activeSent,data.active)),el('small','đã gửi'));donut.append(center);sendingBody.append(donut);
+ }else sendingBody.append(el('p','Chưa có link đang hoạt động.','v5-help'));
  const sendingLegend=el('div',undefined,'v5-sending-legend');
- for(const [key,label,value] of [['sent','Đã gửi',data.sent],['unsent','Chưa gửi',data.unsent]]){
+ for(const [key,label,value] of [['sent','Đã gửi',data.activeSent],['unsent','Chưa gửi',data.active-data.activeSent]]){
   const item=el('div',undefined,`v5-${key}-count`),caption=el('div',undefined,'v5-sending-caption'),swatch=el('i',undefined,`v5-swatch v5-${key==='sent'?'yes':'unsent'}`);
-  swatch.setAttribute('aria-hidden','true');caption.append(swatch,el('span',label));item.append(caption,el('strong',n(value)),el('small',`${ratioLabel(value,data.total)} trên ${n(data.total)} mã`));sendingLegend.append(item);
+  swatch.setAttribute('aria-hidden','true');caption.append(swatch,el('span',label));item.append(caption,el('strong',n(value)),el('small',`${ratioLabel(value,data.active)} trên ${n(data.active)} mã`));sendingLegend.append(item);
  }
  sendingBody.append(sendingLegend);sending.append(sendingBody);
  const kpis=el('div',undefined,'v5-kpis');

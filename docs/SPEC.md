@@ -2,6 +2,8 @@
 
 # SPEC.md — Pixel Graduation Invitation
 
+> **Tình trạng gửi thiệp:** Biểu đồ và chú thích đã gửi/chưa gửi chỉ tính các link cá nhân đang hoạt động.
+
 > **Nhãn phân trang admin:** Hiện khoảng dòng thực tế/tổng kết quả, ví dụ “Hiển thị 1–25 / tổng 68 · Trang 1”, để phân biệt số dòng mỗi trang với tổng đã lọc. Không có dòng thì hiện0–0.
 
 > **Phân trang bảng admin:** Mặc định25 kết quả/trang; chọn25/50/100/125/150 tại “Mỗi trang”. Đổi số lượng tự tải lại từ trang1, giữ bộ lọc; chỉ tải danh sách, không tải lại summary. API dùng cùng pageSize cho offset hai nguồn và giới hạn tối đa150, cache phân biệt pageSize. Nếu offset của nguồn link mặc định vượt số dòng nguồn đó, coi nguồn này là rỗng và tiếp tục lấy link cá nhân; không biến trang hợp lệ của bảng gộp thành lỗi. Lựa chọn chỉ giữ trong phiên trang, không lưu vào trình duyệt.

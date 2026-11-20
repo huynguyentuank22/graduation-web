@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validateSummary,ratioLabel,releaseSummary} from '../src/admin/summary.js';
 
-const zero=()=>({total:0,active:0,sent:0,unsent:0,opened:0,invitation:0,completed:0,yes:0,maybe:0,no:0,sentRsvp:{base:0,yes:0,maybe:0,no:0},anonymous:{visits:0,invitation:0,completed:0,yes:0,maybe:0,no:0,openedRsvp:{base:0,yes:0,maybe:0,no:0}}});
+const zero=()=>({total:0,active:0,activeSent:0,sent:0,unsent:0,opened:0,invitation:0,completed:0,yes:0,maybe:0,no:0,sentRsvp:{base:0,yes:0,maybe:0,no:0},anonymous:{visits:0,invitation:0,completed:0,yes:0,maybe:0,no:0,openedRsvp:{base:0,yes:0,maybe:0,no:0}}});
 test('V5 validates populations and never treats missing fields or invalid counts as zero',()=>{
  assert.equal(validateSummary(zero()).total,0);assert.equal(ratioLabel(0,0),'—');assert.equal(ratioLabel(1,3),'33,3%');
  const invalid=[null,{}, {...zero(),sentRsvp:undefined}, {...zero(),total:1}, {...zero(),total:'0'}, {...zero(),opened:-1}, {...zero(),active:0.5}, {...zero(),sentRsvp:{base:0,yes:1,maybe:0,no:0}}, {...zero(),anonymous:{...zero().anonymous,openedRsvp:{base:1,yes:0,maybe:0,no:0}}}];

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 
 const server=spawn(process.execPath,['scripts/dev.mjs'],{env:{...process.env,PORT:'8074'},stdio:'ignore'});
 let browser;
-const fixture=()=>({total:2000,active:1900,sent:1000,unsent:1000,opened:800,invitation:700,completed:600,yes:1500,maybe:0,no:0,
+const fixture=()=>({total:2000,active:1900,activeSent:900,sent:1000,unsent:1000,opened:800,invitation:700,completed:600,yes:1500,maybe:0,no:0,
  sentRsvp:{base:1000,yes:1,maybe:299,no:0},anonymous:{visits:100,invitation:80,completed:50,yes:99,maybe:0,no:0,openedRsvp:{base:80,yes:40,maybe:20,no:10}}});
 try{
  for(let i=0;i<80;i++){try{if((await fetch('http://127.0.0.1:8074')).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
@@ -24,6 +24,8 @@ try{
  await expect(page.locator('.v5-summary').first()).toContainText('16/11/2026');
  await expect(page.locator('.v5-donut')).toHaveCount(1);
  await expect(page.locator('.v5-answer').first().locator('strong')).toHaveText('300/1.000');
+ await expect(page.locator('.v5-donut-center strong')).toHaveText('47,4%');
+ await expect(page.locator('.v5-sent-count strong')).toHaveText('900');
  await expect(page.locator('.v5-answer').first().locator('small')).toHaveText('Đã trả lời · 30,0%');
  await expect(page.locator('.v5-legend').first().locator('li').first()).toHaveText('Sẽ đến0,1%1');
  await expect(page.locator('.v5-answer').last().locator('strong')).toHaveText('70/80');

@@ -8,7 +8,7 @@
 - Quyết định mốc release19/11: UI lấy tiến trình/RSVP/default từ sinceRelease, giữ total/active/sent/unsent hiện tại; hiện statisticsStartedAt theo UTC+7. Thiếu object hoặc mốc không hợp lệ phải báo lỗi/retry, không fallback vào count trước release. Không lọc bảng hoặc sửa lịch sử khách theo mốc dashboard.
 
 - Chỉ render summary V5; không refactor rộng main.js hoặc thay giao diện bảng/modals/khách mời để đạt bố cục.
-- Donut duy nhất là tình trạng gửi trên tổng mã, không phải RSVP. KPI cá nhân hóa dùng total; KPI default mở/hoàn tất dùng visits. RSVP dùng object mới với base riêng.
+- Donut và chú thích tình trạng gửi chỉ tính link cá nhân đang hoạt động: đã gửi dùng activeSent, chưa gửi dùng active trừ activeSent, mẫu số dùng active. KPI cá nhân hóa dùng total; KPI default mở/hoàn tất dùng visits. RSVP dùng object với base riêng.
 - Luôn hiện text count/nhãn và mẫu số, giữ vi-VN; tỷ lệ hiển thị 1 chữ số thập phân, thanh dùng giá trị gốc. Tổng % đã làm tròn có thể lệch 0,1, không sửa count để ép tổng100.
 - Base=0 hiện thông báo trống, không NaN/Infinity và không vẽ vùng 100% chưa trả lời. Segment0 không có khoảng màu giả.
 - Schema thiếu hoặc responded>base là lỗi dữ liệu; không clamp, không dùng legacy để chữa, không hiển thị số hợp lệ giả. Cho retry và giữ bảng danh sách khả dụng.

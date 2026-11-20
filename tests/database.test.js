@@ -271,6 +271,7 @@ test('admin summary is exact, scoped, empty-safe and restricted to the trusted A
    select gen_random_uuid(),'huy',repeat('a',64),'test','{}','end',true,true,true,'no',now()-i*interval '1 day' from generate_series(1,91) i;`);
   const counts=await summary();assert.equal(counts.total,1203);assert.equal(counts.active,601);assert.equal(counts.sent,401);assert.equal(counts.unsent,802);assert.equal(counts.opened,1203);assert.equal(counts.invitation,601);assert.equal(counts.completed,401);assert.equal(counts.yes,601);assert.equal(counts.maybe,602);assert.equal(counts.no,0);
   assert.equal(counts.anonymous.visits,89);assert.equal(counts.anonymous.no,89);
+  assert.equal(counts.activeSent,200);
   assert.deepEqual(await summary(viewer),counts);assert.deepEqual(await summary(owner,'lina'),zero);
   await assert.rejects(summary(viewer,'lina'));await assert.rejects(summary(outsider));await assert.rejects(summary(null));
   for(const role of ['anon','authenticated']){await db.exec(`set role ${role}`);await assert.rejects(summary(owner));await db.exec('reset role');}
