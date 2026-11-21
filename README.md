@@ -1,10 +1,10 @@
 # Pixel Graduation Invitation
 
-Website thiệp mời tốt nghiệp tương tác với giao diện pixel art. Huy và Lina dùng chung code, mỗi người có profile dữ liệu, hội thoại và portrait riêng. Ngày lễ đã xác nhận: **27/11/2026**.
+Website thiệp mời tốt nghiệp cho phép Khách mời tương tác với nhân vật, Admin theo dõi Quyết định tham dự của Khách mời, dưới giao diện Pixel Art (lấy cảm hứng từ game Stardew Valley). Huy và Lina là Admin, dùng chung code, mỗi người có profile dữ liệu, hội thoại và portrait riêng.
 
 ## Chức năng hiện tại
 
-- **Hội thoại theo graph ID:** ba kịch bản `friend`, `senior`, `junior`, lựa chọn soạn sẵn và câu tự nhập. Nội dung tự nhập được phân loại vào ngân hàng phản hồi có sẵn, không sinh lời thoại mới.
+- **Hội thoại theo graph ID:** Chia Khách mời làm 3 đối tượng: `friend`, `senior`, `junior`, lựa chọn soạn sẵn và câu tự nhập. Nội dung tự nhập được phân loại vào ngân hàng phản hồi có sẵn, không sinh lời thoại mới.
 - **Link cá nhân `?to=<mã>`:** lấy tên, xưng hô và kịch bản theo người nhận trong đúng profile. Link có thể được chuyển tiếp, không xác thực danh tính khách.
 - **Link mặc định:** bắt buộc nhập tên và chọn quan hệ trước hội thoại. Anh/chị/thầy → `senior`, em → `junior`, bạn → `friend`. Mã không hợp lệ hoặc không tìm thấy chuyển về luồng mặc định.
 - **Thiệp và RSVP:** xem thiệp, tải ảnh PNG, trả lời khả năng tham dự ở đoạn sau thiệp. Câu tự nhập không tự ghi nhận RSVP.
@@ -173,5 +173,5 @@ DB cần migration tương thích **trước** khi phát hành UI/API mới. Cá
 | Thành viên | Vai trò |
 | --- | --- |
 | Hy | Business Analyst — cầu nối giữa AI và con người |
-| Lina | Người lên ý tưởng |
-| Codex | Software Engineer |
+| Lina | Người lên toàn bộ ý tưởng - Con người|
+| Codex | Software Engineer - AI|
