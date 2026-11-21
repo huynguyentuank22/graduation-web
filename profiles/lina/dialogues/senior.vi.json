@@ -30,7 +30,7 @@
         {
           "id": "friendly",
           "next": "greet_friendly",
-          "label": "{{recipient.self}} vẫn ổn, còn {{speaker.self}} sao rồi?"
+          "label": "{{recipient.self}} vẫn ổn, còn {{recipient.addressSender}} sao rồi?"
         },
         {
           "id": "coffee",
@@ -146,7 +146,7 @@
         {
           "id": "congrats",
           "next": "grad_congrats",
-          "label": "Chúc mừng {{speaker.self}} nhé!"
+          "label": "Chúc mừng {{recipient.addressSender}} nhé!"
         },
         {
           "id": "deadline",
