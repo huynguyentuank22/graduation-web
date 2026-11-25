@@ -23,6 +23,7 @@
   "time": "Thời gian",
   "mapImageAlt": "Sơ đồ Hội trường A5, Trường Đại học Bách khoa Cơ sở 1",
   "closeMap": "Đóng sơ đồ",
+  "zoomMap": "Bấm vào sơ đồ để phóng to",
   "pendingAddress": "Địa chỉ sẽ được cập nhật sau khi xác nhận.",
   "inputLabel": "Câu trả lời của {{recipient.address}} (tối đa 200 ký tự)",
   "send": "Gửi",

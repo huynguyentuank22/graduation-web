@@ -11,5 +11,5 @@
 - Copy/empty-state/nhãn nằm trong data; đường dẫn ảnh qua manifest, không hardcode theo tên người.
 - Phase 26 bổ sung Tải ảnh thiệp cạnh Tiếp tục/Đóng thiệp. Tải chỉ xuất khung/nội dung, không chuyển node hoặc đóng quick view; lỗi xuất cho thử lại.
 - Animation 300–500 ms là gợi ý, không phải gate chức năng; không chờ animation vô hạn.
-- Không đổi event links, phone contacts hay tạo backend; địa điểm parking chỉ nhập từ thông tin chủ thiệp cung cấp. Giờ/giá là tham khảo, giá chưa biết để null; không tự khẳng định đã xác minh.
+- Không đổi event links, phone contacts hay tạo backend; địa điểm parking chỉ nhập từ thông tin chủ thiệp cung cấp. Panel parking hiển thị ảnh map campus ở đầu danh sách, dùng cùng asset `INV-08-MAP` với thiệp; bấm ảnh mở sơ đồ lớn để phóng to, đóng bằng nút, bấm nền hoặc Escape. Sắp xếp các bãi theo `distanceToA5Meters` tăng dần, bãi thiếu khoảng cách ở cuối. Kẻ đường phân cách sau link Maps cuối cùng và trước nút Đóng. Chỉ hiển thị khoảng cách A5 khi profile có số mét do chủ thiệp cung cấp; dưới 1.000 m hiển thị mét, từ 1.000 m hiển thị km. Giờ/giá là tham khảo, giá chưa biết để null; không tự khẳng định đã xác minh.
 - Danh sách cả hai profile đã bổ sung Khách sạn Athena theo thông tin chủ thiệp: xe máy, 24/24, 5.000 đ, đi bộ xa hơn; source owner-provided, chưa xác minh độc lập.

@@ -264,8 +264,56 @@ try {
     const dialog = document.createElement('dialog');
     dialog.className = 'parking-dialog'; dialog.setAttribute('aria-label', ui.parking);
     dialog.append(el('h2', ui.parking), el('p', parking.intro));
+    let parkingMapDialog = null;
+    let parkingMapTrigger = null;
+    if (assets['INV-08-MAP']) {
+      parkingMapDialog = document.createElement('dialog');
+      parkingMapDialog.className = 'map-image-dialog';
+      parkingMapDialog.setAttribute('aria-label', ui.mapImageAlt);
+      const mapDialogContent = el('div', '', 'map-image-dialog-content');
+      const closeMapButton = button('×', () => parkingMapDialog.close(), 'map-image-dialog-close');
+      closeMapButton.setAttribute('aria-label', ui.closeMap);
+      closeMapButton.title = ui.closeMap;
+      mapDialogContent.append(closeMapButton);
+      const enlargedMap = image(assets['INV-08-MAP'], ui.mapImageAlt, 'map-image-dialog-image');
+      if (enlargedMap) mapDialogContent.append(enlargedMap);
+      parkingMapDialog.append(mapDialogContent);
+      parkingMapDialog.addEventListener('click', (event) => {
+        if (event.target === parkingMapDialog) parkingMapDialog.close();
+      });
+      parkingMapDialog.addEventListener('close', () => {
+        parkingMapDialog.remove();
+        if (dialog.open) parkingMapTrigger?.focus();
+      });
+
+      parkingMapTrigger = document.createElement('button');
+      parkingMapTrigger.type = 'button';
+      parkingMapTrigger.className = 'parking-map-open';
+      parkingMapTrigger.setAttribute('aria-label', ui.zoomMap);
+      parkingMapTrigger.setAttribute('aria-haspopup', 'dialog');
+      parkingMapTrigger.title = ui.zoomMap;
+      const parkingMapPreview = image(assets['INV-08-MAP'], ui.mapImageAlt, 'parking-map-image');
+      if (parkingMapPreview) {
+        parkingMapTrigger.append(parkingMapPreview, el('span', ui.zoomMap, 'parking-map-hint'));
+        parkingMapTrigger.addEventListener('click', () => {
+          if (typeof parkingMapDialog.showModal === 'function') parkingMapDialog.showModal();
+        });
+      } else {
+        parkingMapTrigger = null;
+      }
+    }
+    if (parkingMapTrigger) dialog.append(parkingMapTrigger);
     if (!parking.locations.length) dialog.append(el('p', parking.emptyState));
-    for (const location of parking.locations) {
+    const locationsByDistance = [...parking.locations].sort((a, b) => {
+      const distanceA = Number.isFinite(a.distanceToA5Meters) && a.distanceToA5Meters >= 0
+        ? a.distanceToA5Meters
+        : Number.POSITIVE_INFINITY;
+      const distanceB = Number.isFinite(b.distanceToA5Meters) && b.distanceToA5Meters >= 0
+        ? b.distanceToA5Meters
+        : Number.POSITIVE_INFINITY;
+      return distanceA === distanceB ? 0 : distanceA < distanceB ? -1 : 1;
+    });
+    for (const location of locationsByDistance) {
       const item = el('article', '', 'parking-location');
       item.append(el('h3', location.name), el('p', location.address));
       for (const [label, value] of [
@@ -278,15 +326,34 @@ try {
         row.append(el('strong', `${label}: `), document.createTextNode(value));
         item.append(row);
       }
+      if (Number.isFinite(location.distanceToA5Meters) && location.distanceToA5Meters >= 0) {
+        const meters = location.distanceToA5Meters;
+        const distance = meters < 1000
+          ? `${Math.round(meters)} m`
+          : `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(meters / 1000)} km`;
+        const row = el('p');
+        row.append(el('strong', `${parking.labels.distanceToA5}: `), document.createTextNode(distance));
+        item.append(row);
+      }
       if (location.notes) item.append(el('p', location.notes));
       if (location.mapsUrl && /^https:\/\//.test(location.mapsUrl)) {
         const link = el('a', parking.labels.maps, 'text-link'); link.href = location.mapsUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.setAttribute('aria-label', `${parking.labels.maps}: ${location.name}`); item.append(link);
       }
       dialog.append(item);
     }
+    dialog.append(el('hr', '', 'parking-dialog-divider'));
     dialog.append(button(ui.close, () => dialog.close(), 'primary-button'));
-    dialog.addEventListener('close', () => { overlay = null; dialog.remove(); origin?.focus(); });
-    overlay = dialog; app.append(dialog); dialog.showModal();
+    dialog.addEventListener('close', () => {
+      if (parkingMapDialog?.open) parkingMapDialog.close();
+      parkingMapDialog?.remove();
+      overlay = null;
+      dialog.remove();
+      origin?.focus();
+    });
+    overlay = dialog;
+    app.append(dialog);
+    if (parkingMapDialog) app.append(parkingMapDialog);
+    dialog.showModal();
   }
   function openWishes() {
     if(overlay||transitioning)return;

@@ -73,7 +73,12 @@ button:disabled { cursor: default; opacity: .8; }
 .invitation-page { z-index: 10; }
 .parking-dialog { max-width: min(600px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: auto; color: #3b3040; background: #fff5db; border: 6px solid #785043; padding: 24px; }
 .parking-dialog::backdrop { background: #17151dcc; }
+.parking-map-open { display: block; width: 100%; margin: 12px 0 18px; padding: 8px; border: 2px solid #b98159; background: #fff8e9; color: #3b3040; cursor: zoom-in; }
+.parking-map-open:hover { filter: brightness(1.04); }
+.parking-map-image { display: block; width: 100%; height: auto; max-height: min(42dvh, 320px); margin: 0 auto 8px; object-fit: contain; background: #fff; }
+.parking-map-hint { display: block; font-size: .8rem; }
 .parking-location { border-top: 2px solid #b98159; margin-top: 20px; padding-top: 12px; }
+.parking-dialog-divider { margin: 20px 0; border: 0; border-top: 2px solid #b98159; }
 .parking-location h3 { margin: 0 0 8px; font-size: 1.1rem; }
 .parking-location p { margin: 6px 0; overflow-wrap: anywhere; }
 .parking-location a { display: inline-block; min-height: 44px; padding-block: 10px; }

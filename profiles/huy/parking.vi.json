@@ -7,12 +7,13 @@
     "hours": "Giờ tham khảo",
     "price": "Giá tham khảo",
     "unknownPrice": "Chưa có thông tin",
+    "distanceToA5": "Cách Hội trường A5",
     "maps": "Mở Google Maps"
   },
   "locations": [
     {
       "id": "hcmut-gate-1",
-      "name": "Bãi giữ xe trong HCMUT — Cổng 1",
+      "name": "Bãi giữ xe trong HCMUT — Cổng 1 (Bãi số 2)",
       "address": "268 Lý Thường Kiệt, Diên Hồng, TP.HCM, Việt Nam",
       "mapsUrl": "https://maps.app.goo.gl/jwv2E38qZYcXESRT9",
       "vehicleTypes": "Xe máy",
@@ -20,7 +21,21 @@
       "priceVnd": 2000,
       "notes": "Hay hết chỗ",
       "source": "owner-provided",
-      "verifiedAt": null
+      "verifiedAt": null,
+      "distanceToA5Meters": 300
+    },
+    {
+      "id": "hcmut-gate-1-lot-1",
+      "name": "Bãi giữ xe trong HCMUT — Cổng 1 (Bãi số 1)",
+      "address": "Tô Hiến Thành, Diên Hồng, TP.HCM, Việt Nam",
+      "mapsUrl": "https://maps.app.goo.gl/o9m66ymYe41MomUu9",
+      "vehicleTypes": null,
+      "hours": null,
+      "priceVnd": null,
+      "notes": null,
+      "source": "owner-provided",
+      "verifiedAt": null,
+      "distanceToA5Meters": 350
     },
     {
       "id": "hcmut-gate-3",
@@ -32,7 +47,8 @@
       "priceVnd": 2000,
       "notes": "Chật chỗ",
       "source": "owner-provided",
-      "verifiedAt": null
+      "verifiedAt": null,
+      "distanceToA5Meters": 250
     },
     {
       "id": "to-hien-thanh-332",
@@ -44,7 +60,8 @@
       "priceVnd": null,
       "notes": "Tư nhân, rộng rãi",
       "source": "owner-provided",
-      "verifiedAt": null
+      "verifiedAt": null,
+      "distanceToA5Meters": 550
     },
     {
       "id": "athena-hotel",
@@ -56,7 +73,8 @@
       "priceVnd": 5000,
       "notes": "Đi bộ xa hơn",
       "source": "owner-provided",
-      "verifiedAt": null
+      "verifiedAt": null,
+      "distanceToA5Meters": 800
     }
   ]
 }
