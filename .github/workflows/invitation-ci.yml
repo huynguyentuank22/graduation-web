@@ -1,4 +1,4 @@
-name: CI
+name: Invitation CI
 
 on:
   push:
@@ -9,12 +9,29 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: invitation-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  scope:
+    name: Check changed files
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.scope.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: scope
+        run: node scripts/ci-scope.mjs invitation
+
   check:
     name: Test and build
+    needs: scope
+    if: needs.scope.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -24,7 +41,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npm test
+      - run: npm run test:unit:invitation
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
       - name: Invitation PNG and iPhone WebKit regression
@@ -45,9 +62,6 @@ jobs:
           done
           npm run test:invitation-download
           npm run test:invitation-iphone
-          npm run test:admin-sent
-          npm run test:admin-performance
-          npm run test:admin-dashboard
           npm run test:custom-input
           npm run test:invitation-navigation
           npm run test:guestbook

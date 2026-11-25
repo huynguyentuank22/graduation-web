@@ -5,6 +5,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test",
+    "test:unit:invitation": "node scripts/test-unit-scope.mjs invitation",
+    "test:unit:admin": "node scripts/test-unit-scope.mjs admin",
     "start": "node --env-file-if-exists=.env scripts/dev.mjs",
     "test:ui": "node scripts/verify-ui.mjs",
     "test:invitation-download": "node scripts/verify-invitation-download.mjs",

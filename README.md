@@ -140,7 +140,7 @@ npm run test:invitation-navigation
 npm run test:guestbook
 ```
 
-Các lệnh trên và `test:personalization` tự chạy server test với fixture. `test:ui` cần dev server tại 8000; `test:invitation-download` và `test:invitation-iphone` cần hai server Huy/Lina tại 8061/8062 như cấu hình trong [CI](.github/workflows/ci.yml).
+Các lệnh trên và `test:personalization` tự chạy server test với fixture. Có thể chạy unit test riêng bằng `npm run test:unit:invitation` hoặc `npm run test:unit:admin`; `npm test` vẫn chạy toàn bộ. `test:ui` cần dev server tại 8000; `test:invitation-download` và `test:invitation-iphone` cần hai server Huy/Lina tại 8061/8062 như cấu hình trong [Invitation CI](.github/workflows/invitation-ci.yml). GitHub Actions tách kiểm tra thiệp và admin: thay đổi riêng phần thiệp chỉ chạy test/build của Invitation CI; thay đổi riêng admin chỉ chạy test/build của Admin CI; logic API/server, DB, dependency hoặc file dùng chung chạy cả hai. Workflow còn lại được đánh dấu bỏ qua thay vì giữ check pending. Có thể chạy từng workflow thủ công bằng `workflow_dispatch`.
 
 **`npm run test:supabase` là QA trên DB hosted được cấu hình**, có tạo tài khoản/recipient giả rồi cleanup. Chỉ chạy khi chủ động kiểm tra môi trường đó; đây không phải test local thuần.
 
@@ -151,7 +151,7 @@ Các lệnh trên và `test:personalization` tự chạy server test với fixtu
 | Huy | `grad.huynguyentuan.id.vn` |
 | Lina | `grad.myvanvotran.id.vn` |
 
-Hai project Vercel dùng chung repository nhưng chọn `INVITATION_PROFILE` và environment riêng. Cấu hình build tại [vercel.json](vercel.json) chạy `npm test && npm run build`. CI còn kiểm tra các luồng browser; push `main` có thể kích hoạt cả hai deployment qua Git integration. **Push thành công không đồng nghĩa deployment đã thành công**; kiểm tra CI và từng deployment trước khi kết luận.
+Hai project Vercel dùng chung repository nhưng chọn `INVITATION_PROFILE` và environment riêng. GitHub Actions chia test theo phần thiệp/admin như mô tả ở trên. Vercel vẫn chạy build command trong [vercel.json](vercel.json) riêng cho deployment; push `main` có thể kích hoạt cả hai project qua Git integration. **Push thành công không đồng nghĩa deployment đã thành công**; kiểm tra CI và từng deployment trước khi kết luận.
 
 DB cần migration tương thích **trước** khi phát hành UI/API mới. Các migration ngày giờ lời chúc, dashboard V5 và mốc release đã được apply hosted ngày 19/11/2026; không apply lại chỉ vì checkout/pull code. Xem [runbook V5](docs/phase-35-v5-dashboard-qa/OPERATIONS.md) và [kết quả kiểm tra](docs/phase-35-v5-dashboard-qa/RESULTS.md). Các kết quả theo ngày trong docs là bằng chứng của lần kiểm tra đó, không phải trạng thái deployment hiện thời.
 
